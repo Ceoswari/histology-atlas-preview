@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quiz (wireframe)</title>
 <link rel="stylesheet" href="shell.css">
+<script src="site-nav.js"></script>
+<script src="atlas-config.js"></script><script src="atlas-data.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/openseadragon/4.1.0/openseadragon.min.js"></script>
 <script>OpenSeadragon.setImageFormatsSupported({ webp: true });</script>
 <script src="heme-lectures.js"></script>
@@ -66,31 +68,36 @@ function build(slides){
     const reg = id => s.regions.find(r => r.id === id) || {};
     const hasImg = !!(s.image && s.image.file);
     const others = ans => shuffle(labels.filter(l => l !== ans)).slice(0, 4);
+    const quizItems = (s.quiz || []).filter(q => q.visible !== false);   // an item an editor hid stays out
     // written items first
-    for (const q of s.quiz || []) {
+    for (const q of quizItems) {
       const ans = q.answer, r = reg(q.region);
       const choices = q.type === 'mcq' && q.choices ? q.choices : shuffle([r.label || ans, ...others(r.label || ans)]);
       out.push({ slide: s, region: r, prompt: q.prompt, answer: r.label || ans, choices, why: q.why, showImg: q.type === 'identify' && hasImg && r.box, kind: q.type });
     }
     // automatic "name the structure in the box" items, only where there is an image and a position
-    if (hasImg) for (const r of s.regions) if (r.box && !(s.quiz || []).some(q => q.region === r.id && q.type === 'identify'))
+    if (hasImg) for (const r of s.regions) if (r.box && !quizItems.some(q => q.region === r.id && q.type === 'identify'))
       out.push({ slide: s, region: r, prompt: 'Name the structure in the box.', answer: r.label, choices: shuffle([r.label, ...others(r.label)]),
                  why: r.identify ? `How to recognize it: ${r.identify}` : 'Write-up goes here.', showImg: true, kind: 'identify (auto)' });
   }
   return out;
 }
 
-// one button per slide past stub, from content/heme-onc/index.json (#67)
+// one button per slide past stub, from the slide index (content/heme-onc/index.json, #67) via Atlas
 loadHemeIndex().then(l => { slideBtns.innerHTML = l.filter(s => s.status !== 'stub').map(s =>
   `<a class="btn" href="quiz.html?slide=${s.id}">${s.title.split(/[,:]/)[0]} slide</a>`).join(''); }).catch(() => {});
-loadHemeSlides().then(all => {
-  let slides = all, lec = Q.get('lecture'), sid = Q.get('slide');
-  if (sid) { slides = all.filter(s => s.id === sid); title = slides[0] ? slides[0].title : sid; }
+Promise.all([loadHemeLectures(), loadHemeSlides()]).then(async ([HEME_LECTURES, all]) => {
+  let slides = all, lec = Q.get('lecture'), sid = Q.get('slide'), mid = Q.get('module');
+  if (mid) {   // a module's slides (?module=<id>, linked from module.html in database mode)
+    const m = await Atlas.getModule(mid).catch(() => null), ids = new Set(m ? m.steps.map(st => st.slide_id) : []);
+    slides = all.filter(s => ids.has(s.id)); title = Atlas.esc(m ? (m.lecture ? `${m.lecture}: ${m.title}` : m.title) : 'Module quiz');
+  }
+  else if (sid) { slides = all.filter(s => s.id === sid); title = slides[0] ? slides[0].title : sid; }
   else if (lec) { slides = all.filter(s => (s.lectures || []).includes(lec)); const L = HEME_LECTURES.find(l => l[1] === lec); title = L ? `${lec}: ${L[2]}` : lec; }
   else if (Q.get('system')) title = 'Heme/Onc, whole block';
   else title = 'Quick quiz';
   items = build(slides);
-  if (!Q.get('system') && !sid && !lec) items = shuffle(items).slice(0, 10);
+  if (!Q.get('system') && !sid && !lec && !mid) items = shuffle(items).slice(0, 10);
   else if (!sid) items = shuffle(items);
   crumbs.innerHTML = `<a href="home.html">Home</a> / <a href="system.html">Heme/Onc</a> / Quiz: ${title}`;
   if (!items.length) { quiz.innerHTML = `<div class="box"><b>${title}</b><p>No quiz items yet. Items appear once a slide has written quiz questions, or an image with labeled structures.</p></div>`; return; }
@@ -107,7 +114,7 @@ function show(){
       <div class="stage" id="stage">${it.showImg ? '<div id="osd"></div><div class="marker" id="mk"></div>'
         : `<div class="ph">${it.slide.stain || 'Slide'} image of ${it.slide.title}, ${it.region.label ? 'arrow on the structure' : 'no marker'} (placeholder)</div>`}</div>
       <div>
-        <p class="note">${it.slide.title} · ${it.kind}</p>
+        <p class="note"${Atlas.backend === 'supabase' ? ` data-edit="quiz:${Atlas.esc(it.slide.id)}"` : ''}>${it.slide.title} · ${it.kind}</p>
         <p class="prompt">${it.prompt}</p>
         <div class="choices">${it.choices.map(c => `<button data-c="${c.replace(/"/g, '&quot;')}">${c}</button>`).join('')}</div>
         <div id="after"></div>

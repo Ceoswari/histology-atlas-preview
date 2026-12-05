@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>3D body (wireframe)</title>
 <link rel="stylesheet" href="shell.css">
+<script src="site-nav.js"></script>
+<script src="atlas-config.js"></script><script src="atlas-data.js"></script>
 <style>
   /* #26. Placeholder for the long-term entry: body region, then dissection, then tissue, then the slide.
      A flat outline stands in for the 3D model. Built after the Heme/Onc slides are done. */
@@ -27,7 +29,7 @@
 <script src="nav.js"></script>
 <main>
   <p class="note"><a href="home.html">Home</a> / Explore the body (later)</p>
-  <h1 style="margin:0 0 4px">Explore the body</h1>
+  <h1 style="margin:0 0 4px" id="bodyTitle">Explore the body</h1>
   <p class="note">Placeholder. Click a spot on the body to see how a student would travel from the organ down to its slide.</p>
   <div class="layout">
     <div class="figure">
@@ -56,15 +58,11 @@
   </div>
 </main>
 <script>
-// Heme/Onc spots only; positions are on the 200x420 outline. Each hands off to a slide in the viewer.
-const SPOTS = [
-  { id: 'neck', x: 82, y: 70, label: 'Lymph nodes (neck)', organ: 'Cervical lymph nodes', slide: 'heme-lymph-node-normal' },
-  { id: 'axilla', x: 58, y: 98, label: 'Lymph nodes (armpit)', organ: 'Axillary lymph nodes', slide: 'heme-lymph-node-normal' },
-  { id: 'spleen', x: 126, y: 150, label: 'Spleen', organ: 'Spleen, upper left abdomen', slide: 'heme-spleen-normal' },
-  { id: 'pelvis', x: 100, y: 222, label: 'Bone marrow', organ: 'Bone marrow, pelvic bone', slide: 'heme-bone-marrow-normal' },
-  { id: 'blood', x: 100, y: 120, label: 'Blood', organ: 'Blood in a vessel', slide: 'heme-blood-smear-normal' }];
+// Heme/Onc spots only, from content/site/body-spots.json via Atlas (#82); positions are on the 200x420 outline.
+let SPOTS = []; const SUPA = Atlas.backend === 'supabase';
+if (SUPA) bodyTitle.setAttribute('data-edit', 'bodymap');
 const svg = document.querySelector('.figure svg');
-SPOTS.forEach(s => svg.insertAdjacentHTML('beforeend', `<circle class="spot" data-id="${s.id}" cx="${s.x}" cy="${s.y}" r="8"><title>${s.label}</title></circle>`));
+Atlas.getContent('body_spot').then(l => { SPOTS = l; if (!l.length) hint.textContent = 'No spots are published on the body yet.'; SPOTS.forEach(s => svg.insertAdjacentHTML('beforeend', `<circle class="spot" data-id="${s.id}" cx="${s.x}" cy="${s.y}" r="8"><title>${s.label}</title></circle>`)); });
 function show(s){
   document.querySelectorAll('.spot').forEach(c => c.classList.toggle('on', s && c.dataset.id === s.id));
   const st = (n, t, ph, extra = '') => `<div class="st${s ? '' : ' dim'}"><span class="note">Step ${n}</span><div class="ph">${ph}</div><b>${t}</b>${extra}</div>`;
@@ -74,6 +72,7 @@ function show(s){
     st(3, 'Tissue', s ? `Low-power tissue block of ${s.organ.split(',')[0].toLowerCase()}` : 'Tissue'),
     st(4, 'The slide', s ? `Thumbnail of the slide` : 'Slide', s ? `<a class="btn" href="slide.html?slide=${s.slide}">Open in the viewer</a>` : '')].join('<div class="arrow" aria-hidden="true" style="display:none"></div>');
   hint.textContent = s ? `${s.label}: region, then dissection, then tissue, then the slide viewer.` : 'Pick a spot on the body.';
+  if (SUPA && s) hint.insertAdjacentHTML('beforeend', ` <span data-edit="spot:${Atlas.esc(s.id)}"${s.visible === false ? ' data-hidden="1"' : ''}></span>`);
 }
 svg.addEventListener('click', e => { const id = e.target.dataset && e.target.dataset.id; if (id) show(SPOTS.find(s => s.id === id)); });
 show(null);

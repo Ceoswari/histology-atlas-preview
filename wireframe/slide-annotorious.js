@@ -6,26 +6,58 @@ const AID = (i, j) => `${i}:${j}`;
 const parseAID = id => { const m = /^(\d+):(\d+)$/.exec(id || ''); return m ? [+m[1], +m[2]] : null; };
 const bnd = (x0, y0, x1, y1) => ({ minX: x0, minY: y0, maxX: x1, maxY: y1 });
 
+// An outline is a list of polygons drawn even-odd (a ring is outer + inner, a polygon inside another is a hole).
+// Annotorious 3.10 has a MULTIPOLYGON shape (polygons, each an outer ring plus holes), so a multi-polygon outline maps
+// onto it: a polygon inside an odd number of others becomes a hole of the smallest one around it. aeNest gives, for
+// each stored polygon k, its [element, ring] place, so saving puts every ring back in its stored order (none dropped).
+const aeArea = P => Math.abs(P.reduce((s, p, k) => { const q = P[(k + 1) % P.length]; return s + p[0]*q[1] - q[0]*p[1]; }, 0)) / 2;
+const aeInside = (P, [x, y]) => { let c = false;
+  for (let a = 0, b = P.length - 1; a < P.length; b = a++) { const [xa, ya] = P[a], [xb, yb] = P[b];
+    if ((ya > y) !== (yb > y) && x < (xb - xa) * (y - ya) / (yb - ya) + xa) c = !c; }
+  return c; };
+function aeNest(outline){
+  const around = outline.map((P, k) => outline.map((Q, m) => m !== k && Q.length >= 3 && P.length && aeInside(Q, P[0]) ? m : -1).filter(m => m >= 0));
+  const els = [], place = [], elOf = {};
+  outline.forEach((P, k) => { if (around[k].length % 2 === 0) { elOf[k] = els.length; place[k] = [els.length, 0]; els.push([k]); } });
+  outline.forEach((P, k) => { if (around[k].length % 2 === 0) return;
+    const par = around[k].filter(m => elOf[m] != null).sort((a, b) => aeArea(outline[a]) - aeArea(outline[b]))[0];
+    if (par == null) { elOf[k] = els.length; place[k] = [els.length, 0]; els.push([k]); return; }
+    const e = elOf[par]; place[k] = [e, els[e].length]; els[e].push(k); });
+  return { els, place };
+}
+const aeBounds = pts => { const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]); return bnd(Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)); };
 // stored spot (fractions of image width / height) -> Annotorious native selector (image pixels)
 function aeShape(ex){
   const [x, y, w, h] = ex.box, m = ex.marker || (ex.outline ? 'outline' : 'circle');
-  const X = x*W, Y = y*H, Wd = w*W, Hd = h*H;
-  if (m === 'outline' && ex.outline && ex.outline[0] && ex.outline[0].length >= 3) {
-    const pts = ex.outline[0].map(([a, b]) => [a*W, b*H]), xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
-    return { type: 'POLYGON', geometry: { points: pts, bounds: bnd(Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)) } };
+  const X = x*W, Y = y*H, Wd = w*W, Hd = h*H, O = ex.outline;
+  if (m === 'outline' && O && O.length > 1 && O.every(P => P && P.length >= 3)) {
+    const px = P => P.map(([a, b]) => [a*W, b*H]), { els } = aeNest(O);
+    const polygons = els.map(ks => ({ rings: ks.map(k => ({ points: px(O[k]) })), bounds: aeBounds(px(O[ks[0]])) }));
+    return { type: 'MULTIPOLYGON', geometry: { polygons, bounds: aeBounds(polygons.flatMap(e => e.rings[0].points)) } };
+  }
+  if (m === 'outline' && O && O[0] && O[0].length >= 3) {
+    const pts = O[0].map(([a, b]) => [a*W, b*H]);
+    return { type: 'POLYGON', geometry: { points: pts, bounds: aeBounds(pts) } };
   }
   if (m === 'circle' && AE.tools) return { type: 'ELLIPSE', geometry: { cx: X + Wd/2, cy: Y + Hd/2, rx: Wd/2, ry: Hd/2, bounds: bnd(X, Y, X + Wd, Y + Hd) } };
   return { type: 'RECTANGLE', geometry: { x: X, y: Y, w: Wd, h: Hd, bounds: bnd(X, Y, X + Wd, Y + Hd) } };
 }
 // Annotorious selector -> { box, outline }. A coordinate whose pixel value did not move keeps its stored number (no drift).
 function aeFromShape(s, old){
-  const g = s.geometry, ob = old && old.box, op = old && old.outline && old.outline[0];
+  const g = s.geometry, ob = old && old.box, oo = (old && old.outline) || [];
   const K = (px, f, D) => (f != null && Math.abs(px - f*D) < 1e-6) ? f : r4(px / D);
+  const ring = (pts, op) => pts.map(([a, b], k) => [K(a, op && op[k] && op[k][0], W), K(b, op && op[k] && op[k][1], H)]);
   let x0, y0, w, h, outline = null;
   if (s.type === 'RECTANGLE' && !g.rot) { x0 = g.x; y0 = g.y; w = g.w; h = g.h; }
   else if (s.type === 'ELLIPSE') { x0 = g.cx - g.rx; y0 = g.cy - g.ry; w = 2*g.rx; h = 2*g.ry; }
   else { const b = g.bounds; x0 = b.minX; y0 = b.minY; w = b.maxX - b.minX; h = b.maxY - b.minY; }
-  if (s.type === 'POLYGON') outline = [g.points.map(([a, b], k) => [K(a, op && op[k] && op[k][0], W), K(b, op && op[k] && op[k][1], H)])];
+  if (s.type === 'POLYGON') outline = [ring(g.points, oo[0])];
+  if (s.type === 'MULTIPOLYGON') {
+    const R0 = g.polygons.map(e => e.rings.map(r => r.points)), nest = oo.length > 1 ? aeNest(oo) : null;
+    const same = nest && nest.els.length === R0.length && nest.els.every((ks, e) => ks.length === R0[e].length);
+    outline = same ? oo.map((P, k) => { const [e, r] = nest.place[k]; return ring(R0[e][r], P); })   // stored order
+      : R0.flat().map(pts => ring(pts, null));                                                      // shape changed: every ring, element order
+  }
   return { box: [K(x0, ob && ob[0], W), K(y0, ob && ob[1], H), K(w, ob && ob[2], W), K(h, ob && ob[3], H)], outline };
 }
 const aeAnno = (i, j, ex) => ({ id: AID(i, j), bodies: [], target: { annotation: AID(i, j), selector: aeShape(ex) } });

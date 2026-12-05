@@ -6,11 +6,11 @@
   // Colors chosen to stand off H&E pink and purple (no reds, pinks or violets)
   const PAL = ['#0b8f8f', '#d99a00', '#2563c9', '#2e9e4f', '#e8711a', '#0fb2d0', '#8fa000', '#5b6b82', '#c27c0e', '#1f7a5a'];
   const col = i => (typeof scol === 'function' ? scol(i) : PAL[i % PAL.length]);   // the page's own per-structure color wins
-  // Filmstrip slides from content/<system>/index.json (tools/build_index.py, #67): [id, short title, thumbnail or null]
+  // Filmstrip slides from the slide index via Atlas.listSlides (content/<system>/index.json, #67): [id, short title, thumbnail or null]
   let STRIP = null;
   const short = t => (t || '').split(/[,:]/)[0];
-  const loadStrip = () => fetch(`../content/${(typeof D !== 'undefined' && D && D.system) || 'heme-onc'}/index.json`)
-    .then(r => r.json()).then(ix => { STRIP = ix.slides.map(s => [s.id, short(s.title), s.image.thumbnail ? '../' + s.image.thumbnail : null]); })
+  const loadStrip = () => Atlas.listSlides((typeof D !== 'undefined' && D && D.system) || 'heme-onc')
+    .then(slides => { STRIP = slides.map(s => [s.id, short(s.title), s.image.thumbnail ? '../' + s.image.thumbnail : null]); })
     .catch(() => { STRIP = []; });
   let loading = null;
 

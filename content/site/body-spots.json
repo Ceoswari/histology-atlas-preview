@@ -1,0 +1,45 @@
+{
+  "note": "Heme/Onc spots only; positions are on the 200x420 outline. Each hands off to a slide in the viewer.",
+  "spots": [
+    {
+      "id": "neck",
+      "x": 82,
+      "y": 70,
+      "label": "Lymph nodes (neck)",
+      "organ": "Cervical lymph nodes",
+      "slide": "heme-lymph-node-normal"
+    },
+    {
+      "id": "axilla",
+      "x": 58,
+      "y": 98,
+      "label": "Lymph nodes (armpit)",
+      "organ": "Axillary lymph nodes",
+      "slide": "heme-lymph-node-normal"
+    },
+    {
+      "id": "spleen",
+      "x": 126,
+      "y": 150,
+      "label": "Spleen",
+      "organ": "Spleen, upper left abdomen",
+      "slide": "heme-spleen-normal"
+    },
+    {
+      "id": "pelvis",
+      "x": 100,
+      "y": 222,
+      "label": "Bone marrow",
+      "organ": "Bone marrow, pelvic bone",
+      "slide": "heme-bone-marrow-normal"
+    },
+    {
+      "id": "blood",
+      "x": 100,
+      "y": 120,
+      "label": "Blood",
+      "organ": "Blood in a vessel",
+      "slide": "heme-blood-smear-normal"
+    }
+  ]
+}

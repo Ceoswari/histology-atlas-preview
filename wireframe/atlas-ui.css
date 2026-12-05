@@ -1,0 +1,113 @@
+/* Atlas UI (#82 redesign): the tokens and small parts shared by the admin pages and the student pages.
+   Direction "atlas plate" (local/ui-research/admin-ui-research.md, section d): warm paper, near-black ink, a serif for
+   reading, the system sans for controls, hairline rules instead of shadows, color kept for status and structures.
+   Everything except the tokens is scoped to html.ui, so the old wireframe look (?theme=wire) is untouched.
+   Contrast of every text and control pair is checked by tools in the PR notes (WCAG 2.2 AA). */
+:root,html.ui{   /* html.ui outranks the :root tokens of the older theme-atlas.css when both load */
+  --paper:#FAF8F3; --paper-raised:#FFFFFF; --paper-sunk:#F1EEE6;
+  --rule:#DDD7CB; --rule-strong:#B9B1A2; --field:#857D70;
+  --ink:#1F1D1A; --ink-muted:#5E584F; --ink-faint:#8A8377;
+  --accent:#1F4E5F; --accent-hover:#173C49; --accent-tint:#E3ECEE;
+  --draft:#5F5F5C; --draft-bg:#EDEDEA; --reviewed:#7A4F00; --reviewed-bg:#F6ECD6;
+  --released:#2F6B3B; --released-bg:#E2EFE3; --danger:#A23B2A; --danger-bg:#F6E3DF;
+  --viewer:#1B1A18; --viewer-ink:#E9E5DC;
+  /* section colors (color pass): base = tiles and badges (white on it), ink = text on tint or wash, tint = chips,
+     wash = card and panel backgrounds, glow = icons on the dark sidebar. No H&E pink or purple. */
+  --sec-home:#1F4E5F; --sec-home-ink:#1F4E5F; --sec-home-tint:#E3ECEE; --sec-home-wash:#F2F6F7; --sec-home-glow:#9CC9D3;
+  --sec-slides:#0D6B66; --sec-slides-ink:#0B5C58; --sec-slides-tint:#D8EEEB; --sec-slides-wash:#F0F7F6; --sec-slides-glow:#7FD3C9;
+  --sec-modules:#3A54A0; --sec-modules-ink:#31488C; --sec-modules-tint:#E2E7F6; --sec-modules-wash:#F3F5FC; --sec-modules-glow:#A9B9EE;
+  --sec-quizzes:#946000; --sec-quizzes-ink:#7A4F00; --sec-quizzes-tint:#F7E8C8; --sec-quizzes-wash:#FCF6E9; --sec-quizzes-glow:#F0C46A;
+  --sec-lectures:#4D5F7A; --sec-lectures-ink:#3F4F66; --sec-lectures-tint:#E3E8EF; --sec-lectures-wash:#F4F6F9; --sec-lectures-glow:#B5C3D8;
+  --sec-content:#5C6A1A; --sec-content-ink:#4B5714; --sec-content-tint:#E8ECD2; --sec-content-wash:#F6F8EC; --sec-content-glow:#C7D47C;
+  --sec-drafts:#A8462A; --sec-drafts-ink:#923A20; --sec-drafts-tint:#F6E3D3; --sec-drafts-wash:#FBF4EC; --sec-drafts-glow:#F4A88E;
+  --sec-people:#56616D; --sec-people-ink:#47515C; --sec-people-tint:#E4E7EA; --sec-people-wash:#F4F5F6; --sec-people-glow:#BCC6D0;
+  --side:#173A42; --side-ink:#E6EEEF; --side-muted:#A9BEC1;
+  /* status chips: filled, a step stronger than the message tints */
+  --chip-draft:#4F4F4C; --chip-draft-bg:#E4E4E0; --chip-reviewed:#6E4700; --chip-reviewed-bg:#F3E2BC;
+  --chip-released:#24592E; --chip-released-bg:#D3E8D5;
+  --serif:"Iowan Old Style","Charter","Sitka Text",Georgia,serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --r:4px; --r-card:6px; --shadow:0 6px 24px rgba(31,29,26,.12),0 1px 3px rgba(31,29,26,.08);
+  /* names used by the older theme-atlas.css, pointed at the same palette */
+  --ink2:var(--ink-muted); --hair:var(--rule); --hair2:#ECE8DF; --stage:#ECE9E1; --ui:var(--sans); --read:var(--serif);
+}
+html.ui body{background:var(--paper);color:var(--ink);font:15px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+html.ui a{color:var(--accent);text-underline-offset:2px}
+html.ui a:hover{color:var(--accent-hover)}
+html.ui :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+html.ui h1,html.ui h2,html.ui h3{font-family:var(--serif);font-weight:600;color:var(--ink);letter-spacing:0}
+html.ui .eyebrow{font:600 12px/1.3 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-muted)}
+html.ui .mono{font-family:var(--mono);font-size:.85em}
+
+/* buttons: one primary per area, a bordered secondary, a quiet text button */
+html.ui .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:0 14px;margin:0;
+  border:1px solid var(--rule-strong);border-radius:var(--r);background:var(--paper-raised);color:var(--ink);
+  font:600 14px/1 var(--sans);letter-spacing:0;text-transform:none;text-decoration:none;cursor:pointer;white-space:nowrap;box-shadow:none}
+html.ui .btn:hover{border-color:var(--ink-muted);background:var(--paper-raised);color:var(--ink)}
+html.ui .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+html.ui .btn.primary:hover{background:var(--accent-hover);border-color:var(--accent-hover);color:#fff}
+html.ui .btn.quiet{border-color:transparent;background:transparent;color:var(--accent)}
+html.ui .btn.quiet:hover{background:var(--accent-tint)}
+html.ui .btn.danger{color:var(--danger)}
+html.ui .btn.danger:hover{border-color:var(--danger);background:var(--danger-bg)}
+html.ui .btn.sm{min-height:30px;padding:0 10px;font-size:13px}
+html.ui .btn.icon{padding:0;width:36px}
+html.ui .btn.sm.icon{width:30px}
+html.ui .btn[disabled]{opacity:.5;cursor:default}
+html.ui .btn svg{width:16px;height:16px;flex:none}
+
+/* status chips: a word plus a dot, never color alone */
+html.ui .st-chip{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 9px;border-radius:11px;white-space:nowrap;
+  font:600 11.5px/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;background:var(--chip-draft-bg);color:var(--chip-draft)}
+html.ui .st-chip::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+html.ui .st-chip.stub{background:var(--paper-sunk);box-shadow:inset 0 0 0 1px var(--rule-strong);color:var(--chip-draft)}
+html.ui .st-chip.stub::before{background:transparent;box-shadow:inset 0 0 0 1.5px currentColor}
+html.ui .st-chip.reviewed{background:var(--chip-reviewed-bg);color:var(--chip-reviewed)}
+html.ui .st-chip.released{background:var(--chip-released-bg);color:var(--chip-released)}
+html.ui .st-chip.hidden-chip{background:var(--chip-draft-bg);color:var(--chip-draft)}
+html.ui .st-chip.hidden-chip::before{display:none}
+html.ui .st-chip.danger{background:var(--danger-bg);color:var(--danger)}
+/* a section-colored chip: <span class="sec-chip" data-sec="quizzes"> */
+html.ui .sec-chip{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 9px;border-radius:11px;white-space:nowrap;
+  font:600 12px/1 var(--sans);background:var(--c-tint,var(--accent-tint));color:var(--c-ink,var(--accent))}
+
+/* "Shown to students" switch: a real checkbox drawn as a track, with On / Off beside it */
+html.ui .vis{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font:500 13px var(--sans);color:var(--ink-muted);white-space:nowrap;min-height:32px}
+html.ui .vis input{appearance:none;-webkit-appearance:none;margin:0;width:34px;height:20px;border-radius:10px;background:#9A9284;position:relative;
+  cursor:pointer;flex:none;transition:background .15s}
+html.ui .vis input::after{content:"";position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:50%;background:#fff;transition:left .15s}
+html.ui .vis input:checked{background:var(--released)}
+html.ui .vis input:checked::after{left:17px}
+html.ui .vis input:disabled{opacity:.5;cursor:default}
+html.ui .vis .onoff::after{content:"Off"}
+html.ui .vis input:checked ~ .onoff::after{content:"On"}
+html.ui .vis .onoff{min-width:22px;color:var(--ink)}
+@media (prefers-reduced-motion:reduce){html.ui .vis input,html.ui .vis input::after{transition:none}}
+
+/* form fields: labels above, visible borders */
+html.ui input[type=text],html.ui input[type=password],html.ui input[type=email],html.ui input[type=number],html.ui input[type=search],
+html.ui select,html.ui textarea{font:15px/1.4 var(--sans);color:var(--ink);background:var(--paper-raised);border:1px solid var(--field);
+  border-radius:var(--r);padding:7px 10px;min-height:38px;box-shadow:none}
+html.ui textarea{min-height:76px;resize:vertical;line-height:1.5}
+html.ui select{padding-right:28px}
+html.ui input:focus,html.ui select:focus,html.ui textarea:focus{outline:2px solid var(--accent);outline-offset:0;border-color:var(--accent)}
+html.ui input::placeholder,html.ui textarea::placeholder{color:var(--ink-faint)}
+html.ui input:disabled,html.ui select:disabled,html.ui textarea:disabled{background:var(--paper-sunk);color:var(--ink-muted);border-color:var(--rule-strong)}
+
+/* thumbnails: the index thumbnail or a cut-out, else a quiet plate with the stain */
+html.ui .thumb{display:flex;align-items:center;justify-content:center;background:var(--paper-sunk);border:1px solid var(--rule);
+  border-radius:var(--r);overflow:hidden;color:var(--ink-muted);font:600 11px/1.2 var(--sans);letter-spacing:.06em;text-transform:uppercase;text-align:center}
+html.ui .thumb img{width:100%;height:100%;object-fit:contain;padding:6%}
+html.ui .swatch{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;flex:none;
+  background:var(--sw,#555);color:#fff;font:600 11px/1 var(--sans)}
+html.ui .sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+/* section color hooks: data-sec on any element sets --c (base), --c-ink, --c-tint, --c-wash, --c-glow */
+html.ui[data-sec=home],html.ui [data-sec=home]{--c:var(--sec-home);--c-ink:var(--sec-home-ink);--c-tint:var(--sec-home-tint);--c-wash:var(--sec-home-wash);--c-glow:var(--sec-home-glow)}
+html.ui[data-sec=slides],html.ui [data-sec=slides]{--c:var(--sec-slides);--c-ink:var(--sec-slides-ink);--c-tint:var(--sec-slides-tint);--c-wash:var(--sec-slides-wash);--c-glow:var(--sec-slides-glow)}
+html.ui[data-sec=modules],html.ui [data-sec=modules]{--c:var(--sec-modules);--c-ink:var(--sec-modules-ink);--c-tint:var(--sec-modules-tint);--c-wash:var(--sec-modules-wash);--c-glow:var(--sec-modules-glow)}
+html.ui[data-sec=quizzes],html.ui [data-sec=quizzes]{--c:var(--sec-quizzes);--c-ink:var(--sec-quizzes-ink);--c-tint:var(--sec-quizzes-tint);--c-wash:var(--sec-quizzes-wash);--c-glow:var(--sec-quizzes-glow)}
+html.ui[data-sec=lectures],html.ui [data-sec=lectures]{--c:var(--sec-lectures);--c-ink:var(--sec-lectures-ink);--c-tint:var(--sec-lectures-tint);--c-wash:var(--sec-lectures-wash);--c-glow:var(--sec-lectures-glow)}
+html.ui[data-sec=content],html.ui [data-sec=content]{--c:var(--sec-content);--c-ink:var(--sec-content-ink);--c-tint:var(--sec-content-tint);--c-wash:var(--sec-content-wash);--c-glow:var(--sec-content-glow)}
+html.ui[data-sec=drafts],html.ui [data-sec=drafts]{--c:var(--sec-drafts);--c-ink:var(--sec-drafts-ink);--c-tint:var(--sec-drafts-tint);--c-wash:var(--sec-drafts-wash);--c-glow:var(--sec-drafts-glow)}
+html.ui[data-sec=people],html.ui [data-sec=people]{--c:var(--sec-people);--c-ink:var(--sec-people-ink);--c-tint:var(--sec-people-tint);--c-wash:var(--sec-people-wash);--c-glow:var(--sec-people-glow)}

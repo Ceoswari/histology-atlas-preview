@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Slide viewer (wireframe)</title>
 <link rel="stylesheet" href="shell.css">
+<script src="site-nav.js"></script>
+<script src="atlas-config.js"></script><script src="atlas-data.js"></script><script src="slide-db.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/openseadragon/4.1.0/openseadragon.min.js"></script>
 <script>OpenSeadragon.setImageFormatsSupported({ webp: true });</script>
 <!-- Faculty edit mode draws with Annotorious for OpenSeadragon 3.10.0 + plugin-tools 1.6.0 (BSD-3; #58 local trial). &engine=classic keeps the home-made editor. -->
@@ -184,9 +186,10 @@
 </head>
 <body>
 <script src="nav.js"></script>
-<script>// opt-in design mockups (#48): slide.html?theme=atlas loads theme-atlas.css and theme-atlas.js
-  { const t = new URLSearchParams(location.search).get('theme');
-    if (t && /^[a-z]+$/.test(t)) { document.head.insertAdjacentHTML('beforeend', `<link rel="stylesheet" href="theme-${t}.css">`);
+<script>// the atlas plate (#48: theme-atlas.css and theme-atlas.js) is the default look since the #82 redesign (site-nav.js picks
+  // the look); ?theme=wire keeps the grayscale wireframe. Another ?theme=<name> still loads theme-<name>.css/.js to try a mockup.
+  { const q = new URLSearchParams(location.search).get('theme'), t = window.ATLAS_THEME === 'wire' ? null : q && q !== 'ui' && /^[a-z]+$/.test(q) ? q : 'atlas';
+    if (t) { document.head.insertAdjacentHTML('beforeend', `<link rel="stylesheet" href="theme-${t}.css">`);
       const js = document.createElement('script'); js.src = `theme-${t}.js`; js.onerror = () => {}; document.head.append(js); } }</script>
 <div class="app" id="app">
   <section class="stage">
@@ -297,6 +300,8 @@
 <script>
 const $ = id => document.getElementById(id);
 const SID = new URLSearchParams(location.search).get('slide') || 'heme-spleen-normal';
+// database mode: marks for staff-edit.js (Edit pencils on the slide and each structure); students never see them
+const STAFF_MARKS = Atlas.backend === 'supabase';
 const MAGS = [2,4,10,20,40];
 let D, R = [], sel = null, selEx = 0, page = 0, osd = null, mpp = 0.5, W = 1, H = 1;
 // every place a structure appears: box/outline is View 1, region.examples adds View 2 of N ... (schema, #38)
@@ -323,17 +328,21 @@ function spotSize(ex){ if (!ex || !ex.box) return ''; const m = ex.marker || (ex
   return `about ${fmtL(wu)} × ${fmtL(hu)}, area ${a >= 1e6 ? (a/1e6).toFixed(2) + ' mm²' : Math.round(a).toLocaleString() + ' µm²'}`; }
 const text = (v, ph) => v ? v : `<span class="empty">${ph}</span>`;
 
-fetch(`../content/heme-onc/slides/${SID}.json`).then(r => r.json()).then(init).catch(e => {
-  $('pageBody').innerHTML = `<p>Could not load <code>${SID}</code>. Serve the repo root (not wireframe/) so ../content is reachable.</p>`;
+Atlas.getSlide(SID, 'heme-onc').then(init).catch(e => {
+  $('pageBody').innerHTML = Atlas.backend === 'supabase'
+    ? `<p>This slide is not published yet, or there is no slide called <code>${SID}</code>.</p><p class="note">Faculty: <a href="../admin/login.html">sign in</a> to see slides that are still hidden.</p>`
+    : `<p>Could not load <code>${SID}</code>. Serve the repo root (not wireframe/) so ../content is reachable.</p>`;
 });
 
 function init(d){
-  if (editMode) { const dr = loadDraft(); if (dr) { d = dr; dirty = true; } }
+  if (editMode && SDB.active()) d = SDB.prepare(d);                  // database: offer a local draft, keep AI drafts aside
+  else if (editMode) { const dr = loadDraft(); if (dr) { d = dr; dirty = true; } }
   d.regions = d.regions || []; D = d; R = d.regions;
   setupEditUI();
   document.title = `${d.title} (wireframe)`;
   $('title').textContent = d.title; $('crumbTitle').textContent = d.title;
-  $('stain').textContent = d.stain || ''; $('lec').textContent = 'Lectures ' + (d.lectures || []).join(', ');
+  $('stain').textContent = d.stain || ''; if (STAFF_MARKS && !editMode) document.querySelector('.crumbs').setAttribute('data-edit', `slide:${SID} zoom:${SID}`);
+  $('lec').textContent = 'Lectures ' + (d.lectures || []).join(', ');
   // views: whole image, then each structure that has a box
   buildViews();
   renderPage(); showDone();
@@ -409,8 +418,9 @@ function markerSVG(ex, c, ghost){
   if (m === 'rect') { const a = toScreen(x, y), b = toScreen(x + w, y + h), rr = `x="${a.x}" y="${a.y}" width="${b.x - a.x}" height="${b.y - a.y}"`;
     return `<g${op}><rect ${rr} stroke="${K}" stroke-width="5" stroke-dasharray="none"/><rect ${rr} stroke="${c}" stroke-width="2.5" stroke-dasharray="${dash}"/></g>`; }
   if (m === 'outline' && ex.outline && ex.outline[0]) {
-    const pts = ex.outline[0].map(([a,b]) => { const p = toScreen(a,b); return p.x + ',' + p.y; }).join(' ');
-    return `<g${op}><polygon points="${pts}" stroke="${K}" stroke-width="5" stroke-dasharray="none"/><polygon points="${pts}" stroke="${c}" stroke-width="2.5" stroke-dasharray="${dash}"/></g>`;
+    // every polygon in one path, even-odd: a ring (mantle zone) is outer + inner, a hole is cut out
+    const d = ex.outline.map(P => 'M' + P.map(([a,b]) => { const p = toScreen(a,b); return p.x + ' ' + p.y; }).join('L') + 'Z').join(' ');
+    return `<g${op}><path d="${d}" fill-rule="evenodd" stroke="${K}" stroke-width="5" stroke-dasharray="none"/><path d="${d}" fill-rule="evenodd" stroke="${c}" stroke-width="2.5" stroke-dasharray="${dash}"/></g>`;
   }
   const a = toScreen(x, y), b = toScreen(x + w, y + h), cx = (a.x + b.x)/2, cy = (a.y + b.y)/2, rx = Math.max((b.x - a.x)/2, 6), ry = Math.max((b.y - a.y)/2, 6);
   const e = `cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"`;
@@ -424,6 +434,7 @@ function drawOutline(){
   R.forEach((r, i) => { if (markersOn.has(r.id)) exs(r).forEach((ex, j) => { if (!(i === sel && j === selEx) && own(ex)) h += markerSVG(ex, scol(i), false); }); });
   if (hoverI != null && hoverI !== sel && R[hoverI] && !markersOn.has(R[hoverI].id)) exs(R[hoverI]).forEach(ex => h += markerSVG(ex, scol(hoverI), true));
   if (sel != null && R[sel] && markersOn.has(R[sel].id)) { const ex = exs(R[sel])[selEx]; if (ex && own(ex)) h += markerSVG(ex, scol(sel), false); }
+  if (SDB.active()) h += SDB.svg();                                   // AI drafts, dashed (edit mode, database only)
   g.innerHTML = h;
 }
 
@@ -434,7 +445,7 @@ function treeHTML(parent){
   return `<ul class="${parent ? 'kids' : 'tree'}" ${parent && collapsed.has(parent) ? 'hidden' : ''}>` + kids.map(([r,i]) => {
     const has = R.some(c => c.parent === r.id), open = !collapsed.has(r.id), off = !exs(r).length && !editMode;
     const mark = editMode && edited.has(r.id) ? `<span class="edmark${justSaved === r.id ? ' flash' : ''}" title="Edited and saved in this browser">${justSaved === r.id ? '&#10003; Saved' : '&#10003;'}</span>` : '';
-    return `<li data-id="${esc(r.id)}"><div class="srow${i===sel?' sel':''}" data-row="${i}">
+    return `<li data-id="${esc(r.id)}"><div class="srow${i===sel?' sel':''}" data-row="${i}"${STAFF_MARKS && !editMode ? ` data-edit="structure:${esc(SID)}/${esc(r.id)}"` : ''}>
       ${editMode ? `<span class="grip" title="Drag to reorder. Drop onto another structure's list to nest it inside."><i data-lucide="grip-vertical"></i></span>` : ''}
       <button class="chev${has ? '' : ' none'}" data-tog="${esc(r.id)}" title="${open ? 'Collapse' : 'Expand'}" aria-expanded="${open}"><i data-lucide="${open ? 'chevron-up' : 'chevron-down'}"></i></button>
       <span class="chip" style="--tc:${scol(i)}"${editMode ? ` data-color="${i}" title="Change color"` : ''}></span>
@@ -660,7 +671,7 @@ const EDSET = 'histo-edited-' + SID;
 let edited = new Set(); try { edited = new Set(JSON.parse(localStorage.getItem(EDSET) || '[]')); } catch {}
 let justSaved = null;
 function setSt(t){ $('editSt').textContent = t; }
-function markDirty(){ dirty = true; if (sel != null && R[sel]) edited.add(R[sel].id);
+function markDirty(){ dirty = true; if (sel != null && R[sel]) edited.add(R[sel].id); SDB.touched();
   try { localStorage.setItem(EDKEY, JSON.stringify(D)); localStorage.setItem(EDSET, JSON.stringify([...edited])); } catch {}
   setSt(`${edited.size} structure(s) edited, kept in this browser. Download the slide file to share.`); }
 // Save: take every field in the open form, store the draft, fold the section closed, show where it went
@@ -671,6 +682,7 @@ function saveSection(){
   markDirty(); justSaved = r.id; sel = null; refreshAll(); update();
   const t = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
   setSt(`Saved "${r.label}" at ${t}, in this browser. ${edited.size} edited so far. Download the slide file to share.`);
+  SDB.queue(`edited ${r.id}`);                                          // database backend: also save there (debounced)
   setTimeout(() => { justSaved = null; if (sel == null) renderPage(); }, 2500);
 }
 // the object holding box/outline for spot j of a region (spot 0 is the region itself, then region.examples)
@@ -689,6 +701,7 @@ function setupEditUI(){
   $('modeBtn').innerHTML = editMode ? '<i data-lucide="eye"></i>Student view' : '<i data-lucide="pencil"></i>Faculty edit'; icons();
   $('editbar').hidden = !editMode;
   if (editMode) setSt(dirty ? 'Using your unsaved edits from this browser' : 'No changes yet');
+  if (editMode) SDB.start();
 }
 $('modeBtn').onclick = () => { const u = new URL(location.href);
   editMode ? u.searchParams.delete('mode') : u.searchParams.set('mode', 'edit'); location.href = u.toString(); };
@@ -908,9 +921,9 @@ $('exDownload').onclick = () => { const a = document.createElement('a'); a.downl
   setSt(`Downloaded ${SID}.json: replace content/<system>/slides/${SID}.json with it and open a PR`); };
 $('exCopy').onclick = async () => { try { await navigator.clipboard.writeText(slideJSON()); setSt('Copied the slide JSON'); } catch { setSt('Copy failed: use Download'); } };
 $('exDiscard').onclick = () => { if (!confirm('Throw away your edits to this slide in this browser?')) return;
-  try { localStorage.removeItem(EDKEY); localStorage.removeItem(EDSET); } catch {} location.reload(); };
+  try { localStorage.removeItem(EDKEY); localStorage.removeItem(EDSET); localStorage.removeItem('histo-edit-at-' + SID); } catch {} location.reload(); };
 document.addEventListener('keydown', e => { if (editMode && (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
-  e.preventDefault(); if (sel != null) saveSection(); else setSt('Nothing open to save'); } });
+  e.preventDefault(); if (sel != null) saveSection(); else if (SDB.active()) SDB.saveNow('saved from the editor'); else setSt('Nothing open to save'); } });
 
 function nearestSpot(i){
   const E = exs(R[i]); if (E.length < 2 || !osd) return 0;

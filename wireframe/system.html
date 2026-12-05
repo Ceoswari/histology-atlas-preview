@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Heme/Onc (wireframe)</title>
 <link rel="stylesheet" href="shell.css">
+<script src="site-nav.js"></script>
+<script src="atlas-config.js"></script><script src="atlas-data.js"></script>
 <style>
   /* #21. Reads every slide file in content/heme-onc/slides/, so slides, lectures and status stay current. */
   .head{display:grid;grid-template-columns:1fr 260px;gap:16px;align-items:start}
@@ -72,36 +74,40 @@
 </main>
 <script>
 const SYSTEM = 'heme-onc';
-// Last year's Heme/Onc sessions (titles only), by week. Numbers match each slide file's "lectures".
-const LECTURES = [
-  [1,'01-02','Neoplasia I and II'],[1,'03','Neoplasia III'],[1,'04','RBC Structure and Function'],[1,'05','Introduction to Anemia and Hemolytic Anemias'],
-  [1,'06','Hemolytic Anemias II and Other Anemias'],[1,'07','Hemoglobinopathies and Thalassemias'],[1,'08','Nutritional Anemias I'],[1,'09','Nutritional Anemias II'],
-  [1,'10','Non-Neoplastic WBC Disorders'],[1,'01A','RBC Application Session'],[1,'01B','Red Blood Cell Cases'],
-  [2,'11-12','Principles of Chemotherapy'],[2,'13','Tumor Immunology'],[2,'14','Clinical Aspects of New Cancer Therapeutics'],[2,'15','Stem Cell Disorders'],
-  [2,'16','Chronic Myeloproliferative Disorders'],[2,'17','Acute Leukemia'],[2,'18','Paraneoplasia'],[2,'02A','Blood Banking and Immunohematology'],[2,'02B','WBC Cases'],
-  [3,'19','Immunoproliferative Disorders'],[3,'20','Pharmacology of Lymphoproliferative Disorders'],[3,'21-22','Malignant Lymphomas'],[3,'23','Coagulation Disorders I'],
-  [3,'24','Coagulation Disorders II'],[3,'03A','Lymphoproliferative Disorder Cases'],
-  [4,'25','Growth Factor Therapy'],[4,'26','Factor Replacement Therapy'],[4,'27','Platelet Disorders'],[4,'28','Thrombophilic Disorders'],
-  [4,'29-30','Anticoagulant, Antiplatelet and Thrombolytic Therapy'],[4,'04A','Bleeding Disorders Cases'],[4,'04B','Pharmacology Review'],
-  [5,'05A','Anemia Review'],[5,'05B','WBC Disorders Review'],[5,'05C','Bleeding Disorders Review']];
-let S = [], tab = 'lectures';
+// Last year's Heme/Onc sessions (titles only), by week, from content/heme-onc/lectures.json via Atlas (#82).
+let LECTURES = [];
+let S = [], MODS = [], tab = 'lectures';
+const SUPA = Atlas.backend === 'supabase';
 const done = () => { try { return new Set(JSON.parse(localStorage.getItem('histo-done') || '[]')); } catch { return new Set(); } };
 const link = id => `slide.html?slide=${id}`;
+// database mode: data-edit marks for staff-edit.js (Edit pencils, hidden labels); students never see them
+const ed = (kind, ref, vis) => SUPA ? ` data-edit="${kind}:${Atlas.esc(ref)}"${vis === false ? ' data-hidden="1"' : ''}` : '';
+const edRow = kind => SUPA ? `<div class="edrow" style="text-align:right"${ed(kind, SYSTEM)}></div>` : '';
 
-// Slide list from content/<system>/index.json (tools/build_index.py, #67); each card still reads its slide file for counts.
-fetch(`../content/${SYSTEM}/index.json`).then(r => r.json())
-  .then(ix => Promise.all(ix.slides.map(s => fetch(`../content/${SYSTEM}/slides/${s.id}.json`).then(r => r.json()).catch(() => null))))
-  .then(list => { S = list.filter(Boolean); startBtn.href = link(S[0].id); progress(); render(); })
-  .catch(() => view.innerHTML = '<p>Could not load the slide files. Serve the repo root, not wireframe/.</p>');
+// Slide list from the slide index (content/<system>/index.json, #67) via Atlas; each card still reads its slide for counts.
+// In database mode the heading, intro and modules come from what editors made visible (admin/), and a hidden
+// system shows a short notice instead (row level security hides it from students).
+(SUPA ? Atlas.getSystem(SYSTEM) : Promise.resolve(true)).then(sys => {
+  if (!sys) { document.querySelector('main').innerHTML = `<p class="note"><a href="home.html">Home</a></p><div class="box"><h1>Not published yet</h1>
+    <p>This system is not open to students yet. <a href="home.html">Back to home</a></p></div>`; return; }
+  if (SUPA) { document.querySelector('.head h1').outerHTML = `<h1${ed('system', sys.id, sys.visible)}>${Atlas.esc(sys.title)}</h1>`; document.querySelector('main > p.note').lastChild.textContent = ' / ' + sys.title;
+    if (sys.intro) document.querySelector('.head h1 + p').outerHTML = Atlas.paragraphs(sys.intro); }
+  return Promise.all([Atlas.listLectures(SYSTEM), Atlas.listModules(SYSTEM).catch(() => [])])
+    .then(([l, m]) => { LECTURES = l.map(x => [x.week, x.number, x.title]); MODS = m; return Atlas.listSlides(SYSTEM); })
+    .then(slides => Promise.all(slides.map(s => Atlas.getSlide(s.id, SYSTEM).catch(() => null))))
+    .then(list => { S = list.filter(Boolean); if (S.length) startBtn.href = link(S[0].id); else startBtn.hidden = true; progress(); render(); });
+}).catch(() => view.innerHTML = SUPA ? '<p>Could not reach the database. Try again in a minute.</p>' : '<p>Could not load the slide files. Serve the repo root, not wireframe/.</p>');
+const modFor = num => MODS.find(m => m.lecture === num);
+const modLink = m => SUPA ? `module.html?system=${SYSTEM}&module=${encodeURIComponent(m.id)}` : `module.html?system=${SYSTEM}&lecture=${m.lecture}`;
 
 function progress(){
   const d = done(), n = S.filter(s => d.has(s.id)).length;
-  pBar.style.width = Math.round(n / S.length * 100) + '%';
+  pBar.style.width = (S.length ? Math.round(n / S.length * 100) : 0) + '%';
   pText.textContent = `${n} of ${S.length} slides marked done`;
 }
 function card(s){
   const d = done().has(s.id), np = (s.pathology || []).length, nr = (s.regions || []).length;
-  return `<a class="card${d ? ' done' : ''}" href="${link(s.id)}">
+  return `<a class="card${d ? ' done' : ''}" href="${link(s.id)}"${ed('slide', s.id)}>
     <div class="ph">${s.image && s.image.file ? 'Thumbnail from ' + s.image.file : 'Image to come (' + (s.stain || 'stain tbd') + ')'}</div>
     <b>${s.title}</b>
     <span class="meta"><span class="st">${s.status}</span>${nr} structures · ${np} pathology${d ? ' · done' : ''}</span>
@@ -109,17 +115,18 @@ function card(s){
 }
 function render(){
   document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === tab));
-  if (tab === 'slides') view.innerHTML = `<div class="slides">${S.map(card).join('')}</div>`;
+  if (tab === 'slides') view.innerHTML = edRow('slides') + (S.length ? `<div class="slides">${S.map(card).join('')}</div>` : '<p class="empty">No slides are published here yet.</p>');
   if (tab === 'lectures') {
     let html = '', wk = 0;
     for (const [w, num, title] of LECTURES) {
       if (w !== wk) { html += `<div class="wk">Week ${w}</div>`; wk = w; }
-      const here = S.filter(s => (s.lectures || []).includes(num));
+      const here = S.filter(s => (s.lectures || []).includes(num)), m = SUPA ? modFor(num) : null;
       html += `<div class="lec"${here.length ? '' : ' style="opacity:.5"'}><header><span class="note">${num}</span><b>${title}</b>
-        ${here.length ? `<a class="btn" href="module.html?system=${SYSTEM}&lecture=${num}">After-lecture module</a>` : '<span class="note">No histology</span>'}</header>
+        ${!here.length ? '<span class="note">No histology</span>' : !SUPA ? `<a class="btn" href="module.html?system=${SYSTEM}&lecture=${num}">After-lecture module</a>`
+          : m ? `<a class="btn" href="${modLink(m)}">After-lecture module</a>` : ''}</header>
         ${here.length ? `<div class="body">${here.map(s => `<a class="s" href="${link(s.id)}">${s.title}</a>`).join('')}</div>` : ''}</div>`;
     }
-    view.innerHTML = html;
+    view.innerHTML = edRow('lectures') + (html || '<p class="empty">The lecture list for this system is not posted yet.</p>');
   }
   if (tab === 'path') {
     const rows = S.filter(s => (s.pathology || []).length).map(s => `<div><b>${s.title}</b><ul>${s.pathology.map(p =>
@@ -127,10 +134,11 @@ function render(){
     view.innerHTML = `<p class="note">Pathology lives inside each slide, opened beside the normal structure it changes. This is the list across the system.</p><div class="path">${rows || '<p class="empty">None yet.</p>'}</div>`;
   }
   if (tab === 'modules') {
-    const withSlides = LECTURES.filter(([, num]) => S.some(s => (s.lectures || []).includes(num)));
-    view.innerHTML = `<p class="note">One after-lecture activity per lecture that has histology: walk its slides in order with short checks, then a quiz. Same list appears on home under Modules and quizzes.</p>
-      <div class="slides">${withSlides.map(([w, num, title]) => `<a class="card" href="module.html?system=${SYSTEM}&lecture=${num}"><span class="meta">Week ${w} · ${num}</span><b>${title}</b>
-      <span class="meta">${(n => n + (n === 1 ? ' slide' : ' slides'))(S.filter(s => s.lectures.includes(num)).length)}, then a quiz</span></a>`).join('')}</div>`;
+    // Atlas.listModules: files mode builds one per lecture that has slides; the database gives the modules editors made visible
+    const wk = num => (LECTURES.find(l => l[1] === num) || [])[0];
+    view.innerHTML = edRow('modules') + `<p class="note">One after-lecture activity per lecture that has histology: walk its slides in order with short checks, then a quiz. Same list appears on home under Modules and quizzes.</p>
+      ${MODS.length ? `<div class="slides">${MODS.map(m => `<a class="card" href="${modLink(m)}"${ed('module', m.id, m.visible)}><span class="meta">${m.lecture ? `Week ${wk(m.lecture)} · ${m.lecture}` : 'Module'}</span><b>${SUPA ? Atlas.esc(m.title) : m.title}</b>
+      <span class="meta">${(n => n + (n === 1 ? ' slide' : ' slides'))(m.steps.length)}, then a quiz</span></a>`).join('')}</div>` : '<p class="empty">No modules are published yet.</p>'}`;
   }
 }
 document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { tab = b.dataset.t; render(); });

@@ -5,66 +5,88 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Basics (wireframe)</title>
 <link rel="stylesheet" href="shell.css">
+<script src="site-nav.js"></script>
+<script src="atlas-config.js"></script><script src="atlas-data.js"></script>
 <style>
-  /* #25. Definitions before the body. Always reachable from the top bar, never required. Layout only: every
-     write-up is a placeholder until someone writes it (no medical text invented to fill space). */
-  .layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:16px;align-items:start}
-  .toc{border:2px solid #222;background:#fff;position:sticky;top:10px;padding:8px 0}
-  .toc a{display:block;padding:5px 12px;color:#222;text-decoration:none}
-  .toc a.sub{padding-left:26px;font-size:14px;color:#555}
-  .toc a:hover{background:#eee}
-  section.topic{border:2px solid #222;background:#fff;padding:14px;margin-bottom:14px;scroll-margin-top:10px}
-  section.topic h2{margin:0 0 4px}
-  .lede{color:#555;margin:0 0 10px}
-  .types{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin:10px 0}
-  .type{border:1.5px solid #222;padding:6px}
-  .type .ph{min-height:110px;font-size:12px}
-  .type b{display:block;margin-top:4px;font-size:14px}
-  .type span{font-size:12px;color:#888;font-style:italic}
-  .seeit a{display:inline-block;border:1.5px solid #222;padding:3px 8px;margin:2px;color:#222;text-decoration:none;font-size:14px}
-  .check{border:1.5px dashed #222;background:#f6f6f6;padding:8px 10px;margin-top:10px;font-size:14px}
+  /* #25, #82. Definitions before the body: each topic is a short module (readings, images, slides, quick checks) opened in
+     module.html?basics=<topic id>. Always reachable from the top bar, never required. No medical text is invented here:
+     a reading nobody has written yet says so. */
+  .topics{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-top:14px}
+  .tcard{display:flex;flex-direction:column;gap:6px;border:2px solid #222;background:#fff;padding:14px;color:#222;text-decoration:none;min-height:170px;scroll-margin-top:80px}
+  .tcard h2{margin:0;font-size:20px}
+  .tcard .intro{margin:0;color:#555}
+  .tcard .meta{margin-top:auto;font-size:13px;color:#555;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .tcard .go{font-weight:600}
+  .tcard.lead{grid-column:1 / -1;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;min-height:0}
+  .tcard.lead .k{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#555}
+  .tcard.lead ol{margin:0;padding-left:20px;font-size:14.5px}
+  .tcard.lead ol li{margin:3px 0}
+  .tcard.lead ol .todo{color:#888;font-size:12.5px;margin-left:6px}
+  .tcard.target{outline:3px solid #222;outline-offset:2px}
+  html.ui .tcard{background:var(--paper-raised);border:1px solid var(--rule);border-radius:var(--r-card);padding:18px 20px;box-shadow:inset 0 3px 0 var(--sec-content);transition:border-color .15s}
+  html.ui .tcard:hover,html.ui .tcard:focus-visible{border-color:var(--sec-content);outline:none}
+  html.ui .tcard h2{font:600 22px/1.25 var(--serif);color:var(--ink)}
+  html.ui .tcard .intro{font:16px/1.5 var(--serif);color:var(--ink-muted)}
+  html.ui .tcard .meta{color:var(--ink-muted);font:500 13px var(--sans)}
+  html.ui .tcard .go{color:var(--sec-content-ink)}
+  html.ui .tcard.lead{background:linear-gradient(90deg,var(--sec-content-wash),var(--paper-raised) 70%);padding:24px 26px}
+  html.ui .tcard.lead h2{font-size:28px}
+  html.ui .tcard.lead .k{color:var(--sec-content-ink);font:600 11.5px var(--sans);letter-spacing:.08em}
+  html.ui .tcard.lead ol{font:15px/1.45 var(--sans);color:var(--ink)}
+  html.ui .tcard.lead ol .todo{color:var(--ink-faint)}
+  html.ui .tcard.target{outline:3px solid var(--sec-content-glow)}
+  .pill{display:inline-flex;align-items:center;height:22px;padding:0 9px;border:1px solid #888;border-radius:11px;font-size:12px}
+  html.ui .pill{border-color:var(--rule);background:var(--paper);color:var(--ink-muted)}
 </style>
 </head>
 <body>
 <script src="nav.js"></script>
 <main>
   <p class="note"><a href="home.html">Home</a> / Basics</p>
-  <h1 style="margin:0 0 4px">Basics</h1>
-  <p class="note">Start here if histology is new, or come back any time something on a slide does not make sense.</p>
-  <div class="layout">
-    <nav class="toc" id="toc"></nav>
-    <div id="topics"></div>
-  </div>
+  <h1 style="margin:0 0 4px" id="title">Basics</h1>
+  <p class="note">Start here if histology is new, or come back any time something on a slide does not make sense. Each topic is a short walk
+    through readings, pictures, real slides and a quick check.</p>
+  <div class="topics" id="topics"><p class="note">Loading...</p></div>
   <div class="open-q">
     <h3>Open questions</h3>
     <ul>
-      <li>Depth: one screen per topic, or a full page like a textbook chapter (Junqueira depth was the baseline for slide write-ups)?</li>
+      <li>Depth: one screen per step, or a full page like a textbook chapter (Junqueira depth was the baseline for slide write-ups)?</li>
       <li>Do basics topics get their own zoomable slides (a real H&amp;E of each epithelium), or still images?</li>
-      <li>Should each topic end with a short check, like modules do?</li>
+      <li>How many quick checks per topic?</li>
       <li>Which topics are in v1 beyond these five (muscle, nerve, glands, special stains)?</li>
-      <li>Should slide write-ups link terms back here (click "simple columnar" in a write-up, land on its basics card)?</li>
+      <li>Should slide write-ups link terms back here (click "simple columnar" in a write-up, land on its basics topic)?</li>
     </ul>
   </div>
 </main>
 <script>
-// Topic list and the types under each. The names are the standard categories; every description is a placeholder.
-const TOPICS = [
-  { id: 'he', title: 'Reading an H&E', lede: 'What the two colors mean and how to work a slide from low power to high.',
-    types: ['Hematoxylin (blue/purple)', 'Eosin (pink)', 'Low power: find the tissue', 'High power: name the cells', 'Common artifacts'], see: [] },
-  { id: 'epithelium', title: 'Epithelium', lede: 'Named by layers and the shape of the top cells.',
-    types: ['Simple squamous', 'Simple cuboidal', 'Simple columnar', 'Pseudostratified columnar', 'Stratified squamous', 'Transitional'], see: [] },
-  { id: 'connective', title: 'Connective tissue', lede: 'Cells sitting in fibers and ground substance.',
-    types: ['Loose connective tissue', 'Dense irregular', 'Dense regular', 'Adipose', 'Reticular'], see: [['heme-lymph-node-normal', 'Lymph node'], ['heme-spleen-normal', 'Spleen']] },
-  { id: 'bone', title: 'Bone and cartilage', lede: 'Hard and semi-rigid supporting tissue.',
-    types: ['Hyaline cartilage', 'Elastic cartilage', 'Fibrocartilage', 'Compact bone (osteon)', 'Spongy bone', 'Bone marrow space'], see: [['heme-bone-marrow-normal', 'Normal bone marrow']] },
-  { id: 'blood', title: 'Blood cells', lede: 'The cells on a smear, before Heme/Onc shows what goes wrong with them.',
-    types: ['Red blood cell', 'Neutrophil', 'Eosinophil', 'Basophil', 'Lymphocyte', 'Monocyte', 'Platelet'], see: [['heme-blood-smear-normal', 'Normal blood smear'], ['heme-smear-red-cell-findings', 'Abnormal red cells']] }];
-toc.innerHTML = TOPICS.map(t => `<a href="#${t.id}">${t.title}</a>`).join('');
-topics.innerHTML = TOPICS.map(t => `<section class="topic" id="${t.id}"><h2>${t.title}</h2><p class="lede">${t.lede}</p>
-  <p class="note">Short write-up goes here: what this tissue is for and the one thing to look for first.</p>
-  <div class="types">${t.types.map(x => `<div class="type"><div class="ph">Image: ${x}</div><b>${x}</b><span>How to recognize it goes here.</span></div>`).join('')}</div>
-  ${t.see.length ? `<div class="seeit"><b>See it on a real slide:</b> ${t.see.map(([id, n]) => `<a href="slide.html?slide=${id}">${n}</a>`).join('')}</div>` : ''}
-  <div class="check">Quick check placeholder: three questions on this topic (open question below).</div></section>`).join('');
+// Basics topics as modules (#82): files mode builds them from content/site/basics-topics.json (each type an empty reading),
+// the database reads the Basics modules editors made (admin/modules.html?collection=basics). Atlas.listBasics either way.
+const SUPA = Atlas.backend === 'supabase', E = Atlas.esc;
+const KIND = { reading: ['reading', 'readings'], image: ['picture', 'pictures'], slide: ['slide', 'slides'], check: ['quick check', 'quick checks'] };
+const written = st => st.kind !== 'reading' || String((st.data || {}).text || '').trim();
+function counts(m){
+  const by = {}; m.steps.forEach(st => { by[st.kind] = (by[st.kind] || 0) + 1; });
+  return Object.keys(KIND).filter(k => by[k]).map(k => `${by[k]} ${KIND[k][by[k] === 1 ? 0 : 1]}`).join(', ');
+}
+function card(m, lead){
+  const n = m.steps.length, todo = m.steps.filter(st => !written(st)).length;
+  const status = !n ? 'Steps to come' : todo === n ? 'To be written by faculty' : todo ? `${todo} still to be written` : '';
+  const attrs = SUPA ? ` data-edit="basics:${E(m.id)}"${m.visible === false ? ' data-hidden="1"' : ''}` : '';
+  const meta = `<span class="meta"><span>${n} ${n === 1 ? 'step' : 'steps'}${n ? ': ' + counts(m) : ''}</span>${status ? `<span class="pill">${status}</span>` : ''}<span class="go">Open &rarr;</span></span>`;
+  const href = `module.html?basics=${encodeURIComponent(m.slug)}`;
+  if (lead) return `<a class="tcard lead" id="${E(m.slug)}" href="${href}"${attrs}><div><span class="k">Start here</span><h2>${E(m.title)}</h2>
+      <p class="intro">${m.intro ? E(m.intro) : ''}</p>${meta}</div>
+      <ol>${m.steps.map(st => `<li>${E((st.data && st.data.title) || st.slide_title || KIND[st.kind][0].replace(/^./, c => c.toUpperCase()))}${written(st) ? '' : '<span class="todo">to be written</span>'}</li>`).join('')}</ol></a>`;
+  return `<a class="tcard" id="${E(m.slug)}" href="${href}"${attrs}><h2>${E(m.title)}</h2><p class="intro">${m.intro ? E(m.intro) : ''}</p>${meta}</a>`;
+}
+Atlas.listBasics().then(mods => {
+  if (!mods.length) { topics.innerHTML = '<p class="note">No basics topics are published yet. Check back soon.</p>'; return; }
+  const lead = mods.find(m => m.slug === 'he') || mods[0];
+  topics.innerHTML = card(lead, true) + mods.filter(m => m !== lead).map(m => card(m, false)).join('');
+  if (SUPA) title.setAttribute('data-edit', 'basicslist');
+  const t = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+  if (t) { t.classList.add('target'); t.scrollIntoView(); }
+}).catch(() => { topics.innerHTML = '<p class="note">Could not load the basics topics. Try again in a minute.</p>'; });
 </script>
 </body>
 </html>

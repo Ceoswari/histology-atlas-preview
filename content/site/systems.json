@@ -1,0 +1,101 @@
+{
+  "note": "Systems in CMSRU teaching order. live = has slides; the rest show as Coming later. Read through wireframe/atlas-data.js.",
+  "systems": [
+    {
+      "id": "mbm",
+      "title": "Molecular Basis of Medicine",
+      "year": "M1",
+      "sort": 1,
+      "visible": true,
+      "live": false
+    },
+    {
+      "id": "sms",
+      "title": "Skin and Musculoskeletal",
+      "year": "M1",
+      "sort": 2,
+      "visible": true,
+      "live": false
+    },
+    {
+      "id": "neuro",
+      "title": "Neuro/Psych",
+      "year": "M1",
+      "sort": 3,
+      "visible": true,
+      "live": false
+    },
+    {
+      "id": "miid",
+      "title": "Micro, Immuno and ID",
+      "year": "M1",
+      "sort": 4,
+      "visible": true,
+      "live": false
+    },
+    {
+      "id": "heme-onc",
+      "title": "Heme/Onc",
+      "year": "M1",
+      "sort": 5,
+      "visible": true,
+      "live": true
+    },
+    {
+      "id": "cardio",
+      "title": "Cardiovascular",
+      "year": "M2",
+      "sort": 6,
+      "visible": true,
+      "live": false
+    },
+    {
+      "id": "pulm",
+      "title": "Pulmonary",
+      "year": "M2",
+      "sort": 7,
+      "visible": true,
+      "live": false
+    },
+    {
+      "id": "gi",
+      "title": "Gastroenterology",
+      "year": "M2",
+      "sort": 8,
+      "visible": true,
+      "live": false
+    },
+    {
+      "id": "renal",
+      "title": "Uro-Renal",
+      "year": "M2",
+      "sort": 9,
+      "visible": true,
+      "live": false
+    },
+    {
+      "id": "endo",
+      "title": "Endocrine",
+      "year": "M2",
+      "sort": 10,
+      "visible": true,
+      "live": false
+    },
+    {
+      "id": "obgyn",
+      "title": "OB/GYN",
+      "year": "M2",
+      "sort": 11,
+      "visible": true,
+      "live": false
+    },
+    {
+      "id": "ent",
+      "title": "ENT",
+      "year": "M2",
+      "sort": 12,
+      "visible": true,
+      "live": false
+    }
+  ]
+}

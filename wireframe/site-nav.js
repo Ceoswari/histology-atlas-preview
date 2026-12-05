@@ -1,0 +1,40 @@
+// Student look switch and top bar (#82 redesign). Load in <head>, after shell.css: <script src="site-nav.js"></script>.
+// The atlas look (wireframe/atlas-ui.css + atlas-student.css, the same tokens as the admin) is the default.
+// ?theme=wire brings back the grayscale wireframe exactly as it was; ?theme=atlas (or ?theme=ui) returns to the atlas look.
+// The choice is remembered in this browser under atlas-theme. nav.js (shared) still draws the top bar; in the atlas look
+// this file swaps its contents for the student bar once the page has parsed. Exposes window.ATLAS_THEME ('ui' or 'wire').
+(function () {
+  const KEY = 'atlas-theme';
+  let t = null;
+  try {
+    const q = new URLSearchParams(location.search).get('theme');
+    if (q === 'wire') localStorage.setItem(KEY, 'wire');
+    else if (q === 'atlas' || q === 'ui') localStorage.setItem(KEY, 'ui');
+    t = localStorage.getItem(KEY);
+  } catch (e) { /* storage blocked: default look */ }
+  const theme = window.ATLAS_THEME = t === 'wire' ? 'wire' : 'ui';
+  if (theme === 'wire') return;
+  document.documentElement.classList.add('ui');
+  if (!document.documentElement.dataset.sec) document.documentElement.dataset.sec = { home: 'slides', system: 'slides', slide: 'slides', module: 'modules',
+    quiz: 'quizzes', basics: 'content', body: 'lectures' }[(location.pathname.split('/').pop() || 'home.html').replace(/\.html$/, '')] || 'home';
+  ['atlas-ui.css', 'atlas-student.css'].forEach(h => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = h; document.head.append(l); });
+
+  // a Basics topic opens in module.html?basics=<id>: it belongs to Basics (its color and its top link)
+  const basicsMod = /(^|[?&])basics=/.test(location.search) && /module\.html$/.test(location.pathname);
+  if (basicsMod) document.documentElement.dataset.sec = 'content';
+  const page = basicsMod ? 'basics' : (location.pathname.split('/').pop() || 'home.html').replace(/\.html$/, '');
+  const LINKS = [['home', 'Systems', 'home.html#systems'], ['module', 'Modules', 'module.html'], ['quiz', 'Quizzes', 'quiz.html'],
+    ['basics', 'Basics', 'basics.html'], ['body', 'Body map', 'body.html']];
+  // the admin's section colors (atlas-ui.css [data-sec]) on the student links and their pages
+  const SEC = { home: 'slides', system: 'slides', slide: 'slides', module: 'modules', quiz: 'quizzes', basics: 'content', body: 'lectures' };
+  function bar() {
+    const b = document.querySelector('.topbar'); if (!b || b.classList.contains('built')) return;
+    const search = b.querySelector('.search');
+    b.innerHTML = `<a class="brand" href="home.html"><b>Histology Atlas</b><span>CMSRU</span></a>
+      <nav class="links" aria-label="Atlas">${LINKS.map(([p, l, h]) => `<a href="${h}" data-sec="${SEC[p]}"${p === page || (p === 'home' && page === 'system') ? ' aria-current="page"' : ''}>${l}</a>`).join('')}</nav>`;
+    if (search) { search.placeholder = 'Search a structure or slide'; b.append(search); }
+    b.insertAdjacentHTML('beforeend', '<a class="quiet" href="sitemap.html">Site map</a><a class="quiet" href="../admin/login.html">Faculty</a>');
+    b.classList.add('built');
+  }
+  document.addEventListener('DOMContentLoaded', bar);
+})();

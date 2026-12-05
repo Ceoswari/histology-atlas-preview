@@ -1,0 +1,97 @@
+{
+  "note": "Basics topics and the types under each. The names are the standard categories; every description is a placeholder.",
+  "topics": [
+    {
+      "id": "he",
+      "title": "Reading an H&E",
+      "lede": "What the two colors mean and how to work a slide from low power to high.",
+      "types": [
+        "Hematoxylin (blue/purple)",
+        "Eosin (pink)",
+        "Low power: find the tissue",
+        "High power: name the cells",
+        "Common artifacts"
+      ],
+      "see": []
+    },
+    {
+      "id": "epithelium",
+      "title": "Epithelium",
+      "lede": "Named by layers and the shape of the top cells.",
+      "types": [
+        "Simple squamous",
+        "Simple cuboidal",
+        "Simple columnar",
+        "Pseudostratified columnar",
+        "Stratified squamous",
+        "Transitional"
+      ],
+      "see": []
+    },
+    {
+      "id": "connective",
+      "title": "Connective tissue",
+      "lede": "Cells sitting in fibers and ground substance.",
+      "types": [
+        "Loose connective tissue",
+        "Dense irregular",
+        "Dense regular",
+        "Adipose",
+        "Reticular"
+      ],
+      "see": [
+        [
+          "heme-lymph-node-normal",
+          "Lymph node"
+        ],
+        [
+          "heme-spleen-normal",
+          "Spleen"
+        ]
+      ]
+    },
+    {
+      "id": "bone",
+      "title": "Bone and cartilage",
+      "lede": "Hard and semi-rigid supporting tissue.",
+      "types": [
+        "Hyaline cartilage",
+        "Elastic cartilage",
+        "Fibrocartilage",
+        "Compact bone (osteon)",
+        "Spongy bone",
+        "Bone marrow space"
+      ],
+      "see": [
+        [
+          "heme-bone-marrow-normal",
+          "Normal bone marrow"
+        ]
+      ]
+    },
+    {
+      "id": "blood",
+      "title": "Blood cells",
+      "lede": "The cells on a smear, before Heme/Onc shows what goes wrong with them.",
+      "types": [
+        "Red blood cell",
+        "Neutrophil",
+        "Eosinophil",
+        "Basophil",
+        "Lymphocyte",
+        "Monocyte",
+        "Platelet"
+      ],
+      "see": [
+        [
+          "heme-blood-smear-normal",
+          "Normal blood smear"
+        ],
+        [
+          "heme-smear-red-cell-findings",
+          "Abnormal red cells"
+        ]
+      ]
+    }
+  ]
+}

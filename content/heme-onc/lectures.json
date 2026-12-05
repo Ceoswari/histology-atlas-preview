@@ -1,0 +1,187 @@
+{
+  "system": "heme-onc",
+  "academic_year": "2025-26",
+  "note": "Last year's (2025-26) Heme/Onc sessions, titles only, by week. Numbers match each slide file's lectures. Replace with this year's list when the block posts.",
+  "lectures": [
+    {
+      "week": 1,
+      "number": "01-02",
+      "title": "Neoplasia I and II"
+    },
+    {
+      "week": 1,
+      "number": "03",
+      "title": "Neoplasia III"
+    },
+    {
+      "week": 1,
+      "number": "04",
+      "title": "RBC Structure and Function"
+    },
+    {
+      "week": 1,
+      "number": "05",
+      "title": "Introduction to Anemia and Hemolytic Anemias"
+    },
+    {
+      "week": 1,
+      "number": "06",
+      "title": "Hemolytic Anemias II and Other Anemias"
+    },
+    {
+      "week": 1,
+      "number": "07",
+      "title": "Hemoglobinopathies and Thalassemias"
+    },
+    {
+      "week": 1,
+      "number": "08",
+      "title": "Nutritional Anemias I"
+    },
+    {
+      "week": 1,
+      "number": "09",
+      "title": "Nutritional Anemias II"
+    },
+    {
+      "week": 1,
+      "number": "10",
+      "title": "Non-Neoplastic WBC Disorders"
+    },
+    {
+      "week": 1,
+      "number": "01A",
+      "title": "RBC Application Session"
+    },
+    {
+      "week": 1,
+      "number": "01B",
+      "title": "Red Blood Cell Cases"
+    },
+    {
+      "week": 2,
+      "number": "11-12",
+      "title": "Principles of Chemotherapy"
+    },
+    {
+      "week": 2,
+      "number": "13",
+      "title": "Tumor Immunology"
+    },
+    {
+      "week": 2,
+      "number": "14",
+      "title": "Clinical Aspects of New Cancer Therapeutics"
+    },
+    {
+      "week": 2,
+      "number": "15",
+      "title": "Stem Cell Disorders"
+    },
+    {
+      "week": 2,
+      "number": "16",
+      "title": "Chronic Myeloproliferative Disorders"
+    },
+    {
+      "week": 2,
+      "number": "17",
+      "title": "Acute Leukemia"
+    },
+    {
+      "week": 2,
+      "number": "18",
+      "title": "Paraneoplasia"
+    },
+    {
+      "week": 2,
+      "number": "02A",
+      "title": "Blood Banking and Immunohematology"
+    },
+    {
+      "week": 2,
+      "number": "02B",
+      "title": "WBC Cases"
+    },
+    {
+      "week": 3,
+      "number": "19",
+      "title": "Immunoproliferative Disorders"
+    },
+    {
+      "week": 3,
+      "number": "20",
+      "title": "Pharmacology of Lymphoproliferative Disorders"
+    },
+    {
+      "week": 3,
+      "number": "21-22",
+      "title": "Malignant Lymphomas"
+    },
+    {
+      "week": 3,
+      "number": "23",
+      "title": "Coagulation Disorders I"
+    },
+    {
+      "week": 3,
+      "number": "24",
+      "title": "Coagulation Disorders II"
+    },
+    {
+      "week": 3,
+      "number": "03A",
+      "title": "Lymphoproliferative Disorder Cases"
+    },
+    {
+      "week": 4,
+      "number": "25",
+      "title": "Growth Factor Therapy"
+    },
+    {
+      "week": 4,
+      "number": "26",
+      "title": "Factor Replacement Therapy"
+    },
+    {
+      "week": 4,
+      "number": "27",
+      "title": "Platelet Disorders"
+    },
+    {
+      "week": 4,
+      "number": "28",
+      "title": "Thrombophilic Disorders"
+    },
+    {
+      "week": 4,
+      "number": "29-30",
+      "title": "Anticoagulant, Antiplatelet and Thrombolytic Therapy"
+    },
+    {
+      "week": 4,
+      "number": "04A",
+      "title": "Bleeding Disorders Cases"
+    },
+    {
+      "week": 4,
+      "number": "04B",
+      "title": "Pharmacology Review"
+    },
+    {
+      "week": 5,
+      "number": "05A",
+      "title": "Anemia Review"
+    },
+    {
+      "week": 5,
+      "number": "05B",
+      "title": "WBC Disorders Review"
+    },
+    {
+      "week": 5,
+      "number": "05C",
+      "title": "Bleeding Disorders Review"
+    }
+  ]
+}

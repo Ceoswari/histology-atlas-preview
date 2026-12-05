@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Home (wireframe)</title>
 <link rel="stylesheet" href="shell.css">
+<script src="site-nav.js"></script>
+<script src="atlas-config.js"></script><script src="atlas-data.js"></script>
 <style>
   /* Grayscale layout for #20. Thirth's styled direction for the same page is home-atlas.html (#48). */
   .hero{display:grid;grid-template-columns:1.3fr 1fr;gap:16px;align-items:stretch}
@@ -45,7 +47,7 @@
     </a>
   </section>
 
-  <h2 class="sec">Systems</h2>
+  <h2 class="sec" id="systems">Systems</h2>
   <div class="yr">First year</div>
   <div class="grid" id="m1"></div>
   <div class="yr">Second year</div>
@@ -53,7 +55,7 @@
 
   <h2 class="sec">Modules and quizzes</h2>
   <p class="note">Every system's lecture modules in one place, like VCU's quizzes. Each also lives on its system page.</p>
-  <div class="mods">
+  <div class="mods" id="mods">
     <a href="module.html?system=heme-onc"><span class="k">Heme/Onc · after lecture</span><b style="display:block">Red cells on a smear</b><span class="note">Walks the slides, then a quiz</span></a>
     <a href="module.html?system=heme-onc"><span class="k">Heme/Onc · after lecture</span><b style="display:block">Lymphomas in the node</b><span class="note">Walks the slides, then a quiz</span></a>
     <a href="quiz.html?system=heme-onc"><span class="k">Heme/Onc · quiz</span><b style="display:block">Whole-block review</b><span class="note">Every structure on every slide</span></a>
@@ -62,7 +64,7 @@
 
   <h2 class="sec">Basics</h2>
   <p class="note">Always here, never required.</p>
-  <div class="basics">
+  <div class="basics" id="basicsList">
     <a href="basics.html#he">Reading an H&amp;E</a>
     <a href="basics.html#epithelium">Epithelium</a>
     <a href="basics.html#connective">Connective tissue</a>
@@ -87,18 +89,42 @@
   </div>
 </main>
 <script>
-  // Systems in CMSRU teaching order. Only Heme/Onc has slides; the rest are greyed until they do.
-  const M1 = [['mbm','Molecular Basis of Medicine'],['sms','Skin and Musculoskeletal'],['neuro','Neuro/Psych'],['miid','Micro, Immuno and ID'],['heme-onc','Heme/Onc']];
-  const M2 = [['cardio','Cardiovascular'],['pulm','Pulmonary'],['gi','Gastroenterology'],['renal','Uro-Renal'],['endo','Endocrine'],['obgyn','OB/GYN'],['ent','ENT']];
-  const LIVE = {'heme-onc': 8};
+  // Systems in CMSRU teaching order, from content/site/systems.json via Atlas (#82). Systems without slides are greyed.
+  const LIVE = {}, SUPA = Atlas.backend === 'supabase';
+  // atlas look (#82): a GTEx specimen cut-out stands in for each system's plate where one exists (images/cutouts, CC BY 4.0, internal only)
+  const UI = window.ATLAS_THEME !== 'wire', CUT = { 'heme-onc': 'spleen', cardio: 'heart', pulm: 'lung', gi: 'colon', renal: 'kidney', endo: 'thyroid' };
+  const plate = (id, text) => !UI ? text : CUT[id] ? `<img src="../images/cutouts/${CUT[id]}.png" alt="">` : '';
+  // database mode: staff also see hidden rows, labeled, and Edit pencils (staff-edit.js); students never get those rows
+  const ed = (kind, ref, vis) => SUPA ? ` data-edit="${kind}:${Atlas.esc(ref)}"${vis === false ? ' data-hidden="1"' : ''}` : '';
+  const VIS = {};
   const card = ([id,name]) => LIVE[id]
-    ? `<a class="sys" href="system.html?system=${id}"><div class="ph">Tissue image for ${name}</div><b>${name}</b><span class="tag">${LIVE[id]} slides · live</span></a>`
-    : `<div class="sys soon"><div class="ph">${name}</div><b>${name}</b><span class="tag">Coming later</span></div>`;
-  m1.innerHTML = M1.map(card).join(''); m2.innerHTML = M2.map(card).join('');
-  // Progress: slide.html saves finished slides in this browser under histo-done.
-  try { const done = JSON.parse(localStorage.getItem('histo-done') || '[]').filter(s => s.startsWith('heme-'));
-    contBar.style.width = Math.round(done.length / LIVE['heme-onc'] * 100) + '%';
-    contNote.textContent = `Heme/Onc · ${done.length} of ${LIVE['heme-onc']} slides done`; } catch {}
+    ? `<a class="sys" href="system.html?system=${id}"${ed('system', id, VIS[id])}><div class="ph">${plate(id, 'Tissue image for ' + name)}</div><b>${name}</b><span class="tag">${LIVE[id]} slides · live</span></a>`
+    : `<div class="sys soon"${ed('system', id, VIS[id])}><div class="ph">${plate(id, name)}</div><b>${name}</b><span class="tag">Coming later</span></div>`;
+  if (UI) { document.querySelector('.cont .ph').innerHTML = '<img src="../images/cutouts/spleen.png" alt="" style="max-width:86px;max-height:76px">';
+    document.querySelector('main').insertAdjacentHTML('beforeend', '<p class="credit-line">Tissue cut-outs: GTEx Portal, CC BY 4.0 (GTEx Consortium). Not CMSRU images; internal only.</p>'); }
+  Atlas.listSystems().then(async systems => {
+    const staff = SUPA ? await Atlas.staff() : null;
+    systems = systems.filter(s => s.visible || staff); systems.forEach(s => { VIS[s.id] = s.visible; });
+    if (SUPA) document.getElementById('systems').setAttribute('data-edit', 'systems');
+    for (const s of systems.filter(s => s.live)) LIVE[s.id] = (await Atlas.listSlides(s.id)).length;
+    const row = y => systems.filter(s => s.year === y).map(s => [s.id, s.title]);
+    m1.innerHTML = row('M1').map(card).join(''); m2.innerHTML = row('M2').map(card).join('');
+    if (SUPA) {   // database: empty years say so; modules and basics come from what editors made visible
+      if (!m1.innerHTML) m1.innerHTML = '<p class="note">Nothing published for first year yet.</p>';
+      if (!m2.innerHTML) m2.innerHTML = '<p class="note">Nothing published for second year yet.</p>';
+      const live = systems.filter(s => s.live), lists = await Promise.all(live.map(s => Atlas.listModules(s.id).catch(() => [])));
+      const E = Atlas.esc, mods = live.flatMap((y, i) => lists[i].map(m => `<a href="module.html?system=${y.id}&module=${encodeURIComponent(m.id)}"${ed('module', m.id, m.visible)}><span class="k">${E(y.title)} · after lecture</span><b style="display:block">${E(m.title)}</b><span class="note">Walks the slides, then a quiz</span></a>`));
+      const quizzes = live.map(y => `<a href="quiz.html?system=${y.id}"><span class="k">${E(y.title)} · quiz</span><b style="display:block">Whole-block review</b><span class="note">Every structure on every slide</span></a>`);
+      document.getElementById('mods').innerHTML = mods.concat(quizzes).join('') || '<p class="note">No modules or quizzes are published yet.</p>';
+      const topics = await Atlas.listBasics().catch(() => []);   // Basics topics are modules now (module.html?basics=<topic id>)
+      document.getElementById('basicsList').innerHTML = topics.map(t => `<a href="module.html?basics=${encodeURIComponent(t.slug)}"${ed('basics', t.id, t.visible)}>${E(t.title)}</a>`).join('') || '<p class="note">Basics topics are on the way.</p>';
+    }
+    // Progress: slide.html saves finished slides in this browser under histo-done.
+    if (!LIVE['heme-onc']) { contNote.textContent = 'Heme/Onc'; return; }
+    try { const done = JSON.parse(localStorage.getItem('histo-done') || '[]').filter(s => s.startsWith('heme-'));
+      contBar.style.width = Math.round(done.length / LIVE['heme-onc'] * 100) + '%';
+      contNote.textContent = `Heme/Onc · ${done.length} of ${LIVE['heme-onc']} slides done`; } catch {}
+  });
 </script>
 </body>
 </html>
