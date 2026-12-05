@@ -39,8 +39,7 @@
   <p class="note" id="crumbs"><a href="home.html">Home</a> / Quiz</p>
   <div class="modes">
     <a class="btn" href="quiz.html?system=heme-onc">Whole Heme/Onc block</a>
-    <a class="btn" href="quiz.html?slide=heme-spleen-normal">Spleen slide</a>
-    <a class="btn" href="quiz.html?slide=heme-lymph-node-normal">Lymph node slide</a>
+    <span id="slideBtns" style="display:contents"></span>
     <a class="btn" href="quiz.html">Quick quiz (10 random)</a>
   </div>
   <section id="quiz"></section>
@@ -81,6 +80,9 @@ function build(slides){
   return out;
 }
 
+// one button per slide past stub, from content/heme-onc/index.json (#67)
+loadHemeIndex().then(l => { slideBtns.innerHTML = l.filter(s => s.status !== 'stub').map(s =>
+  `<a class="btn" href="quiz.html?slide=${s.id}">${s.title.split(/[,:]/)[0]} slide</a>`).join(''); }).catch(() => {});
 loadHemeSlides().then(all => {
   let slides = all, lec = Q.get('lecture'), sid = Q.get('slide');
   if (sid) { slides = all.filter(s => s.id === sid); title = slides[0] ? slides[0].title : sid; }

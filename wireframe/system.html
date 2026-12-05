@@ -72,9 +72,6 @@
 </main>
 <script>
 const SYSTEM = 'heme-onc';
-// The slide files in content/heme-onc/slides/. The real build would read an index; the wireframe lists them.
-const IDS = ['heme-blood-smear-normal','heme-smear-red-cell-findings','heme-bone-marrow-normal','heme-leukemia-smears',
-             'heme-plasma-cell-myeloma','heme-lymph-node-normal','heme-spleen-normal','heme-neoplasia-basics'];
 // Last year's Heme/Onc sessions (titles only), by week. Numbers match each slide file's "lectures".
 const LECTURES = [
   [1,'01-02','Neoplasia I and II'],[1,'03','Neoplasia III'],[1,'04','RBC Structure and Function'],[1,'05','Introduction to Anemia and Hemolytic Anemias'],
@@ -91,7 +88,9 @@ let S = [], tab = 'lectures';
 const done = () => { try { return new Set(JSON.parse(localStorage.getItem('histo-done') || '[]')); } catch { return new Set(); } };
 const link = id => `slide.html?slide=${id}`;
 
-Promise.all(IDS.map(id => fetch(`../content/${SYSTEM}/slides/${id}.json`).then(r => r.json()).catch(() => null)))
+// Slide list from content/<system>/index.json (tools/build_index.py, #67); each card still reads its slide file for counts.
+fetch(`../content/${SYSTEM}/index.json`).then(r => r.json())
+  .then(ix => Promise.all(ix.slides.map(s => fetch(`../content/${SYSTEM}/slides/${s.id}.json`).then(r => r.json()).catch(() => null))))
   .then(list => { S = list.filter(Boolean); startBtn.href = link(S[0].id); progress(); render(); })
   .catch(() => view.innerHTML = '<p>Could not load the slide files. Serve the repo root, not wireframe/.</p>');
 

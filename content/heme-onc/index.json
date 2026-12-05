@@ -1,0 +1,142 @@
+{
+  "system": "heme-onc",
+  "generated_by": "tools/build_index.py (do not edit by hand)",
+  "slides": [
+    {
+      "id": "heme-blood-smear-normal",
+      "title": "Peripheral blood smear, normal",
+      "lectures": [
+        "04",
+        "10"
+      ],
+      "status": "stub",
+      "stain": "Wright-Giemsa",
+      "image": {
+        "file": null,
+        "tiled": false,
+        "thumbnail": null
+      }
+    },
+    {
+      "id": "heme-bone-marrow-normal",
+      "title": "Bone marrow, normal",
+      "lectures": [
+        "04",
+        "15",
+        "16",
+        "17"
+      ],
+      "status": "stub",
+      "stain": "H&E and aspirate Wright-Giemsa",
+      "image": {
+        "file": null,
+        "tiled": false,
+        "thumbnail": null
+      }
+    },
+    {
+      "id": "heme-leukemia-smears",
+      "title": "Blood and marrow smears, leukemias",
+      "lectures": [
+        "16",
+        "17",
+        "19",
+        "15",
+        "02B",
+        "05B"
+      ],
+      "status": "stub",
+      "stain": "Wright-Giemsa",
+      "image": {
+        "file": null,
+        "tiled": false,
+        "thumbnail": null
+      }
+    },
+    {
+      "id": "heme-lymph-node-normal",
+      "title": "Lymph node, normal",
+      "lectures": [
+        "19",
+        "21-22",
+        "03A",
+        "05B"
+      ],
+      "status": "draft",
+      "stain": "H&E",
+      "image": {
+        "file": "images/ccdi-lymph-node.dzi",
+        "tiled": true,
+        "thumbnail": null
+      }
+    },
+    {
+      "id": "heme-neoplasia-basics",
+      "title": "Neoplasia: dysplasia to invasion",
+      "lectures": [
+        "01-02",
+        "03"
+      ],
+      "status": "stub",
+      "stain": "H&E",
+      "image": {
+        "file": null,
+        "tiled": false,
+        "thumbnail": null
+      }
+    },
+    {
+      "id": "heme-plasma-cell-myeloma",
+      "title": "Plasma cells and myeloma",
+      "lectures": [
+        "19"
+      ],
+      "status": "stub",
+      "stain": "Wright-Giemsa and H&E",
+      "image": {
+        "file": null,
+        "tiled": false,
+        "thumbnail": null
+      }
+    },
+    {
+      "id": "heme-smear-red-cell-findings",
+      "title": "Blood smear, abnormal red cells",
+      "lectures": [
+        "05",
+        "06",
+        "07",
+        "08",
+        "09",
+        "04",
+        "01A",
+        "01B",
+        "05A"
+      ],
+      "status": "stub",
+      "stain": "Wright-Giemsa",
+      "image": {
+        "file": null,
+        "tiled": false,
+        "thumbnail": null
+      }
+    },
+    {
+      "id": "heme-spleen-normal",
+      "title": "Spleen, normal",
+      "lectures": [
+        "15",
+        "27",
+        "06",
+        "16"
+      ],
+      "status": "draft",
+      "stain": "H&E",
+      "image": {
+        "file": "images/gtex-spleen.dzi",
+        "tiled": true,
+        "thumbnail": "images/cutouts/spleen.png"
+      }
+    }
+  ]
+}

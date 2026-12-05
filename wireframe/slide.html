@@ -7,6 +7,14 @@
 <link rel="stylesheet" href="shell.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/openseadragon/4.1.0/openseadragon.min.js"></script>
 <script>OpenSeadragon.setImageFormatsSupported({ webp: true });</script>
+<!-- Faculty edit mode draws with Annotorious for OpenSeadragon 3.10.0 + plugin-tools 1.6.0 (BSD-3; #58 local trial). &engine=classic keeps the home-made editor. -->
+<script>window.annoReady = Promise.resolve(false); (q => { if (q.get('mode') !== 'edit' || q.get('engine') === 'classic') return;
+  const A = 'https://cdn.jsdelivr.net/npm/@annotorious/openseadragon@3.10.0/dist', T = 'https://cdn.jsdelivr.net/npm/@annotorious/plugin-tools@1.6.0/dist';
+  const css = h => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = h; document.head.append(l); };
+  const js = s => new Promise((ok, no) => { const e = document.createElement('script'); e.src = s; e.async = false; e.onload = ok; e.onerror = no; document.head.append(e); });
+  css(A + '/annotorious-openseadragon.css'); css(T + '/annotorious-plugin-tools.css');
+  window.annoReady = Promise.all([js(A + '/annotorious-openseadragon.js'), js(T + '/annotorious-plugin-tools.js'), js('slide-annotorious.js')]).then(() => true, () => false);
+})(new URLSearchParams(location.search));</script>
 <!-- Lucide icons (ISC), SortableJS drag-and-drop (MIT), Coloris color picker (MIT) -->
 <script src="https://cdn.jsdelivr.net/npm/lucide@1.87.0/dist/umd/lucide.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.7/Sortable.min.js"></script>
@@ -63,7 +71,7 @@
   .editbar b{margin-right:4px}
   .editbar .st{margin-left:auto;color:#555}
   #ebox{position:absolute;border:2px dashed #111;box-shadow:0 0 0 2px #fff,inset 0 0 0 1px #fff;z-index:7;cursor:move;touch-action:none}
-  #ebox[hidden]{display:none}
+  #ebox[hidden]{display:none} #tools button[hidden]{display:none}
   #ebox i{position:absolute;width:12px;height:12px;background:#fff;border:2px solid #111}
   #ebox .nw{left:-7px;top:-7px;cursor:nwse-resize} #ebox .ne{right:-7px;top:-7px;cursor:nesw-resize}
   #ebox .sw{left:-7px;bottom:-7px;cursor:nesw-resize} #ebox .se{right:-7px;bottom:-7px;cursor:nwse-resize}
@@ -209,6 +217,7 @@
           <button data-tool="ellipse" title="Ellipse: drag a box, hold Shift for a circle (F6)"><i data-lucide="circle"></i></button>
           <button data-tool="rect" title="Rectangle: drag a box, hold Shift for a square (F5)"><i data-lucide="square"></i></button>
           <button data-tool="arrow" title="Arrow: press on the structure, drag toward where the tail goes (F7)"><i data-lucide="arrow-up-left"></i></button>
+          <button data-tool="poly" hidden title="Outline: click points around the structure, click the first point to close (F2 or F8). Annotorious has no freehand pen: use &amp;engine=classic for that"><i data-lucide="pentagon"></i></button>
         </div>
         <div class="views">
           <button id="vPrev" title="Previous structure (P)">&lsaquo;</button><span class="count" id="vCount"></span><button id="vNext" title="Next structure (N)">&rsaquo;</button>
@@ -339,6 +348,7 @@ function init(d){
   osd.addHandler('open', () => {
     const sz = osd.world.getItemAt(0).getContentSize(); W = sz.x; H = sz.y;
     osd.canvas.parentNode.appendChild($('olay')); osd.canvas.parentNode.appendChild($('tags')); osd.canvas.parentNode.appendChild($('ebox')); $('tools').hidden = !editMode;
+    if (editMode) annoReady.then(ok => { if (ok && window.aeInit) aeInit(); });
     buildTags();
     const m = location.hash.match(/s=([\w-]+)/), mj = location.hash.match(/e=(\d+)/); const i = m ? R.findIndex(r => r.id === m[1]) : -1;
     if (i >= 0) setTimeout(() => pick(i, mj ? +mj[1] - 1 : 0), 300); else update();
@@ -381,7 +391,7 @@ function pick(i, j = 0){
   $('viewSel').value = i;
   if (osd && E.length) { const [x,y,w,h] = E[selEx].box, pad = 0.6;
     osd.viewport.fitBounds(osd.viewport.imageToViewportRectangle((x - w*pad)*W, (y - h*pad)*H, w*(1+2*pad)*W, h*(1+2*pad)*H)); }
-  update();
+  update(); if (ANNO()) aeSelect();
 }
 // markers: circle (default, fits the box), traced outline, or arrow pointing at the box centre
 function markerSVG(ex, c, ghost){
@@ -409,10 +419,11 @@ function markerSVG(ex, c, ghost){
 function drawOutline(){
   const g = $('outlines'); g.innerHTML = '';
   if (tracing && osd) { drawTrace(g); return; }
-  if (!osd) return; let h = rubberSVG();
-  R.forEach((r, i) => { if (markersOn.has(r.id)) exs(r).forEach((ex, j) => { if (!(i === sel && j === selEx)) h += markerSVG(ex, scol(i), false); }); });
+  if (!osd) return; let h = rubberSVG(); const own = ex => !ANNO() || ex.marker === 'arrow';   // with Annotorious, only arrows are ours
+  if (ANNO()) aeFilter();
+  R.forEach((r, i) => { if (markersOn.has(r.id)) exs(r).forEach((ex, j) => { if (!(i === sel && j === selEx) && own(ex)) h += markerSVG(ex, scol(i), false); }); });
   if (hoverI != null && hoverI !== sel && R[hoverI] && !markersOn.has(R[hoverI].id)) exs(R[hoverI]).forEach(ex => h += markerSVG(ex, scol(hoverI), true));
-  if (sel != null && R[sel] && markersOn.has(R[sel].id)) { const ex = exs(R[sel])[selEx]; if (ex) h += markerSVG(ex, scol(sel), false); }
+  if (sel != null && R[sel] && markersOn.has(R[sel].id)) { const ex = exs(R[sel])[selEx]; if (ex && own(ex)) h += markerSVG(ex, scol(sel), false); }
   g.innerHTML = h;
 }
 
@@ -605,7 +616,7 @@ function setupTools(){
   osd.addHandler('canvas-drag', e => { if (!rulerOn || !rA) return; e.preventDefaultAction = true; rB = imgPt(e); drawRuler(); });
   osd.addHandler('canvas-drag-end', e => { if (rulerOn) e.preventDefaultAction = true; });
   osd.addHandler('canvas-double-click', e => {
-    if (rulerOn || tracing) return; e.preventDefaultAction = true;
+    if (rulerOn || tracing || (ANNO() && AE.drawTool)) return; e.preventDefaultAction = true;
     if (magNow() < 30) { const p = osd.viewport.pointFromPixel(e.position); osd.viewport.zoomTo(osd.viewport.imageToViewportZoom(40 * mpp / 10), p); osd.viewport.panTo(p); }
     else goHist(-1);
   });
@@ -639,6 +650,7 @@ document.addEventListener('keydown', e => {
 // ---- Faculty edit mode (#36) ----
 // Static site for now: edits live in this browser (localStorage) until "Download slide file"; a person commits that file in a PR.
 const EDKEY = 'histo-edit-' + SID;
+const ANNO = () => !!(editMode && window.AE && AE.anno);           // Annotorious engine is live (edit mode, not &engine=classic)
 let editMode = new URLSearchParams(location.search).get('mode') === 'edit', dirty = false, tracing = null, traceNew = false, stroke = null;
 const esc = v => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
@@ -671,7 +683,7 @@ function buildTags(){ const T = $('tags'); T.innerHTML = '';
     t.textContent = E.length > 1 ? `${r.label} ${j+1}` : r.label; t.dataset.i = i; t.dataset.j = j;
     t.onclick = e => { e.stopPropagation(); pick(i, j); }; T.append(t); }); });
   if (osd) update(); }
-function refreshAll(){ buildViews(); buildTags(); renderPage(); }
+function refreshAll(){ buildViews(); buildTags(); renderPage(); if (ANNO()) aeSync(); }
 
 function setupEditUI(){
   $('modeBtn').innerHTML = editMode ? '<i data-lucide="eye"></i>Student view' : '<i data-lucide="pencil"></i>Faculty edit'; icons();
@@ -683,6 +695,7 @@ $('modeBtn').onclick = () => { const u = new URL(location.href);
 
 // edit box: follows the selected spot; drag to move (outline moves with it), handles to resize
 function placeEbox(){
+  if (ANNO()) { $('ebox').hidden = true; return; }                  // Annotorious draws its own handles
   const b = $('ebox'), ex = editMode && sel != null && !tracing ? exs(R[sel])[selEx] : null;
   if (!ex || !osd) { b.hidden = true; return; }
   const [x,y,w,h] = ex.box, a = toScreen(x, y), c = toScreen(x + w, y + h);
@@ -707,7 +720,7 @@ $('ebox').addEventListener('pointerdown', e => {
 });
 
 // outline tracing: click points on the slide (you can still drag to pan), double-click or Enter to close, Esc to cancel
-function startTrace(asNew){ if (sel == null) return; traceNew = !!asNew || !exs(R[sel]).length; tracing = []; stroke = null;
+function startTrace(asNew){ if (sel == null) return; if (ANNO()) return aeSetTool('poly', { replace: !asNew && !!exs(R[sel]).length }); traceNew = !!asNew || !exs(R[sel]).length; tracing = []; stroke = null;
   $('osd').classList.add('tracing'); placeEbox();
   setSt('Draw: drag like a marker (closes itself when you let go), or click points and click the first point again. Shift+drag pans, Esc cancels.'); }
 function drawTrace(g){
@@ -785,13 +798,13 @@ function wireEditForm(b){
     if (k === 'parent') { if (v) r.parent = v; else delete r.parent; } else r[k] = v;
     markDirty(); if (k === 'label' || k === 'parent' || k === 'color') refreshAll(); });
   b.querySelectorAll('.eform input.coloris').forEach(el => el.addEventListener('input', () => { if (sel == null) return;
-    R[sel].color = el.value; drawOutline(); buildTags(); const ch = document.querySelector(`.chip[data-color="${sel}"]`); if (ch) ch.style.setProperty('--tc', el.value); }));
+    R[sel].color = el.value; drawOutline(); buildTags(); const ch = document.querySelector(`.chip[data-color="${sel}"]`); if (ch) ch.style.setProperty('--tc', el.value); if (ANNO()) aeRestyle(); }));
   b.querySelectorAll('.eform [data-mk]').forEach(el => el.onclick = () => { const o = spot(R[sel], selEx), m = el.dataset.mk;
-    o.marker = m; markDirty(); if (m === 'outline' && !o.outline) { renderPage(); startTrace(false); } else { update(); renderPage(); } });
+    o.marker = m; markDirty(); if (ANNO()) aeSync(); if (m === 'outline' && !o.outline) { renderPage(); startTrace(false); } else { update(); renderPage(); } });
   b.querySelectorAll('.eform [data-angle]').forEach(el => { el.oninput = () => { spot(R[sel], selEx).angle = +el.value; drawOutline(); };
     el.onchange = () => markDirty(); });
   const ops = { save: saveSection, addSpot, removeSpot, deleteStructure, trace: () => startTrace(false), drawNew: () => startTrace(true),
-    clearOutline: () => { spot(R[sel], selEx).outline = null; markDirty(); update(); } };
+    clearOutline: () => { spot(R[sel], selEx).outline = null; markDirty(); update(); if (ANNO()) aeSync(); } };
   b.querySelectorAll('.eform [data-op]').forEach(el => el.onclick = () => ops[el.dataset.op]());
 }
 function renameInline(el, i){
@@ -828,7 +841,7 @@ function wireTreeEdit(b){
 // drawing palette (ImageScope's annotation tools: pen, ellipse, rectangle, arrow)
 let tool = 'select', drag0 = null, rubber = null;
 function setTool(t){
-  if (!editMode) return;
+  if (!editMode) return; if (ANNO()) return aeSetTool(t);
   if (t !== 'select' && sel == null) { setSt('Pick a structure in the list first, then draw it on the slide'); t = 'select'; }
   if (tracing && t !== 'pen') { tracing = null; $('osd').classList.remove('tracing'); }
   tool = t; document.querySelectorAll('#tools [data-tool]').forEach(b => b.classList.toggle('on', b.dataset.tool === t));
@@ -868,7 +881,7 @@ function createShape(){
 }
 document.querySelectorAll('#tools [data-tool]').forEach(b => b.onclick = () => setTool(b.dataset.tool));
 document.addEventListener('keydown', e => { if (!editMode || e.target.closest('input,select,textarea,[contenteditable=true]')) return;
-  const t = { F2: 'pen', F5: 'rect', F6: 'ellipse', F7: 'arrow' }[e.key];
+  const t = { F2: 'pen', F5: 'rect', F6: 'ellipse', F7: 'arrow', F8: 'poly' }[e.key];
   if (t) { e.preventDefault(); setTool(t); } else if (e.key === 'Escape' && tool !== 'select') setTool('select'); }, true);
 function setupEdit(){
   osd.addHandler('canvas-press', e => { if (!['ellipse', 'rect', 'arrow'].includes(tool)) return; drag0 = true; rubber = null; rubber = { a: { x: e.position.x, y: e.position.y }, b: { x: e.position.x, y: e.position.y }, shift: e.shift, moved: false }; });
