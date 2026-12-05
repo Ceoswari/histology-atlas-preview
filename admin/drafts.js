@@ -43,15 +43,23 @@ Admin.drafts = (() => {
     $('pTitle').textContent = doc.title || cur;
     $('pOpen').href = editorUrl(cur); $('pOpen').classList.toggle('hidden', !ED());
     $('pDetail').href = 'slide.html?id=' + encodeURIComponent(cur);
-    const one = ({ r, i, d }) => `<div class="draft" data-shape="${esc(d.id)}">
+    // a box with no outline is a rough placeholder, so the draft (a real outline) should usually replace it
+    const rough = r => !!r.box && !(r.outline && r.outline.length);
+    const spotNote = r => !r.box && !r.outline ? 'This structure has no spot yet, so accepting makes this its spot.'
+      : rough(r) ? 'Its current spot is only a rough box. If this outline is right, make it the main spot.'
+      : 'It already has an outlined spot. Accept this as a second example, or as the main spot if it is the better one.';
+    const one = ({ r, i, d }) => { const main = rough(r) || (!r.box && !r.outline);
+      const bE = `<button class="btn sm${main ? '' : ' primary'}" data-act="example"><i data-lucide="check"></i>Accept as an example</button>`,
+        bM = `<button class="btn sm${main ? ' primary' : ''}" data-act="main"><i data-lucide="target"></i>Accept as the main spot</button>`;
+      return `<div class="draft" data-shape="${esc(d.id)}">
         <a class="peek" href="${editorUrl(cur, r.id, d.id)}" title="Open this draft in the zoom editor">${tissue(doc.image, d.box, d.outline, color(r, i), r.label || r.id)}</a>
         <div class="what"><span class="eyebrow">Proposed for</span><br><b>${esc(r.label || r.id)}</b>
           <span class="src">${conf(d.confidence)}</span>
-          <span class="note">${r.box || r.outline ? 'This structure already has a spot, so accepting adds an example unless you choose the main spot.' : 'This structure has no spot yet.'}</span>
+          ${r.identify ? `<span class="look"><b>Look for:</b> ${esc(r.identify)}</span>` : ''}
+          <span class="note">Is the outline on that structure, and does it follow its edge? ${spotNote(r)}</span>
           <a class="note" href="${editorUrl(cur, r.id, d.id)}">Open just this draft in the zoom editor</a></div>
-        <div class="acts">${ED() ? `<button class="btn sm primary" data-act="example"><i data-lucide="check"></i>Accept as an example</button>
-          <button class="btn sm" data-act="main"><i data-lucide="target"></i>Accept as the main spot</button>
-          <button class="btn sm danger" data-act="reject"><i data-lucide="x"></i>Reject</button>` : '<span class="note">Editors decide on drafts.</span>'}</div></div>`;
+        <div class="acts">${ED() ? `${main ? bM + bE : bE + bM}
+          <button class="btn sm danger" data-act="reject"><i data-lucide="x"></i>Reject</button>` : '<span class="note">Editors decide on drafts.</span>'}</div></div>`; };
     $('pBody').innerHTML = items.length ? [...groups].map(([m, l]) => `<div class="mgroup" data-model="${esc(m)}"><div class="mhead">
         <span class="model-chip">${esc(m)}</span><span class="note">${plural(l.length, 'draft')} on this slide</span>
         ${ED() && l.length > 1 ? `<button class="btn sm" data-all="${esc(m)}"><i data-lucide="check-check"></i>Accept all from this model</button>` : ''}</div>

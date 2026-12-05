@@ -78,6 +78,8 @@ window.Admin = (() => {
     let w = Math.max((x1 - x0) * 2.2, 160), h = Math.max((y1 - y0) * 2.2, 120);
     if (w / h > CW / CH) h = w * CH / CW; else w = h * CW / CH;
     const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2; x0 = cx - w / 2; y0 = cy - h / 2;
+    // slide the crop back inside the image (no blank strip past the edge); if the image is smaller, center it
+    x0 = w >= d.W ? (d.W - w) / 2 : Math.min(Math.max(0, x0), d.W - w); y0 = h >= d.H ? (d.H - h) / 2 : Math.min(Math.max(0, y0), d.H - h);
     const L = Math.ceil(Math.log2(Math.max(d.W, d.H)));
     let lv = L; while (lv > 0 && w * Math.pow(2, lv - 1 - L) >= CW) lv--;         // the smallest level still as sharp as the canvas
     const sc = Math.pow(2, lv - L), lw = Math.ceil(d.W * sc), lh = Math.ceil(d.H * sc);

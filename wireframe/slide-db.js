@@ -155,7 +155,7 @@ window.SDB = (() => {
     S.only = id; const k = hit.i, [x, y, w, h] = hit.d.box, pad = 1.2;
     sel = k; selEx = 0; detailOpen = true; labelsOn.add(R[k].id); markersOn.add(R[k].id); saveVis(); page = 0; renderPage();
     const vs = document.getElementById('viewSel'); if (vs) vs.value = k;
-    if (osd) osd.viewport.fitBounds(osd.viewport.imageToViewportRectangle((x - w*pad)*W, (y - h*pad)*H, w*(1+2*pad)*W, h*(1+2*pad)*H));
+    if (osd) fitCapped(x, y, w, h, pad);
     pickDraft(id);
   }
 

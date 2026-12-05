@@ -80,7 +80,9 @@
   #ebox .n{left:calc(50% - 6px);top:-7px;cursor:ns-resize} #ebox .s{left:calc(50% - 6px);bottom:-7px;cursor:ns-resize}
   #ebox .w{top:calc(50% - 6px);left:-7px;cursor:ew-resize} #ebox .e{top:calc(50% - 6px);right:-7px;cursor:ew-resize}
   .tracing .openseadragon-canvas{cursor:crosshair!important}
-  #askS{position:absolute;left:56px;top:12px;z-index:12;background:#fff;border:1.5px solid #222;padding:10px 12px;width:270px;font-size:13px;box-shadow:0 4px 18px rgba(0,0,0,.25)}
+  #classicNote{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:60;max-width:620px;background:#fff8e6;border:1px solid #d9a400;border-radius:8px;padding:10px 14px;font-size:13.5px;line-height:1.45;box-shadow:0 4px 18px rgba(0,0,0,.18)}
+#classicNote button{margin-left:8px;font:inherit;padding:2px 10px;border-radius:5px;border:1px solid #b88a00;background:#fff;cursor:pointer}
+#askS{position:absolute;left:56px;top:12px;z-index:12;background:#fff;border:1.5px solid #222;padding:10px 12px;width:270px;font-size:13px;box-shadow:0 4px 18px rgba(0,0,0,.25)}
   #askS input{width:100%;margin:6px 0;padding:4px 6px;font:inherit}
   #askS ul{list-style:none;margin:0 0 8px;padding:0;max-height:240px;overflow:auto}
   #askS li button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:none;border:0;padding:5px 4px;font:inherit;cursor:pointer}
@@ -130,7 +132,7 @@
   .tools button:hover:not(.on){background:#eee}.tools button.on{background:#111;color:#fff}
   .tools hr{border:none;border-top:1px solid #ccc;margin:2px 0}
   .drawing .openseadragon-canvas{cursor:crosshair!important}
-  .tag.hid{display:none!important}
+  .tag.hid,.tag.clash{display:none!important}
   /* per-structure label / marker toggles and Show all / Hide all */
   .treehead{display:flex;align-items:center;gap:6px;margin:10px 0 4px}
   .treehead b{margin-right:auto;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#555}
@@ -363,7 +365,10 @@ function init(d){
   osd.addHandler('open', () => {
     const sz = osd.world.getItemAt(0).getContentSize(); W = sz.x; H = sz.y;
     osd.canvas.parentNode.appendChild($('olay')); osd.canvas.parentNode.appendChild($('tags')); osd.canvas.parentNode.appendChild($('ebox')); $('tools').hidden = !editMode;
-    if (editMode) annoReady.then(ok => { if (ok && window.aeInit) aeInit(); });
+    if (editMode) annoReady.then(ok => { let err = '';
+      if (new URLSearchParams(location.search).get('engine') === 'classic') return;
+      if (ok && window.aeInit) { try { aeInit(); } catch (e) { err = String(e && e.message || e); } }
+      if (!ANNO()) classicNote(/renderer|webgl/i.test(err)); });
     buildTags();
     const m = HASH0.match(/s=([\w-]+)/), mj = HASH0.match(/e=(\d+)/), md = HASH0.match(/d=([\w-]+)/); const i = m ? R.findIndex(r => r.id === m[1]) : -1;
     if (md && editMode && SDB.active()) setTimeout(() => SDB.focus(md[1], i), 300);          // from AI drafts: open on that one draft
@@ -388,9 +393,15 @@ function update(){
   document.querySelectorAll('.tag').forEach(t => { const lp = labelPos(exs(R[t.dataset.i])[t.dataset.j]);
     t.style.left = lp.x + 'px'; t.style.top = lp.y + 'px'; t.style.transform = lp.tf; t.classList.toggle('sel', +t.dataset.i === sel && +t.dataset.j === selEx);
     t.classList.toggle('on', labelsOn.has(R[t.dataset.i].id)); });
+  declutter();
   drawOutline(); drawRuler(); showCount(); placeEbox();
   try { history.replaceState(null, '', `${location.search || '?slide=' + SID}#z=${m.toFixed(1)}${sel!=null ? '&s=' + R[sel].id + (selEx ? '&e=' + (selEx+1) : '') : ''}`); } catch {}
 }
+// labels that would sit on top of another are hidden until you zoom in; the selected one always wins, then in slide order
+function declutter(){ const T = [...document.querySelectorAll('.tag')]; T.forEach(t => t.classList.remove('clash'));
+  const on = T.filter(t => getComputedStyle(t).display !== 'none').sort((a, b) => b.classList.contains('sel') - a.classList.contains('sel'));
+  const kept = []; on.forEach(t => { const b = t.getBoundingClientRect();
+    if (kept.some(k => b.left < k.right + 2 && b.right > k.left - 2 && b.top < k.bottom + 1 && b.bottom > k.top - 1)) t.classList.add('clash'); else kept.push(b); }); }
 // where a label sits: just right of its circle, box or outline; at the tail of an arrow, on the side the tail points to
 function labelPos(ex){
   const [x,y,w,h] = ex.box, m = ex.marker || (ex.outline ? 'outline' : 'circle');
@@ -400,13 +411,18 @@ function labelPos(ex){
     return { x: px, y: py, tf: c >= 0 ? 'translate(6px,-50%)' : 'translate(calc(-100% - 6px),-50%)' }; }
   const p = toScreen(x + w, y + h/2); return { x: p.x, y: p.y, tf: 'translate(8px,-50%)' };
 }
+// zoom onto a box, never past 40x (the scan's top magnification; more only blurs)
+function fitCapped(x, y, w, h, pad){
+  osd.viewport.fitBounds(osd.viewport.imageToViewportRectangle((x - w*pad)*W, (y - h*pad)*H, w*(1+2*pad)*W, h*(1+2*pad)*H));
+  const cap = osd.viewport.imageToViewportZoom(40 * mpp / 10);
+  if (osd.viewport.getZoom() > cap) osd.viewport.zoomTo(cap, osd.viewport.imageToViewportCoordinates((x + w/2)*W, (y + h/2)*H)); }
 function zoomToMag(mag){ const iz = mag * mpp / 10; osd.viewport.zoomTo(osd.viewport.imageToViewportZoom(iz)); }
 function pick(i, j = 0){
   if (i !== sel) detailOpen = true;
   const r = R[i], E = exs(r); labelsOn.add(r.id); markersOn.add(r.id); saveVis(); sel = i; selEx = E.length ? ((j % E.length) + E.length) % E.length : 0; page = 0; renderPage();
   $('viewSel').value = i;
   if (osd && E.length) { const [x,y,w,h] = E[selEx].box, pad = 0.6;
-    osd.viewport.fitBounds(osd.viewport.imageToViewportRectangle((x - w*pad)*W, (y - h*pad)*H, w*(1+2*pad)*W, h*(1+2*pad)*H)); }
+    fitCapped(x, y, w, h, pad); }
   update(); if (ANNO()) aeSelect();
 }
 // markers: circle (default, fits the box), traced outline, or arrow pointing at the box centre
@@ -677,6 +693,13 @@ function loadDraft(){ try { const s = localStorage.getItem(EDKEY); return s ? JS
 const EDSET = 'histo-edited-' + SID;
 let edited = new Set(); try { edited = new Set(JSON.parse(localStorage.getItem(EDSET) || '[]')); } catch {}
 let justSaved = null;
+// the drag-and-drop editor needs WebGL; without it the page falls back to the classic editor, so say so
+function classicNote(webgl){ if ($('classicNote')) return; const d = document.createElement('div'); d.id = 'classicNote';
+  d.innerHTML = '<b>Using the classic editor.</b> ' + (webgl
+    ? 'This browser has graphics acceleration turned off, so the drag-and-drop editor could not start. In Chrome: Settings, System, turn on "Use graphics acceleration when available", then relaunch.'
+    : 'The drag-and-drop editor did not load.') + ' Everything still works here: pick a structure, then draw with the tools (outline: click points, double-click or Enter to close).' +
+    ' <button type="button" aria-label="Dismiss">Got it</button>';
+  d.querySelector('button').onclick = () => d.remove(); document.body.append(d); }
 function setSt(t){ $('editSt').textContent = t; }
 function markDirty(){ dirty = true; if (sel != null && R[sel]) edited.add(R[sel].id); SDB.touched();
   try { localStorage.setItem(EDKEY, JSON.stringify(D)); localStorage.setItem(EDSET, JSON.stringify([...edited])); } catch {}

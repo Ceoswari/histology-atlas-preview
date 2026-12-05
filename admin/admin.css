@@ -264,6 +264,8 @@ dialog pre{margin:0;padding:14px 16px;max-height:70vh;overflow:auto;font:12.5px/
 .draft .acts{display:flex;flex-direction:column;gap:6px}
 .draft.done{opacity:.6}
 .draft .src{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0 2px}
+.draft .look{display:block;margin:6px 0 4px;font-size:13.5px;line-height:1.45;color:var(--ink,#222)}
+.draft .what .note{display:block;margin-top:4px}
 .model-chip{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:11px;background:var(--sec-drafts-tint);color:var(--sec-drafts-ink);
   font:600 12px/1 var(--mono);max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .conf{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--ink-muted);font-variant-numeric:tabular-nums}
