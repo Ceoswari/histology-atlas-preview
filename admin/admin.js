@@ -1,0 +1,403 @@
+// Admin core (#82): the shared frame (top bar, left nav, signed-in person), helpers, the sign-in and password pages,
+// the gate every page passes, the unsaved-change kit and the revision list. Page code lives in home.js, slides.js,
+// slide.js, drafts.js, people.js, modules.js, quizzes.js, lectures.js and content.js. Always reads the database
+// (admin/*.html set window.ATLAS_FORCE_BACKEND = 'supabase' before wireframe/atlas-config.js).
+// Needs wireframe/atlas-data.js (window.Atlas) and Lucide. Plain JS, no build step.
+window.Admin = (() => {
+  const $ = id => document.getElementById(id);
+  const esc = v => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const icons = () => { if (window.lucide) lucide.createIcons(); };
+  const when = t => t ? new Date(t).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
+  const ok = ({ data, error }) => { if (error) throw new Error(error.message || String(error)); return data; };
+  const say = (text, kind = '') => { const m = $('msg'); if (!m) return; m.className = 'msg ' + kind; m.textContent = text || ''; };
+  const ROLES = ['admin', 'editor', 'reviewer'];
+  const STATUSES = ['stub', 'draft', 'reviewed', 'released'];
+  const STATUS_WORD = { stub: 'Stub', draft: 'Draft', reviewed: 'Reviewed', released: 'Released' };
+  const ROLE_WORD = { admin: 'Admin', editor: 'Editor', reviewer: 'Reviewer' };
+  // Supabase sends people back with #error_description=... when a link is old or used
+  const hashError = () => { const h = new URLSearchParams(location.hash.replace(/^#/, '')); return h.get('error_description'); };
+
+  // ---- small shared pieces of markup ----
+  const chip = s => `<span class="st-chip ${esc(s)}">${esc(STATUS_WORD[s] || s)}</span>`;
+  // the chip and its dropdown in one control: the status word on its tint, a caret to change it
+  const statusSelect = (s, { disabled = false, name = '', id = '' } = {}) => `<select class="st-select ${esc(s)}" data-act="status"${id ? ` id="${id}"` : ''}
+    aria-label="Status${name ? ' of ' + esc(name) : ''}"${disabled ? ' disabled' : ''}>${STATUSES.map(v => `<option value="${v}"${v === s ? ' selected' : ''}>${STATUS_WORD[v]}</option>`).join('')}</select>`;
+  // the "Shown to students" switch; short = the word "Shown" for tight rows and cards, bare = only the track and On / Off,
+  // for table rows under a "Shown to students" column. The full name is always the accessible label.
+  const visSwitch = (on, { act = 'visible', disabled = false, short = false, bare = false, id = '' } = {}) =>
+    `<label class="vis" title="Students see this only when it is on"><input type="checkbox" role="switch" data-act="${act}"${id ? ` id="${id}"` : ''}
+      aria-label="Shown to students"${on ? ' checked' : ''}${disabled ? ' disabled' : ''}>${bare ? '' : `<span>${short ? 'Shown' : 'Shown to students'}</span>`}<span class="onoff" aria-hidden="true"></span></label>`;
+  const thumb = (s, cls = 'thumb') => {
+    const t = s && (s.thumbnail || (s.image && s.image.thumbnail));
+    return `<span class="${cls}" title="${t ? '' : 'No thumbnail yet'}">${t ? `<img src="../${esc(t)}" alt="" loading="lazy">` : '<i data-lucide="microscope"></i>'}</span>`;
+  };
+  // per-structure colors: the region's own color, else the viewer's palette (wireframe/slide.html PAL), so swatches match the viewer
+  const PAL = ['#0b8f8f', '#d99a00', '#2563c9', '#2e9e4f', '#e8711a', '#0fb2d0', '#8fa000', '#5b6b82', '#c27c0e', '#1f7a5a'];
+  const color = (r, i) => (r && r.color) || PAL[i % PAL.length];
+  // a system's band color in the slide library: by its place in the systems list (no H&E pink or purple)
+  const SYS_PAL = ['#1F6FB2', '#0D6B66', '#946000', '#5C6A1A', '#3A54A0', '#A8462A', '#4D5F7A', '#2E7D32'];
+  const systemColor = (id, systems) => { const i = (systems || []).findIndex(y => y.id === id); return SYS_PAL[(i < 0 ? 0 : i) % SYS_PAL.length]; };
+  // a numbered color dot; the number is white or ink, whichever reads on that color (never color alone: it carries a number)
+  const lum = h => { const c = [1, 3, 5].map(i => parseInt(String(h).slice(i, i + 2), 16) / 255).map(x => x <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4);
+    return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; };
+  const swatch = (col, n) => `<span class="swatch" style="--sw:${col};color:${/^#[0-9a-f]{6}$/i.test(col) && lum(col) > .18 ? '#1F1D1A' : '#fff'}">${n}</span>`;
+  // a small "where on the slide" picture: the slide's frame with a box or outline in fractions of the image
+  function mini(box, outline, col){
+    const W = 160, H = 120, sh = [];
+    if (outline && outline.length) sh.push(`<path d="${outline.map(P => 'M' + P.map(([x, y]) => `${(x * W).toFixed(1)},${(y * H).toFixed(1)}`).join('L') + 'Z').join('')}"
+      fill="${col}" fill-opacity=".18" stroke="${col}" stroke-width="2" fill-rule="evenodd"/>`);
+    else if (box) sh.push(`<rect x="${box[0] * W}" y="${box[1] * H}" width="${Math.max(2, box[2] * W)}" height="${Math.max(2, box[3] * H)}" fill="${col}" fill-opacity=".18" stroke="${col}" stroke-width="2"/>`);
+    return `<svg class="mini" viewBox="0 0 ${W} ${H}" role="img" aria-label="Where it sits on the slide">
+      ${sh.join('') || `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" font-size="11" fill="#5E584F">Not placed yet</text>`}</svg>`;
+  }
+
+  // ---- the frame: top bar and left nav, built into <header id="top"> and <aside id="side"> ----
+  // The nav mirrors the student site (docs/backend.md, "Page mapping"): Home page, each system (its page, lectures and
+  // modules, slides, quizzes), Basics, Body map; then the workspace tools. Each item: [href, label, icon, section color, role]
+  const Q = new URLSearchParams(location.search), FILE = location.pathname.split('/').pop() || 'index.html';
+  const SITE = [['home-page.html', 'Home page', 'house', 'content'], 'systems', ['modules.html?collection=basics', 'Basics', 'book-open', 'content'],
+    ['body-map.html', 'Body map', 'person-standing', 'content']];
+  const TOOLS = [['index.html', 'Dashboard', 'layout-dashboard', 'home'], ['drafts.html', 'AI drafts', 'sparkles', 'drafts'],
+    ['slides.html', 'Slide library', 'layers', 'slides'], ['people.html', 'People', 'users', 'people', 'admin'], ['settings.html', 'Site settings', 'settings', 'people']];
+  const SYS_ITEMS = [['home-page.html?system=', 'System page', 'panels-top-left', 'content'], ['modules.html?system=', 'Lectures and modules', 'list-ordered', 'modules'],
+    ['slides.html?system=', 'Slides', 'layers', 'slides'], ['quizzes.html?system=', 'Quizzes', 'list-checks', 'quizzes']];
+  // each page's section color and icon (atlas-ui.css [data-sec]): the nav chip, the tile beside the page title, stat cards
+  const SEC = { 'index.html': ['home', 'layout-dashboard'], 'slides.html': ['slides', 'layers'], 'slide.html': ['slides', 'microscope'],
+    'modules.html': ['modules', 'list-ordered'], 'quizzes.html': ['quizzes', 'list-checks'], 'lectures.html': ['lectures', 'calendar-days'],
+    'home-page.html': ['content', 'house'], 'body-map.html': ['content', 'person-standing'], 'settings.html': ['people', 'settings'],
+    'drafts.html': ['drafts', 'sparkles'], 'people.html': ['people', 'users'] };
+  let pageBasics = null;   // modules.js says so once it knows (a module opened by ?id= may be a Basics topic)
+  const basicsPage = () => FILE === 'modules.html' && (pageBasics !== null ? pageBasics : Q.get('collection') === 'basics');
+  function section(){
+    const sec = basicsPage() ? ['content', 'book-open'] : SEC[FILE];
+    if (!sec || document.documentElement.dataset.sec) return;
+    document.documentElement.dataset.sec = sec[0];
+    const row = document.querySelector('main .titlerow');
+    if (row && !row.querySelector('.ptile')) row.insertAdjacentHTML('afterbegin', `<span class="ptile" aria-hidden="true"><i data-lucide="${sec[1]}"></i></span>`);
+  }
+  // which nav item is this page: same file and the same system or collection (lectures sit with modules, a slide with its library)
+  let pageSystem = Q.get('system') || '';
+  function isHere(href){
+    const u = new URL(href, location.href), f = u.pathname.split('/').pop(), us = u.searchParams;
+    const file = FILE === 'lectures.html' ? 'modules.html' : FILE === 'slide.html' ? 'slides.html' : FILE === 'content.html' ? 'home-page.html' : FILE;
+    if (f !== file) return false;
+    if (f === 'modules.html') return basicsPage() ? us.get('collection') === 'basics' : us.get('system') === pageSystem && !!pageSystem;
+    if (us.has('system')) return us.get('system') === pageSystem && !!pageSystem;
+    if (f === 'home-page.html') return !Q.get('system');
+    if (f === 'slides.html') return !pageSystem;
+    return true;
+  }
+  const navLink = (x, extra = '') => `<a href="${x[0]}" data-sec="${x[3]}"${isHere(x[0]) ? ' class="on" aria-current="page"' : ''}><span class="nchip" aria-hidden="true"><i data-lucide="${x[2]}"></i></span><span>${x[1]}</span>${extra}</a>`;
+  let SYSTEMS = [];
+  function systemsHtml(){
+    if (!SYSTEMS.length) return '<div class="grp">Systems</div><p class="navnote" id="navSys">Loading systems...</p>';
+    let open = {}; try { open = JSON.parse(sessionStorage.getItem('atlas-nav-open') || '{}'); } catch (e) { /* fine */ }
+    return '<div class="grp">Systems</div>' + SYSTEMS.map((y, i) => {
+      const items = SYS_ITEMS.map(x => [x[0] + encodeURIComponent(y.id), x[1], x[2], x[3]]), here = items.some(x => isHere(x[0]));
+      return `<details class="sys" data-sys="${esc(y.id)}"${here || open[y.id] ? ' open' : ''} style="--band:${systemColor(y.id, SYSTEMS)}">
+        <summary><span class="band" aria-hidden="true"></span><span>${esc(y.title)}</span>${y.visible ? '' : '<span class="hid" title="Hidden from students">hidden</span>'}</summary>
+        ${items.map(x => navLink(x)).join('')}</details>`; }).join('');
+  }
+  let lastProfile = null;
+  function renderNav(profile){
+    const side = $('side'); if (!side) return;
+    const tools = TOOLS.filter(x => !x[4] || (profile && profile.role === x[4]));
+    side.innerHTML = '<nav class="pages" aria-label="Admin pages"><div class="grp">Student site</div>'
+      + SITE.map(x => x === 'systems' ? systemsHtml() : navLink(x)).join('')
+      + '<hr><div class="grp">Workspace</div>' + tools.map(x => navLink(x, x[0] === 'drafts.html' ? '<span class="count hidden" id="draftCount"></span>' : '')).join('')
+      + '</nav><div class="foot">Private: CMSRU faculty and the students building the atlas.</div>';
+    side.querySelectorAll('details.sys').forEach(d => d.addEventListener('toggle', () => {
+      try { const o = JSON.parse(sessionStorage.getItem('atlas-nav-open') || '{}'); o[d.dataset.sys] = d.open; sessionStorage.setItem('atlas-nav-open', JSON.stringify(o)); } catch (e) { /* fine */ }
+    }));
+    icons();
+  }
+  function nav(profile){
+    section(); lastProfile = profile;
+    const side = $('side'); if (!side || side.querySelector('nav.pages')) return;
+    renderNav(profile);
+  }
+  // the systems under "Systems" in the nav (staff see hidden ones, marked); pages that know their system say so first
+  async function navSystems(c){
+    try { SYSTEMS = ok(await c.from('atlas_systems').select('id, title, sort, visible').order('sort')) || []; } catch (e) { SYSTEMS = []; }
+    navSystems.redraw();
+  }
+  function setSystem(id){ if (!id || id === pageSystem) return; pageSystem = id; if (SYSTEMS.length) navSystems.redraw(); }
+  function setBasics(on){ if (pageBasics === !!on) return; pageBasics = !!on; navSystems.redraw(); }
+  // redraw the nav, keeping the AI drafts badge as it was (shown only when something waits)
+  navSystems.redraw = () => { const b = $('draftCount'), d = b ? b.textContent : '', show = b && !b.classList.contains('hidden');
+    renderNav(lastProfile); if (show && d && $('draftCount')) { $('draftCount').textContent = d; $('draftCount').classList.remove('hidden'); } };
+
+  // ---- "Shows on": the student page(s) this admin page feeds, and a Preview button that opens one ----
+  // links: [[label, student url (relative to wireframe/)]]; preview: one of those urls (database mode: staff see hidden rows, labeled)
+  const stu = u => { const [path, hash] = u.split('#'); return '../wireframe/' + path + (path.includes('?') ? '&' : '?') + 'backend=supabase' + (hash ? '#' + hash : ''); };
+  function showsOn(links, preview, note){
+    const row = document.querySelector('main .titlerow') || document.querySelector('main .dhead'); if (!row) return;   // .dhead: the slide page
+    const h1 = row.querySelector('h1'), box = (h1 && h1.parentElement) || row; let p = row.querySelector('.shows-on');
+    if (!p) { p = document.createElement('p'); p.className = 'shows-on'; box.append(p); }
+    p.innerHTML = '<span class="so-lbl">Shows on:</span> ' + (links.length ? links.map(([l, u]) => `<a href="${esc(stu(u))}" target="_blank" rel="noopener">${esc(l)}</a>`).join('<span class="sep">, </span>')
+      : `<span>${esc(note || 'Not on the student site.')}</span>`) + (links.length && note ? ` <span class="note">${esc(note)}</span>` : '');
+    let acts = row.querySelector('.acts'); if (!acts) { acts = document.createElement('div'); acts.className = 'acts'; row.append(acts); }
+    let b = acts.querySelector('#previewStu');
+    if (!preview) { if (b) b.remove(); return; }
+    if (!b) { b = document.createElement('a'); b.id = 'previewStu'; b.className = 'btn'; b.target = '_blank'; b.rel = 'noopener';
+      b.title = 'Opens the student page. Signed in, you also see what is hidden from students, labeled.'; acts.prepend(b); }
+    b.href = stu(preview); b.innerHTML = '<i data-lucide="eye"></i>Preview'; icons();
+    const old = row.querySelector('#dPreview'); if (old) old.classList.add('hidden');   // one Preview button, not two
+  }
+  const SHOWS = {
+    'index.html': [[], 'home.html', 'Your workspace; it is not on the student site.'],
+    'home-page.html': [[['Home', 'home.html#systems']], 'home.html'],
+    'body-map.html': [[['Body map', 'body.html']], 'body.html'],
+    'settings.html': [[['Every page', 'home.html']], 'home.html'],
+    'drafts.html': [[], null, 'AI drafts never reach students. An accepted one shows on its slide page.'],
+    'people.html': [[], null, 'Not on the student site. Students do not sign in.'],
+    'slides.html': [[['System page, All slides tab', 'system.html'], ['each slide page', 'slide.html']], 'system.html'],
+    'lectures.html': [[['System page, By lecture tab', 'system.html']], 'system.html'],
+    'quizzes.html': [[['Quiz page', 'quiz.html?system=heme-onc']], 'quiz.html?system=heme-onc'],
+    'modules.html': basicsPage() ? [[['Basics', 'basics.html']], 'basics.html'] : [[['System page, Modules tab', 'system.html'], ['Module page', 'module.html']], 'system.html'],
+  };
+  function defaultShows(){ const x = SHOWS[FILE]; if (x) showsOn(x[0], x[1], x[2]); }
+
+  function frame(){
+    const top = $('top'); if (!top || top.dataset.built) return;
+    top.dataset.built = '1';
+    top.innerHTML = `<a class="wordmark" href="index.html"><b>Histology Atlas</b><span>Faculty workspace</span></a>
+      <form class="find" action="slides.html" role="search"><i data-lucide="search"></i>
+        <input type="search" name="q" placeholder="Find a slide, structure or lecture" aria-label="Find a slide, structure or lecture"></form>
+      <div class="right"><a class="btn quiet sm" href="../wireframe/home.html" target="_blank" rel="noopener"><i data-lucide="external-link"></i>View student site</a>
+        <span class="who" id="who"></span></div>`;
+    const q = new URLSearchParams(location.search).get('q'); if (q && top.querySelector('input')) top.querySelector('input').value = q;
+    icons();
+  }
+  function header(profile, session){
+    frame();
+    const w = $('who'); if (!w) return;
+    const email = (profile && profile.email) || (session && session.user && session.user.email) || '';
+    const name = (profile && profile.username) || Atlas.shownName(email);
+    w.innerHTML = session ? `<span class="name">${esc(name)}</span>${profile ? `<span class="role" id="roleChip">${esc(ROLE_WORD[profile.role] || profile.role)}</span>` : ''}
+      <a class="btn quiet sm" href="password.html" id="pwLink"><i data-lucide="key-round"></i>Password</a>
+      <button class="btn quiet sm" id="signOut"><i data-lucide="log-out"></i>Sign out</button>` : '';
+    if (session) $('signOut').onclick = async () => { try { await Atlas.signOut(); } catch (e) { /* signed out locally anyway */ } location.href = 'login.html'; };
+    icons();
+  }
+  // AI drafts waiting, for the badge in the nav (quietly skipped when the query fails)
+  async function draftBadge(c){
+    try {
+      const rows = ok(await c.from('atlas_slides').select('id, regions:atlas_regions(shapes:atlas_shapes(status))'));
+      const n = (rows || []).reduce((a, s) => a + (s.regions || []).reduce((b, r) => b + (r.shapes || []).filter(x => x.status === 'ai_draft').length, 0), 0);
+      const b = $('draftCount'); if (b) { b.textContent = n; b.classList.toggle('hidden', !n); }
+      return n;
+    } catch (e) { return 0; }
+  }
+  // where to go after signing in or choosing a password: an admin page in this folder, never another site
+  const nextPage = () => { const n = new URLSearchParams(location.search).get('next') || '';
+    return /^[a-z]+\.html(\?[^#]*)?$/.test(n) && !/^(login|password)\.html/.test(n) ? n : 'index.html'; };
+  const here = () => (location.pathname.split('/').pop() || 'index.html') + location.search;
+  const MIN_PW = 10, MAX_PW = 72;
+  // show or hide a password field (the button sits inside .pw next to the input)
+  const revealers = () => document.querySelectorAll('.pw .reveal').forEach(b => b.onclick = () => {
+    const i = b.parentElement.querySelector('input'), show = i.type === 'password';
+    i.type = show ? 'text' : 'password'; b.textContent = show ? 'Hide' : 'Show'; b.setAttribute('aria-pressed', String(show)); });
+
+  // ---- sign-in page: username (or email) and password ----
+  async function login(){
+    revealers();
+    const err = new URLSearchParams(location.search).get('error') || hashError();
+    if (err) say(`That sign-in did not work (${err}). Sign in with your username and password below.`, 'err');
+    let session = null;
+    try { session = await Atlas.session(); } catch (e) { say('Could not reach the database: ' + e.message, 'err'); }
+    if (session) {
+      $('form').classList.add('hidden');
+      $('already').classList.remove('hidden');
+      $('already').querySelector('b').textContent = Atlas.shownName(session.user.email);
+      $('already').querySelector('a').href = nextPage();
+    }
+    $('form').onsubmit = async e => {
+      e.preventDefault();
+      const login = $('username').value.trim(), pw = $('password').value;
+      if (!login || !pw) { say('Type your username and password.', 'err'); return; }
+      const btn = $('send'); btn.disabled = true; say('Signing in...');
+      try {
+        await Atlas.signIn(login, pw);
+        location.href = nextPage();
+      } catch (x) {
+        const m = String(x.message || x);
+        say(/invalid login credentials|invalid.*(password|credentials)/i.test(m)
+          ? 'That username or password is not right. Check both and try again, or ask Thirth or Caleb to reset your password.'
+          : /rate limit|too many/i.test(m) ? 'Too many tries. Wait a minute, then try again.'
+          : 'Could not sign in: ' + m, 'err');
+        $('password').value = ''; $('password').focus();
+      } finally { btn.disabled = false; }
+    };
+    icons();
+  }
+
+  // ---- choose (or change) your own password; every admin page sends people here while must_change_password ----
+  async function password(){
+    revealers();
+    let session = null, profile = null;
+    try { session = await Atlas.session(); } catch (e) { say('Could not reach the database: ' + e.message, 'err'); return; }
+    if (!session) { location.replace('login.html?next=password.html'); return; }
+    try { profile = await Atlas.profile(); } catch (e) { say('Could not read your profile: ' + e.message, 'err'); }
+    const w = $('who'); if (w) w.textContent = 'Signed in as ' + ((profile && profile.username) || Atlas.shownName(session.user.email));
+    const forced = !!(profile && profile.must_change_password);
+    $('title').textContent = forced ? 'Choose your password' : 'Change your password';
+    $('why').textContent = forced
+      ? 'You signed in with a temporary password. Pick your own before you go on. Nobody else will see it.'
+      : `Pick a new password, at least ${MIN_PW} characters.`;
+    $('cancel').classList.toggle('hidden', forced);
+    $('cancel').href = nextPage();
+    $('form').classList.remove('hidden');
+    $('form').onsubmit = async e => {
+      e.preventDefault();
+      const a = $('pw1').value, b = $('pw2').value;
+      if (a.length < MIN_PW) { say(`Use at least ${MIN_PW} characters.`, 'err'); return; }
+      if (a.length > MAX_PW) { say(`Use at most ${MAX_PW} characters.`, 'err'); return; }
+      if (a !== b) { say('The two passwords are not the same. Type them again.', 'err'); return; }
+      const btn = $('save'); btn.disabled = true; say('Saving...');
+      try {
+        await Atlas.changePassword(a);
+        say('Your password is saved. Taking you on...', 'ok');
+        setTimeout(() => { location.href = nextPage(); }, 700);
+      } catch (x) {
+        const m = String(x.message || x);
+        say(/different from the old/i.test(m) ? 'Pick a password that is different from the temporary one.'
+          : /weak|pwned|leaked/i.test(m) ? 'That password is too easy to guess. Pick a longer one.'
+          : 'Could not save your password: ' + m, 'err');
+        btn.disabled = false;
+      }
+    };
+    icons();
+  }
+
+  // ---- gate for every admin page: signed in, with an atlas_profiles row, own password chosen ----
+  async function gate(){
+    frame();
+    const err = hashError();
+    if (err) { location.replace('login.html?error=' + encodeURIComponent(err)); return null; }
+    let session;
+    try { session = await Atlas.session(); } catch (e) { say('Could not reach the database: ' + e.message, 'err'); return null; }
+    if (!session) { location.replace('login.html?next=' + encodeURIComponent(here())); return null; }
+    if (location.hash.includes('access_token')) history.replaceState(null, '', location.pathname + location.search);
+    let profile = null;
+    try { profile = await Atlas.profile(); } catch (e) { say('Could not read your profile: ' + e.message, 'err'); }
+    header(profile, session);
+    nav(profile);
+    if (!profile) { say('Your account is not set up yet. Ask Thirth or Caleb to add you.', 'warn'); return null; }
+    if (profile.must_change_password) { location.replace('password.html?next=' + encodeURIComponent(here())); return null; }
+    const c = await Atlas.client();
+    defaultShows();
+    await navSystems(c);
+    draftBadge(c);
+    return { session, profile, c };
+  }
+
+  const canEdit = profile => !!profile && ['admin', 'editor'].includes(profile.role);
+  // One per editor page. save() is called by the button and by Cmd+S (Ctrl+S) while there are changes.
+  // set(true) marks unsaved changes; leaving the page or switching what is open asks first (confirmLeave).
+  function editKit({ save, button, editable }){
+    let dirty = false, busy = false;
+    const base = document.title;
+    const set = on => { dirty = !!on; document.title = (dirty ? '* ' : '') + base; if (button) button.disabled = !dirty || !editable; };
+    const run = async () => { if (!dirty || busy || !editable) return; busy = true; try { await save(); } finally { busy = false; } };
+    window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+    document.addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === 's') { e.preventDefault(); run(); } });
+    document.addEventListener('click', e => {   // links inside the page (nav, preview links in the same tab) ask first
+      const a = e.target.closest && e.target.closest('a[href]');
+      if (a && dirty && !a.target && !confirm('You have unsaved changes. Leave without saving?')) e.preventDefault();
+    });
+    if (button) { button.onclick = run; if (!editable) button.classList.add('hidden'); }
+    set(false);
+    return { set, run, get dirty(){ return dirty; }, confirmLeave: () => !dirty || confirm('You have unsaved changes. Drop them?') };
+  }
+  // reviewers: every control under root is disabled, buttons marked data-edit disappear
+  function readOnly(root){
+    root.querySelectorAll('input, textarea, select').forEach(el => { if (!el.closest('[data-keep]')) el.disabled = true; });
+    root.querySelectorAll('[data-edit]').forEach(el => el.classList.add('hidden'));
+  }
+  // the database's own message, shown next to the thing that failed
+  const inline = (el, text, kind = 'err') => { if (!el) return; el.className = 'msg ' + kind; el.textContent = text || ''; };
+  const ROLE_NOTE = { reviewer: 'You are a reviewer: you can read everything here but not change it.' };
+
+  // ---- slides: the two changes the library and the detail page both make ----
+  const stripDrafts = doc => { (doc.regions || []).forEach(r => { if (r && typeof r === 'object') delete r.ai_drafts; }); return doc; };
+  async function slideVisible(c, id, on){
+    const rows = ok(await c.from('atlas_slides').update({ visible: on }).eq('id', id).select('id, visible'));
+    if (!rows || !rows.length) throw new Error('The database did not change the slide (are you an editor?)');
+  }
+  // status goes through atlas_save_slide so the validator rules apply; reviewed and released ask who reviewed it.
+  // Returns false when the person cancels the question.
+  async function slideStatus(c, s, status){
+    let reviewers = null;
+    if (status === 'reviewed' || status === 'released') {
+      const v = prompt(`Who reviewed ${s.id}? Names, separated by commas.`, (s.reviewed_by || []).join(', '));
+      if (v == null) return false;
+      reviewers = v.split(',').map(x => x.trim()).filter(Boolean);
+    }
+    const doc = stripDrafts(ok(await c.rpc('atlas_get_slide', { p_id: s.id })));
+    const before = s.status;
+    doc.status = status; if (reviewers) doc.reviewed_by = reviewers;
+    await Atlas.saveSlide(doc, `status ${before} to ${status}`);
+    return true;
+  }
+
+  // ---- who: names for "updated by" (atlas_staff_directory, any staff) ----
+  let NAMES = {};
+  async function loadNames(c){
+    const staff = await c.rpc('atlas_staff_directory').then(r => r.error ? [] : r.data || []);   // missing before the phase 2 migration
+    NAMES = Object.fromEntries(staff.map(p => [p.user_id, p.display_name || p.username || Atlas.shownName(p.email)]));
+    return NAMES;
+  }
+  const who = id => id ? esc(NAMES[id] || 'someone (' + String(id).slice(0, 8) + ')') : '<span class="empty">importer</span>';
+
+  // ---- recent changes (atlas_revisions; editors read them). Slides, modules, systems, lectures and site content all
+  //      keep revisions (kind + ref since the phase 3 migration). View opens the JSON, Restore puts a version back. ----
+  const KINDS = { slide: 'Slide', module: 'Module', system: 'System', lecture: 'Lecture', content: 'Content' };
+  function revName(r){
+    const k = r.kind || 'slide', d = r.doc || { title: r.t, number: r.num, data: { title: r.dt, label: r.dl } };
+    if (k === 'slide') return r.slide_id || r.ref;
+    const what = k === 'module' ? d.title : k === 'lecture' ? [d.number, d.title].filter(Boolean).join(' ') : k === 'system' ? d.title
+      : (d.data && (d.data.title || d.data.label)) || r.ref;
+    return `${KINDS[k] || k}: ${what || r.ref || ''}`;
+  }
+  const REV_COLS = 'id, kind, ref, slide_id, by, at, note, t:doc->>title, num:doc->>number, dt:doc->data->>title, dl:doc->data->>label';
+  async function loadRevs(c, { slide = null, limit = 25 } = {}){
+    const q = cols => { let x = c.from('atlas_revisions').select(cols); if (slide) x = x.eq('slide_id', slide); return x.order('at', { ascending: false }).limit(limit); };
+    return q(REV_COLS).then(r => r.error ? q('id, slide_id, by, at, note') : r).then(ok);   // ref needs the phase 3 migration
+  }
+  // el: a <ul class="revs">; after a restore, done() reloads the page's data
+  function renderRevs(c, el, revs, { editor, done, empty }){
+    el.innerHTML = revs.length ? revs.map(r => `<li data-id="${r.id}"><b>${esc(revName(r))}</b>
+      <div class="meta">${who(r.by)}, ${when(r.at)}${r.note ? ': ' + esc(r.note) : ''} <span class="note">(rev ${r.id})</span></div>
+      <div class="acts"><button class="btn sm" data-act="view"><i data-lucide="file-json"></i>View</button>
+        ${editor ? '<button class="btn sm" data-act="restore"><i data-lucide="history"></i>Restore this version</button>' : ''}</div></li>`).join('')
+      : `<li class="empty">${editor ? (empty || 'No saves yet.') : 'Only editors see the change history.'}</li>`;
+    el.querySelectorAll('[data-act]').forEach(b => b.onclick = () => (b.dataset.act === 'view' ? viewRev : restoreRev)(c, +b.closest('li').dataset.id, done));
+    icons();
+  }
+  const revDoc = async (c, id) => ok(await c.from('atlas_revisions').select('id, kind, ref, slide_id, doc, note, at').eq('id', id).single());
+  async function viewRev(c, id){
+    try {
+      const r = await revDoc(c, id);
+      $('dlgTitle').textContent = `${revName(r)}, rev ${r.id} (${when(r.at)})`;
+      $('dlgBody').textContent = JSON.stringify(r.doc, null, 2);
+      $('dlg').showModal();
+    } catch (e) { say(`Could not open rev ${id}: ${e.message}`, 'err'); }
+  }
+  async function restoreRev(c, id, done){
+    try {
+      const r = await revDoc(c, id);
+      const name = revName(r);
+      if (!confirm(`Restore ${name} to rev ${id} (${when(r.at)})? The current version stays in the history.`)) return;
+      say(`Restoring ${name}...`);
+      if ((r.kind || 'slide') === 'slide') await Atlas.saveSlide(stripDrafts(r.doc), `restore rev ${id}`);
+      else ok(await c.rpc('atlas_restore_revision', { p_id: id }));
+      say(`Restored ${name} to rev ${id}.`, 'ok'); if (done) await done();
+    } catch (e) { say(`Could not restore rev ${id}: ${e.message}`, 'err'); }
+  }
+  const dialog = () => { const b = $('dlgClose'); if (b) b.onclick = () => $('dlg').close(); };
+
+  return { $, esc, icons, when, ok, say, ROLES, STATUSES, STATUS_WORD, ROLE_WORD, chip, statusSelect, visSwitch, thumb, color, swatch, mini, PAL,
+    systemColor, header, nav, frame, showsOn, setSystem, setBasics, stu, login, password, gate, canEdit, editKit, readOnly, inline, ROLE_NOTE, draftBadge,
+    stripDrafts, slideVisible, slideStatus, loadNames, who, revName, loadRevs, renderRevs, dialog };
+})();

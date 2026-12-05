@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en" class="ui">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI drafts, Histology Atlas admin</title>
+<link rel="stylesheet" href="../wireframe/atlas-ui.css"><link rel="stylesheet" href="admin.css">
+<script>window.ATLAS_FORCE_BACKEND = 'supabase';</script>
+<script src="../wireframe/atlas-config.js"></script><script src="../wireframe/atlas-data.js"></script>
+<!-- Lucide icons (ISC) -->
+<script src="https://cdn.jsdelivr.net/npm/lucide@1.87.0/dist/umd/lucide.min.js"></script>
+<script src="admin.js"></script><script src="drafts-import.js"></script><script src="drafts.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="frame">
+<header class="top" id="top"></header>
+<aside class="side" id="side"></aside>
+<main id="main">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Dashboard</a><span class="sep">/</span><span aria-current="page">AI drafts</span></nav>
+  <div class="titlerow"><div><h1>AI drafts</h1>
+    <p class="lede">Outlines proposed by the structure-detection model, waiting for a person. Accept one as the structure's spot or as one
+      more example, or reject it. Students never see a draft.</p></div>
+    <div class="acts"><button class="btn primary hidden" id="importBtn"><i data-lucide="upload"></i>Import drafts</button></div></div>
+  <div class="msg" id="msg"></div>
+  <div id="app" class="hidden">
+    <div id="emptyAll" class="empty-state hidden"><b>No AI drafts to review</b>
+      <p>When Caleb's structure-detection model runs on a slide, the outlines it proposes land here, one list per slide. Each waits
+        for a person to accept or reject it, and nothing reaches students until someone accepts it.</p>
+      <a class="btn" href="slides.html"><i data-lucide="layers"></i>Go to the slide library</a></div>
+    <div class="bar hidden" id="modelBar"><label>Model<select id="modelSel" aria-label="Show drafts from"></select></label>
+      <span class="count-line" id="modelNote"></span></div>
+    <div class="dq" id="queue">
+      <ul class="list" id="slidesQ" aria-label="Slides with drafts"></ul>
+      <section class="card flush" id="pane">
+        <div class="cardhead"><h3 id="pTitle">Pick a slide</h3><a class="btn sm" id="pOpen" data-edit><i data-lucide="pencil"></i>Open in zoom editor</a>
+          <a class="btn sm" id="pDetail"><i data-lucide="file-text"></i>Slide details</a></div>
+        <div id="pBody"><p class="empty" style="padding:18px">Pick a slide on the left.</p></div>
+      </section>
+    </div>
+  </div>
+</main>
+</div>
+<dialog id="imp" aria-labelledby="impTitle"><header><b id="impTitle">Import AI drafts</b><button class="btn sm" id="impClose"><i data-lucide="x"></i>Close</button></header>
+  <div class="impbody">
+    <p class="note">A file from the structure-detection model: an outlines file (<span class="mono">{"slide/structure": polygons}</span>, image
+      fractions), a GeoJSON FeatureCollection in full-resolution pixels, or the list <span class="mono">tools/db/import_drafts.py --json</span> prints.
+      Nothing is added until you press Import.</p>
+    <div class="two"><label class="fld">File<input type="file" id="impFile" accept=".json,.geojson,application/json,application/geo+json"></label>
+      <label class="fld">Model name<input type="text" id="impModel" placeholder="for example outline_regions v2" autocomplete="off"></label></div>
+    <label class="chk"><input type="checkbox" id="impReplace"> Replace this model's waiting drafts on these structures (accepted and rejected ones stay)</label>
+    <div id="impPreview" class="imppre" aria-live="polite"></div>
+  </div>
+  <footer class="impfoot"><span class="note" id="impNote"></span><button class="btn" id="impCancel">Cancel</button>
+    <button class="btn primary" id="impGo" disabled><i data-lucide="upload"></i>Import</button></footer>
+</dialog>
+<script>Admin.drafts.start();</script>
+</body>
+</html>

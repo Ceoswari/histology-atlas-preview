@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en" class="ui">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard, Histology Atlas admin</title>
+<link rel="stylesheet" href="../wireframe/atlas-ui.css"><link rel="stylesheet" href="admin.css">
+<script>window.ATLAS_FORCE_BACKEND = 'supabase';</script>
+<script src="../wireframe/atlas-config.js"></script><script src="../wireframe/atlas-data.js"></script>
+<!-- Lucide icons (ISC) -->
+<script src="https://cdn.jsdelivr.net/npm/lucide@1.87.0/dist/umd/lucide.min.js"></script>
+<script src="admin.js"></script><script src="home.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="frame">
+<header class="top" id="top"></header>
+<aside class="side" id="side"></aside>
+<main id="main">
+  <nav class="crumbs" aria-label="Breadcrumb"><span aria-current="page">Home</span></nav>
+  <div class="titlerow"><div><h1>Dashboard</h1><p class="lede">What needs a person in the atlas right now, and what changed lately.</p></div>
+    <div class="acts"><a class="btn primary" href="slides.html"><i data-lucide="layers"></i>Open the slide library</a></div></div>
+  <div class="msg" id="msg"></div>
+  <div id="dash" class="hidden">
+    <h2 class="sec" style="margin-top:0">Needs your attention</h2>
+    <div class="attn" id="attn"></div>
+    <div class="homecols">
+      <section class="card flush" style="margin-top:20px">
+        <div class="cardhead"><h3>Recent changes</h3><span class="note">Every save keeps a version you can open or put back.</span></div>
+        <ul class="revs" id="revs"><li class="empty">Loading...</li></ul>
+      </section>
+      <aside style="margin-top:20px">
+        <section class="card"><h3>Your recent edits</h3><ul class="mine" id="mine"><li class="empty">Loading...</li></ul></section>
+        <section class="card"><h3>Systems</h3><ul class="mine" id="sysList"><li class="empty">Loading...</li></ul></section>
+      </aside>
+    </div>
+  </div>
+</main>
+</div>
+<dialog id="dlg"><header><b id="dlgTitle"></b><button class="btn sm" id="dlgClose"><i data-lucide="x"></i>Close</button></header><pre id="dlgBody"></pre></dialog>
+<script>Admin.home.start();</script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en" class="ui">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in, Histology Atlas</title>
+<link rel="stylesheet" href="../wireframe/atlas-ui.css"><link rel="stylesheet" href="admin.css">
+<script>window.ATLAS_FORCE_BACKEND = 'supabase';</script>
+<script src="../wireframe/atlas-config.js"></script><script src="../wireframe/atlas-data.js"></script>
+<!-- Lucide icons (ISC) -->
+<script src="https://cdn.jsdelivr.net/npm/lucide@1.87.0/dist/umd/lucide.min.js"></script>
+<script src="admin.js"></script>
+</head>
+<body class="solo split">
+<aside class="loginart" aria-label="About the atlas">
+  <div class="art-top"><span class="art-mark">Histology Atlas</span><span class="art-sub">Faculty workspace</span></div>
+  <figure class="plates" aria-hidden="true">
+    <img src="../images/cutouts/spleen.png" alt="" class="p1"><img src="../images/cutouts/kidney.png" alt="" class="p2">
+    <img src="../images/cutouts/lung.png" alt="" class="p3"></figure>
+  <div class="art-foot"><p>Slides, structures, modules and quizzes for CMSRU, edited in one place and checked before students see them.</p>
+    <p class="credit">Tissue cut-outs: GTEx Portal, CC BY 4.0 (GTEx Consortium). Not CMSRU images; internal only.</p></div>
+</aside>
+<div class="loginside">
+<main class="login" id="main">
+  <p class="school">Cooper Medical School of Rowan University</p>
+  <p class="brand">Histology Atlas</p>
+  <h1>Faculty sign-in</h1>
+  <p class="note">For faculty and the students building the atlas. Students using the atlas do not need an account.</p>
+  <div class="msg" id="msg" role="alert"></div>
+  <form id="form" class="stack">
+    <label>Username <input type="text" id="username" required autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+    <label>Password <span class="pw"><input type="password" id="password" required autocomplete="current-password">
+      <button class="btn quiet reveal" type="button" aria-pressed="false" aria-label="Show password">Show</button></span></label>
+    <button class="btn primary" id="send" type="submit">Sign in</button>
+  </form>
+  <div id="already" class="hidden">
+    <p>You are signed in as <b></b>.</p>
+    <a class="btn primary" href="./"><i data-lucide="house"></i>Go to the workspace</a>
+  </div>
+  <p class="help">Trouble signing in? Ask Thirth or Caleb for a new temporary password. You stay signed in on this browser until you sign out.</p>
+</main>
+<p class="under">Private: for CMSRU faculty and the students building the atlas.</p>
+</div>
+<script>Admin.login();</script>
+</body>
+</html>

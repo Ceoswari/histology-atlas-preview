@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en" class="ui">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modules, Histology Atlas admin</title>
+<link rel="stylesheet" href="../wireframe/atlas-ui.css"><link rel="stylesheet" href="admin.css">
+<script>window.ATLAS_FORCE_BACKEND = 'supabase';</script>
+<script src="../wireframe/atlas-config.js"></script><script src="../wireframe/atlas-data.js"></script>
+<!-- Lucide icons (ISC), SortableJS drag-and-drop (MIT) -->
+<script src="https://cdn.jsdelivr.net/npm/lucide@1.87.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.7/Sortable.min.js"></script>
+<script src="admin.js"></script>
+<script src="module-steps.js"></script>
+<script src="modules.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="frame">
+<header class="top" id="top"></header>
+<aside class="side" id="side"></aside>
+<main id="main">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Dashboard</a><span class="sep">/</span><span aria-current="page" id="crumb">Modules</span></nav>
+  <div class="titlerow"><div><h1 id="pageTitle">Lectures and modules</h1>
+      <p class="lede" id="pageLede">A module walks students through a lecture's slides, readings, pictures and quick checks, then ends with a quiz. Students see a
+        module only when it is shown, and a slide step only when its slide is shown too.</p></div>
+    <div class="acts"><a class="btn" id="lecList" href="lectures.html"><i data-lucide="calendar-days"></i>Lecture list</a>
+      <button class="btn primary hidden" id="newMod" data-edit><i data-lucide="plus"></i><span id="newLabel">New module</span></button></div></div>
+  <div class="msg" id="msg"></div>
+  <div id="app" class="hidden">
+    <div class="bar" id="sysBar"><label>System <select id="sys" aria-label="System"></select></label>
+      <span class="count-line">Drag a module by its handle to change the order students see.</span></div>
+    <div class="ed">
+      <ul class="list" id="mods" aria-label="Modules"><li class="empty">Loading...</li></ul>
+      <section class="form" id="form">
+        <div class="empty-state" id="pickHint"><b>Pick a module</b><p>Choose one on the left to edit its steps, or make a new one.</p></div>
+        <div id="fields" class="hidden">
+          <div class="edhead"><h2 id="edTitle">Module</h2><span id="fVisWrap"></span>
+            <a class="btn sm" id="preview" target="_blank" rel="noopener"><i data-lucide="eye"></i>Preview as student</a></div>
+          <div class="banner hidden" id="hidBanner"><i data-lucide="eye-off"></i><span></span></div>
+          <div class="two">
+            <label class="f"><span>Title</span><input type="text" id="fTitle" maxlength="200"></label>
+            <label class="f" id="fLecWrap"><span>Lecture</span><select id="fLecture"></select></label>
+            <label class="f hidden" id="fSlugWrap"><span>Short id <small>(in the address: module.html?basics=...)</small></span><input type="text" id="fSlug" maxlength="60"></label>
+          </div>
+          <div class="two">
+            <label class="f"><span>Intro <small>(plain text; a blank line starts a new paragraph)</small></span><textarea id="fIntro" rows="6"></textarea></label>
+            <div class="f"><span class="lbl">What students read</span><div class="preview" id="introPrev"></div></div>
+          </div>
+          <h3 style="margin-top:8px">Steps</h3>
+          <p class="note" style="margin:-4px 0 12px">A step is a reading, a slide, a picture or a quick check. Students go through them in order with Next and Back.
+            Drag a step by its handle, or use Move to.</p>
+          <ol class="steplist" id="steps"></ol>
+          <button class="btn addrow" id="addStep" data-edit><i data-lucide="plus"></i>Add step</button>
+          <div class="savebar">
+            <button class="btn primary" id="save" data-edit><i data-lucide="save"></i>Save</button>
+            <div class="msg" id="saveMsg"></div><span class="spacer"></span>
+            <button class="btn danger" id="delMod" data-edit><i data-lucide="trash-2"></i>Delete module</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+  <dialog id="chooser" aria-labelledby="chooserTitle">
+    <header><b id="chooserTitle">Add a step</b><button class="btn sm" data-act="cancel" type="button">Cancel</button></header>
+    <div class="tiles"></div>
+  </dialog>
+</main>
+</div>
+<script>Admin.modules.start();</script>
+</body>
+</html>

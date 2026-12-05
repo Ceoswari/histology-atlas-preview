@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Site content moved, Histology Atlas admin</title>
+<meta name="robots" content="noindex">
+<script>
+// "Site content" was split into pages named after the student site (#82): Home page, Basics and Body map.
+// Old links keep working: ?tab=system (or none) goes to Home page, basics_topic to the Basics modules, body_spot to Body map.
+(function () {
+  var q = new URLSearchParams(location.search), t = q.get('tab') || 'system';
+  var to = { system: 'home-page.html', basics_topic: 'modules.html?collection=basics', body_spot: 'body-map.html', site: 'settings.html' }[t] || 'home-page.html';
+  location.replace(to);
+})();
+</script>
+<link rel="stylesheet" href="../wireframe/atlas-ui.css">
+</head>
+<body class="ui">
+<main style="max-width:560px;margin:60px auto;font-family:system-ui,sans-serif">
+  <h1>Site content has moved</h1>
+  <p>It is now three pages named after the student site:</p>
+  <ul><li><a href="home-page.html">Home page</a> (the systems on the home page)</li>
+    <li><a href="modules.html?collection=basics">Basics</a> (each topic is a module now)</li>
+    <li><a href="body-map.html">Body map</a></li></ul>
+</main>
+</body>
+</html>
