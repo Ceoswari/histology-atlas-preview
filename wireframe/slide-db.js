@@ -2,7 +2,7 @@
 // and only does something in ?mode=edit with the supabase backend (files mode keeps the localStorage draft + Download/Copy).
 // Uses slide.html's globals at call time (SID, D, R, editMode, dirty, osd, loadDraft, markerSVG, labelPos, scol, refreshAll ...).
 window.SDB = (() => {
-  const S = { canSave: false, profile: null, timer: null, notes: [], busy: null, unsynced: false, drafts: {}, dsel: null, dkey: '' };
+  const S = { canSave: false, profile: null, timer: null, notes: [], busy: null, unsynced: false, drafts: {}, dsel: null, dkey: '', only: null };
   const active = () => typeof editMode !== 'undefined' && editMode && window.Atlas && Atlas.backend === 'supabase';
   const TKEY = () => 'histo-edit-at-' + SID, USE = () => 'histo-use-draft-' + SID;
   const hhmm = t => new Date(t).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
@@ -96,7 +96,8 @@ window.SDB = (() => {
     if (note) S.notes.push(note); return flush().catch(() => false); }
 
   // ---- AI drafts: dashed shapes with an "AI draft" tag; select one to accept or reject ----
-  const list = () => (typeof R === 'undefined' ? [] : R.flatMap((r, i) => (S.drafts[r.id] || []).filter(d => d && d.box).map(d => ({ i, d }))));
+  const all = () => (typeof R === 'undefined' ? [] : R.flatMap((r, i) => (S.drafts[r.id] || []).filter(d => d && d.box).map(d => ({ i, d }))));
+  const list = () => S.only ? all().filter(x => x.d.id === S.only) : all();   // opened from AI drafts: only that one draft shows
   function svg(){
     if (!active() || !osd) return '';
     const L = list(); tags(L);
@@ -114,7 +115,7 @@ window.SDB = (() => {
     L.forEach(({ d }) => { const t = box.querySelector(`[data-id="${d.id}"]`), p = labelPos(d); if (t) { t.style.left = p.x + 'px'; t.style.top = p.y + 'px'; } });
   }
   function pickDraft(id){
-    const hit = list().find(x => x.d.id === id); closePanel(); if (!hit) return;
+    const hit = all().find(x => x.d.id === id); closePanel(); if (!hit) return;
     const { i, d } = hit, r = R[i]; S.dsel = d; S.owner = r.id; S.dkey = '';
     const conf = d.confidence != null ? `, confidence ${Math.round(d.confidence * 100)}%` : '';
     el('tags').parentNode.insertAdjacentHTML('beforeend', `<div id="dpanel"><b>AI draft: ${esc(r.label)}</b>
@@ -123,9 +124,12 @@ window.SDB = (() => {
       <div class="acts">${r.box ? `<button class="btn" data-a="ex">Accept as another example</button>
         <button class="btn" data-a="spot" title="The current spot becomes the last example">Accept as the main spot</button>`
         : '<button class="btn" data-a="spot">Accept as the spot</button>'}
-        <button class="btn" data-a="rej">Reject</button><button class="btn" data-a="close">Close</button></div></div>`);
+        <button class="btn" data-a="rej">Reject</button><button class="btn" data-a="close">Close</button></div>
+      ${S.only ? `<div class="note" style="margin-top:6px">Showing only this draft. <a href="#" data-a="showall">Show all ${all().length} AI drafts</a></div>` : ''}
+      <div class="note" style="margin-top:6px">To fix the shape, accept it, then drag its points or redraw it with the pen.</div></div>`);
     el('dpanel').querySelectorAll('[data-a]').forEach(b => { b.disabled = b.dataset.a !== 'close' && !S.canSave;
-      b.onclick = () => ({ ex: () => decide(d, 'accepted', true), spot: () => decide(d, 'accepted', false), rej: () => decide(d, 'rejected'), close: closePanel })[b.dataset.a](); });
+      b.onclick = e => { e.preventDefault(); ({ ex: () => decide(d, 'accepted', true), spot: () => decide(d, 'accepted', false), rej: () => decide(d, 'rejected'), close: closePanel,
+        showall: () => { S.only = null; S.dkey = ''; pickDraft(d.id); } })[b.dataset.a](); }; });
     if (osd) update();
   }
   function closePanel(){ const p = el('dpanel'); if (p) p.remove(); if (S.dsel) { S.dsel = null; S.dkey = ''; if (osd) update(); } }
@@ -140,9 +144,20 @@ window.SDB = (() => {
         if (k >= 0) { delete nr.ai_drafts; R[k] = nr; markersOn.add(nr.id); saveVis(); }
         refreshAll();
       }
-      closePanel(); st(status === 'rejected' ? 'Draft rejected' : 'Draft accepted and saved to the database', 'ok');
+      S.only = null; closePanel(); st(status === 'rejected' ? 'Draft rejected' : 'Draft accepted and saved to the database. Back on the AI drafts page, the next one is waiting.', 'ok');
     } catch (e) { st(`The database refused: ${e.message}`, 'err'); }
   }
 
-  return { active, start, prepare, touched, queue, saveNow, svg, closePanel, state: S };
+  // opened from the AI drafts page (#d=<draft id>): zoom onto that draft, open its structure, show only it, open its panel
+  function focus(id, i){
+    const hit = all().find(x => x.d.id === id);
+    if (!hit) { st('That AI draft was already decided, or is not on this slide', 'err'); if (i >= 0) pick(i); else update(); return; }
+    S.only = id; const k = hit.i, [x, y, w, h] = hit.d.box, pad = 1.2;
+    sel = k; selEx = 0; detailOpen = true; labelsOn.add(R[k].id); markersOn.add(R[k].id); saveVis(); page = 0; renderPage();
+    const vs = document.getElementById('viewSel'); if (vs) vs.value = k;
+    if (osd) osd.viewport.fitBounds(osd.viewport.imageToViewportRectangle((x - w*pad)*W, (y - h*pad)*H, w*(1+2*pad)*W, h*(1+2*pad)*H));
+    pickDraft(id);
+  }
+
+  return { active, start, prepare, touched, queue, saveNow, svg, closePanel, focus, state: S };
 })();

@@ -254,9 +254,11 @@ dialog pre{margin:0;padding:14px 16px;max-height:70vh;overflow:auto;font:12.5px/
 /* ---- AI drafts ---- */
 .dq{display:grid;grid-template-columns:300px minmax(0,1fr);gap:24px;align-items:start}
 .dq .list li .thumb{width:48px;height:36px;flex:none}
-.draft{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:16px;align-items:center;padding:14px 18px;border-bottom:1px solid var(--hair2)}
+.draft{display:grid;grid-template-columns:240px minmax(0,1fr) auto;gap:16px;align-items:center;padding:14px 18px;border-bottom:1px solid var(--hair2)}
 .draft:last-child{border-bottom:none}
-.draft .mini{width:150px}
+.draft .mini{width:240px}
+.draft .peek{display:block;line-height:0}.draft .peek:hover .mini,.draft .peek:focus-visible .mini{outline:2px solid var(--ink,#222);outline-offset:1px}
+.tissue{display:block}.tissue-cv{height:auto}
 .draft .what b{font:600 16px var(--serif)}
 .draft .what .note{display:block;margin-top:2px}
 .draft .acts{display:flex;flex-direction:column;gap:6px}

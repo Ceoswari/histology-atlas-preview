@@ -128,12 +128,16 @@ function aeCreated(c){
 const AE_TOOL = { rect: 'rectangle', arrow: 'rectangle', ellipse: 'ellipse', poly: 'polygon' };
 function aeSetTool(t, opt = {}){
   const a = AE.anno; if (!a) return;
-  if (t === 'pen') t = 'poly';
   if (t === 'ellipse' && !AE.tools) t = 'rect';
-  if (t !== 'select' && sel == null) { setSt('Pick a structure in the list first, then draw it on the slide'); t = 'select'; }
-  tool = t; AE.replace = t === 'poly' && !!opt.replace;
+  if (t !== 'select' && sel == null) return askStructure(t);
+  if (tracing && t !== 'pen') { tracing = null; $('osd').classList.remove('tracing'); }
+  tool = t; AE.replace = (t === 'poly' || t === 'pen') && !!opt.replace;
   document.querySelectorAll('#tools [data-tool]').forEach(b => b.classList.toggle('on', b.dataset.tool === t));
   if (t === 'select') { AE.drawTool = null; a.setDrawingEnabled(false); try { a.cancelDrawing(); } catch {} return; }
+  if (t === 'pen') {   // freehand: Annotorious has no freehand tool, so the pen uses the editor's own marker tracing (finishTrace)
+    AE.drawTool = null; a.setDrawingEnabled(false); try { a.cancelDrawing(); } catch {} a.cancelSelected();
+    traceNew = !AE.replace || !exs(R[sel]).length; tracing = []; stroke = null; $('osd').classList.add('tracing'); drawOutline();
+    return setSt(`Pen: drag around "${R[sel].label}" like a marker; it closes itself when you let go${AE.replace ? ' (replaces this example)' : ''}. Shift+drag pans, Esc stops.`); }
   AE.drawTool = AE_TOOL[t]; a.cancelSelected(); a.setDrawingMode(t === 'poly' ? 'click' : 'drag'); a.setDrawingTool(AE.drawTool); a.setDrawingEnabled(true);
   const tip = { rect: 'Rectangle: drag a box over it', ellipse: 'Ellipse: drag over it (Shift for a circle)',
     arrow: 'Arrow: drag a small box on the spot the arrow points at, then set its direction in the form',
@@ -155,9 +159,9 @@ function aeInit(){
     sel = p[0]; selEx = p[1]; removeSpot(); if (JSON.stringify(R) === before) aeSync(); });
   a.state.store.observe(ev => (ev.changes.updated || []).forEach(u => { const p = parseAID(u.newValue.id);
     if (p && u.newValue.target && u.newValue.target !== u.oldValue.target) aeApply(p[0], p[1], u.newValue.target.selector); }), { origin: 'LOCAL' });
-  // palette: pen becomes the polygon outline tool (no freehand in Annotorious); ellipse only if the plugin loaded
+  // palette: pen is freehand (the editor's own tracing), outline is Annotorious click-points; ellipse only if the plugin loaded
   const T = k => document.querySelector(`#tools [data-tool="${k}"]`);
-  T('pen').hidden = true; T('poly').hidden = false;
+  T('pen').hidden = false; T('poly').hidden = false;
   if (!AE.tools) { T('ellipse').hidden = true; T('poly').title += '. Ellipse tool unavailable, so circles are drawn as boxes.'; }
   T('arrow').title = 'Arrow: drag a small box on the spot it points at, then set its direction in the form (F7)';
   T('select').title = 'Select: click a shape, then drag it, its handles or its points (Esc)';

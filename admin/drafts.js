@@ -4,12 +4,12 @@
 // Drafts come from the ai_drafts key that atlas_get_slide adds for staff; decisions go through Atlas.setDraftStatus
 // (atlas_set_draft_status, editors). Import drafts opens the importer (drafts-import.js, atlas_import_drafts).
 Admin.drafts = (() => {
-  const { $, esc, icons, ok, say, thumb, color, mini } = Admin;
+  const { $, esc, icons, ok, say, thumb, color, tissue } = Admin;
   let G = null, all = [], queue = [], cur = '', doc = null, model = new URLSearchParams(location.search).get('model') || '';
   const ED = () => Admin.canEdit(G.profile);
   const waiting = s => (s.regions || []).flatMap(r => (r.shapes || []).filter(x => x.status === 'ai_draft'));
   const fits = x => !model || (x.source || '') === model;
-  const editorUrl = (id, region) => `../wireframe/slide.html?slide=${encodeURIComponent(id)}&mode=edit&backend=supabase${region ? '#s=' + encodeURIComponent(region) : ''}`;
+  const editorUrl = (id, region, draft) => `../wireframe/slide.html?slide=${encodeURIComponent(id)}&mode=edit&backend=supabase${region ? '#s=' + encodeURIComponent(region) + (draft ? '&d=' + encodeURIComponent(draft) : '') : ''}`;
   const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
   // confidence as a short bar plus the number (never the bar alone)
   const conf = c => c == null ? '<span class="conf none">No confidence given</span>'
@@ -44,11 +44,11 @@ Admin.drafts = (() => {
     $('pOpen').href = editorUrl(cur); $('pOpen').classList.toggle('hidden', !ED());
     $('pDetail').href = 'slide.html?id=' + encodeURIComponent(cur);
     const one = ({ r, i, d }) => `<div class="draft" data-shape="${esc(d.id)}">
-        ${mini(d.box, d.outline, color(r, i))}
+        <a class="peek" href="${editorUrl(cur, r.id, d.id)}" title="Open this draft in the zoom editor">${tissue(doc.image, d.box, d.outline, color(r, i), r.label || r.id)}</a>
         <div class="what"><span class="eyebrow">Proposed for</span><br><b>${esc(r.label || r.id)}</b>
           <span class="src">${conf(d.confidence)}</span>
           <span class="note">${r.box || r.outline ? 'This structure already has a spot, so accepting adds an example unless you choose the main spot.' : 'This structure has no spot yet.'}</span>
-          <a class="note" href="${editorUrl(cur, r.id)}">Look at it in the zoom editor</a></div>
+          <a class="note" href="${editorUrl(cur, r.id, d.id)}">Open just this draft in the zoom editor</a></div>
         <div class="acts">${ED() ? `<button class="btn sm primary" data-act="example"><i data-lucide="check"></i>Accept as an example</button>
           <button class="btn sm" data-act="main"><i data-lucide="target"></i>Accept as the main spot</button>
           <button class="btn sm danger" data-act="reject"><i data-lucide="x"></i>Reject</button>` : '<span class="note">Editors decide on drafts.</span>'}</div></div>`;

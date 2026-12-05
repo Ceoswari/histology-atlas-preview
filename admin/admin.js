@@ -51,6 +51,58 @@ window.Admin = (() => {
       ${sh.join('') || `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" font-size="11" fill="#5E584F">Not placed yet</text>`}</svg>`;
   }
 
+  // A draft preview with the real tissue under it: crops the slide's deep-zoom image around the shape and draws the outline
+  // on top. tissue(img, box, outline, col) returns a placeholder (the plain mini() shape) that paints itself once the tiles
+  // load; anything that fails leaves the plain shape. Fractions are of the full image, like every box and outline here.
+  const dziCache = {};
+  function dziInfo(file){
+    return dziCache[file] = dziCache[file] || fetch('../images/' + file).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); }).then(t => {
+      const x = new DOMParser().parseFromString(t, 'application/xml'), I = x.querySelector('Image'), S = x.querySelector('Size');
+      return { W: +S.getAttribute('Width'), H: +S.getAttribute('Height'), ts: +I.getAttribute('TileSize'), ov: +I.getAttribute('Overlap'),
+        fmt: I.getAttribute('Format'), base: '../images/' + file.replace(/\.dzi$/, '_files/') }; });
+  }
+  const loadImg = src => new Promise((res, rej) => { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => res(im); im.onerror = rej; im.src = src; });
+  let tissueN = 0;
+  function tissue(img, box, outline, col, label){
+    const file = img && img.file, id = 'tz' + (++tissueN);
+    if (!file || (!box && !(outline && outline.length))) return mini(box, outline, col);
+    setTimeout(() => paintTissue(id, file, box, outline, col, label).catch(() => {}), 0);
+    return `<span class="tissue" id="${id}">${mini(box, outline, col)}</span>`;
+  }
+  async function paintTissue(id, file, box, outline, col, label){
+    const d = await dziInfo(file), CW = 480, CH = 360;
+    const pts = outline && outline.length ? outline.flat() : [[box[0], box[1]], [box[0] + box[2], box[1] + box[3]]];
+    let x0 = Math.min(...pts.map(p => p[0])) * d.W, x1 = Math.max(...pts.map(p => p[0])) * d.W;
+    let y0 = Math.min(...pts.map(p => p[1])) * d.H, y1 = Math.max(...pts.map(p => p[1])) * d.H;
+    // room around the shape so the tissue around it shows (at least 160 full-size px, so a single cell still has neighbors)
+    let w = Math.max((x1 - x0) * 2.2, 160), h = Math.max((y1 - y0) * 2.2, 120);
+    if (w / h > CW / CH) h = w * CH / CW; else w = h * CW / CH;
+    const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2; x0 = cx - w / 2; y0 = cy - h / 2;
+    const L = Math.ceil(Math.log2(Math.max(d.W, d.H)));
+    let lv = L; while (lv > 0 && w * Math.pow(2, lv - 1 - L) >= CW) lv--;         // the smallest level still as sharp as the canvas
+    const sc = Math.pow(2, lv - L), lw = Math.ceil(d.W * sc), lh = Math.ceil(d.H * sc);
+    const c0 = Math.max(0, Math.floor(x0 * sc / d.ts)), c1 = Math.min(Math.ceil(lw / d.ts) - 1, Math.floor((x0 + w) * sc / d.ts));
+    const r0 = Math.max(0, Math.floor(y0 * sc / d.ts)), r1 = Math.min(Math.ceil(lh / d.ts) - 1, Math.floor((y0 + h) * sc / d.ts));
+    if ((c1 - c0 + 1) * (r1 - r0 + 1) > 64) return;
+    const cv = document.createElement('canvas'); cv.width = CW; cv.height = CH; const g = cv.getContext('2d');
+    g.fillStyle = '#f3efe8'; g.fillRect(0, 0, CW, CH);
+    const k = CW / (w * sc);                                                       // canvas px per level px
+    const jobs = [];
+    for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) jobs.push(loadImg(`${d.base}${lv}/${c}_${r}.${d.fmt}`).then(im => {
+      const ox = c * d.ts - (c ? d.ov : 0), oy = r * d.ts - (r ? d.ov : 0);
+      g.drawImage(im, (ox - x0 * sc) * k, (oy - y0 * sc) * k, im.width * k, im.height * k); }, () => {}));
+    await Promise.all(jobs);
+    const P = ([a, b]) => [(a * d.W - x0) * CW / w, (b * d.H - y0) * CH / h];
+    g.lineJoin = 'round';
+    const path = () => { g.beginPath();
+      if (outline && outline.length) outline.forEach(poly => poly.forEach((p, n) => { const [u, v] = P(p); n ? g.lineTo(u, v) : g.moveTo(u, v); }) || g.closePath());
+      else { const [u, v] = P([box[0], box[1]]), [u2, v2] = P([box[0] + box[2], box[1] + box[3]]); g.rect(u, v, u2 - u, v2 - v); } };
+    path(); g.strokeStyle = '#fff'; g.lineWidth = 5; g.stroke(); g.strokeStyle = col; g.lineWidth = 2.5; g.stroke();
+    const el = document.getElementById(id); if (!el) return;
+    cv.className = 'mini tissue-cv'; cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', `The draft outline${label ? ' for ' + label : ''} drawn on the slide tissue`);
+    el.replaceChildren(cv);
+  }
+
   // ---- the frame: top bar and left nav, built into <header id="top"> and <aside id="side"> ----
   // The nav mirrors the student site (docs/backend.md, "Page mapping"): Home page, each system (its page, lectures and
   // modules, slides, quizzes), Basics, Body map; then the workspace tools. Each item: [href, label, icon, section color, role]
@@ -397,7 +449,7 @@ window.Admin = (() => {
   }
   const dialog = () => { const b = $('dlgClose'); if (b) b.onclick = () => $('dlg').close(); };
 
-  return { $, esc, icons, when, ok, say, ROLES, STATUSES, STATUS_WORD, ROLE_WORD, chip, statusSelect, visSwitch, thumb, color, swatch, mini, PAL,
+  return { $, esc, icons, when, ok, say, ROLES, STATUSES, STATUS_WORD, ROLE_WORD, chip, statusSelect, visSwitch, thumb, color, swatch, mini, tissue, PAL,
     systemColor, header, nav, frame, showsOn, setSystem, setBasics, stu, login, password, gate, canEdit, editKit, readOnly, inline, ROLE_NOTE, draftBadge,
     stripDrafts, slideVisible, slideStatus, loadNames, who, revName, loadRevs, renderRevs, dialog };
 })();

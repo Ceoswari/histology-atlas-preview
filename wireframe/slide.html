@@ -80,6 +80,11 @@
   #ebox .n{left:calc(50% - 6px);top:-7px;cursor:ns-resize} #ebox .s{left:calc(50% - 6px);bottom:-7px;cursor:ns-resize}
   #ebox .w{top:calc(50% - 6px);left:-7px;cursor:ew-resize} #ebox .e{top:calc(50% - 6px);right:-7px;cursor:ew-resize}
   .tracing .openseadragon-canvas{cursor:crosshair!important}
+  #askS{position:absolute;left:56px;top:12px;z-index:12;background:#fff;border:1.5px solid #222;padding:10px 12px;width:270px;font-size:13px;box-shadow:0 4px 18px rgba(0,0,0,.25)}
+  #askS input{width:100%;margin:6px 0;padding:4px 6px;font:inherit}
+  #askS ul{list-style:none;margin:0 0 8px;padding:0;max-height:240px;overflow:auto}
+  #askS li button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:none;border:0;padding:5px 4px;font:inherit;cursor:pointer}
+  #askS li button:hover{background:#f1ede4}#askS .sw{width:12px;height:12px;border-radius:2px;flex:none}
   .eform{border:1.5px dashed #222;background:#fafafa;padding:6px 8px;margin:4px 0 6px;font-size:13px}
   .eform label{display:block;font-weight:700;font-size:12px;margin-top:6px}
   .eform input,.eform select,.eform textarea{width:100%;font:inherit;font-size:13px;border:1.5px solid #222;padding:3px 5px;background:#fff}
@@ -220,7 +225,7 @@
           <button data-tool="ellipse" title="Ellipse: drag a box, hold Shift for a circle (F6)"><i data-lucide="circle"></i></button>
           <button data-tool="rect" title="Rectangle: drag a box, hold Shift for a square (F5)"><i data-lucide="square"></i></button>
           <button data-tool="arrow" title="Arrow: press on the structure, drag toward where the tail goes (F7)"><i data-lucide="arrow-up-left"></i></button>
-          <button data-tool="poly" hidden title="Outline: click points around the structure, click the first point to close (F2 or F8). Annotorious has no freehand pen: use &amp;engine=classic for that"><i data-lucide="pentagon"></i></button>
+          <button data-tool="poly" hidden title="Outline: click points around the structure, click the first point to close (F8)"><i data-lucide="pentagon"></i></button>
         </div>
         <div class="views">
           <button id="vPrev" title="Previous structure (P)">&lsaquo;</button><span class="count" id="vCount"></span><button id="vNext" title="Next structure (N)">&rsaquo;</button>
@@ -300,6 +305,7 @@
 <script>
 const $ = id => document.getElementById(id);
 const SID = new URLSearchParams(location.search).get('slide') || 'heme-spleen-normal';
+const HASH0 = location.hash;   // the link's #s= / #e= / #d=, read before the viewer starts rewriting the hash
 // database mode: marks for staff-edit.js (Edit pencils on the slide and each structure); students never see them
 const STAFF_MARKS = Atlas.backend === 'supabase';
 const MAGS = [2,4,10,20,40];
@@ -359,8 +365,9 @@ function init(d){
     osd.canvas.parentNode.appendChild($('olay')); osd.canvas.parentNode.appendChild($('tags')); osd.canvas.parentNode.appendChild($('ebox')); $('tools').hidden = !editMode;
     if (editMode) annoReady.then(ok => { if (ok && window.aeInit) aeInit(); });
     buildTags();
-    const m = location.hash.match(/s=([\w-]+)/), mj = location.hash.match(/e=(\d+)/); const i = m ? R.findIndex(r => r.id === m[1]) : -1;
-    if (i >= 0) setTimeout(() => pick(i, mj ? +mj[1] - 1 : 0), 300); else update();
+    const m = HASH0.match(/s=([\w-]+)/), mj = HASH0.match(/e=(\d+)/), md = HASH0.match(/d=([\w-]+)/); const i = m ? R.findIndex(r => r.id === m[1]) : -1;
+    if (md && editMode && SDB.active()) setTimeout(() => SDB.focus(md[1], i), 300);          // from AI drafts: open on that one draft
+    else if (i >= 0) setTimeout(() => pick(i, mj ? +mj[1] - 1 : 0), 300); else update();
   });
   osd.addHandler('animation', update); osd.addHandler('update-viewport', update); osd.addHandler('resize', update);
   setupTools(); setupEdit();
@@ -733,7 +740,7 @@ $('ebox').addEventListener('pointerdown', e => {
 });
 
 // outline tracing: click points on the slide (you can still drag to pan), double-click or Enter to close, Esc to cancel
-function startTrace(asNew){ if (sel == null) return; if (ANNO()) return aeSetTool('poly', { replace: !asNew && !!exs(R[sel]).length }); traceNew = !!asNew || !exs(R[sel]).length; tracing = []; stroke = null;
+function startTrace(asNew){ if (sel == null) return; if (ANNO()) return aeSetTool('pen', { replace: !asNew && !!exs(R[sel]).length }); traceNew = !!asNew || !exs(R[sel]).length; tracing = []; stroke = null;
   $('osd').classList.add('tracing'); placeEbox();
   setSt('Draw: drag like a marker (closes itself when you let go), or click points and click the first point again. Shift+drag pans, Esc cancels.'); }
 function drawTrace(g){
@@ -851,11 +858,30 @@ function wireTreeEdit(b){
   b.querySelectorAll('.chip[data-color]').forEach(x => x.onclick = e => { e.stopPropagation(); const i = +x.dataset.color;
     if (i !== sel) pick(i, nearestSpot(i)); setTimeout(() => { const c = document.querySelector('.eform input.coloris'); if (c) c.click(); }, 60); });
 }
+// a drawing tool picked with no structure open: a small list on the slide asks which structure the shape is for
+function askStructure(t){
+  closeAsk(); if (!osd) return;
+  const name = { pen: 'Pen', ellipse: 'Ellipse', rect: 'Rectangle', arrow: 'Arrow', poly: 'Outline' }[t] || 'This tool';
+  const box = document.createElement('div'); box.id = 'askS'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Which structure are you drawing?');
+  box.innerHTML = `<b>Which structure are you drawing?</b><div class="note">${name} draws a shape for one structure. Pick it, then draw.</div>
+    <input type="search" placeholder="Filter" aria-label="Filter structures"><ul>${R.map((r, i) => `<li><button data-i="${i}"><span class="sw" style="background:${scol(i)}"></span>${esc(r.label)}</button></li>`).join('')}</ul>
+    <button class="btn" data-x>Cancel</button>`;
+  $('osd').appendChild(box);
+  const q = box.querySelector('input'); q.focus();
+  q.oninput = () => box.querySelectorAll('li').forEach(li => li.hidden = !li.textContent.toLowerCase().includes(q.value.toLowerCase()));
+  q.onkeydown = e => { if (e.key === 'Enter') { const b = [...box.querySelectorAll('li:not([hidden]) button')][0]; if (b) b.click(); } if (e.key === 'Escape') closeAsk(); };
+  box.querySelector('[data-x]').onclick = closeAsk;
+  box.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { const i = +b.dataset.i; closeAsk();
+    sel = i; selEx = 0; detailOpen = true; labelsOn.add(R[i].id); markersOn.add(R[i].id); saveVis(); page = 0; renderPage(); $('viewSel').value = i; update();
+    setTool(t); });
+}
+function closeAsk(){ const b = $('askS'); if (b) b.remove(); }
 // drawing palette (ImageScope's annotation tools: pen, ellipse, rectangle, arrow)
 let tool = 'select', drag0 = null, rubber = null;
 function setTool(t){
-  if (!editMode) return; if (ANNO()) return aeSetTool(t);
-  if (t !== 'select' && sel == null) { setSt('Pick a structure in the list first, then draw it on the slide'); t = 'select'; }
+  if (!editMode) return;
+  if (t !== 'select' && sel == null) return askStructure(t);
+  if (ANNO()) return aeSetTool(t);
   if (tracing && t !== 'pen') { tracing = null; $('osd').classList.remove('tracing'); }
   tool = t; document.querySelectorAll('#tools [data-tool]').forEach(b => b.classList.toggle('on', b.dataset.tool === t));
   $('osd').classList.toggle('drawing', t !== 'select' && t !== 'pen');
