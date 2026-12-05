@@ -1,0 +1,336 @@
+{
+  "id": "heme-lymph-node-aperio39",
+  "system": "heme-onc",
+  "title": "Lymph node, normal (CMSRU Aperio 39)",
+  "lectures": [
+    "19",
+    "21-22",
+    "03A",
+    "05B"
+  ],
+  "stain": "H&E",
+  "status": "draft",
+  "owner": "CooperStarrySky",
+  "reviewed_by": [],
+  "image": {
+    "file": "aperio-node39.dzi",
+    "source": "CMSRU Aperio slide 39 (lymph node, H&E, 40x), stitched at native resolution in the Academic Desktop, 21000 x 40000 px region (tools/images/aperio_mosaic.py)",
+    "license": "CMSRU Aperio, internal use only",
+    "microns_per_pixel": 0.2505,
+    "objective": "40x scan (full resolution); micron size approximate, to confirm from the Aperio record"
+  },
+  "summary": "Lymph nodes are small filters set along lymphatic vessels: lymph from the tissues is screened for antigen here, and B and T cells meet that antigen and are activated. On low power, find the capsule and the dark round follicles of the outer cortex first, then the paler paracortex under them, then the cords and sinuses of the medulla toward the hilum.",
+  "regions": [
+    {
+      "id": "capsule",
+      "label": "Capsule",
+      "box": [
+        0.0945,
+        0.4134,
+        0.00524,
+        0.0333
+      ],
+      "part_of": "Connective tissue framework of the node, which also sends trabeculae inward.",
+      "identify": "Thin band of dense irregular connective tissue (pink, with a few flat fibroblast nuclei) wrapping the node. Afferent lymphatic vessels pierce it on the convex side.",
+      "function": "Encloses and supports the node and anchors the trabeculae and the reticular fiber network that holds the lymphocytes in place."
+    },
+    {
+      "id": "subcapsular-sinus",
+      "label": "Subcapsular sinus",
+      "box": [
+        0.10157,
+        0.41333,
+        0.00762,
+        0.004
+      ],
+      "part_of": "The lymph sinus system (subcapsular, trabecular and medullary sinuses).",
+      "identify": "Pale, loosely cellular space just under the capsule, crossed by a fine meshwork of reticular cells with scattered macrophages and lymphocytes.",
+      "function": "First space that afferent lymph enters. Macrophages in the sinus capture particles and antigen, and the lymph then flows along the trabecular sinuses toward the medulla."
+    },
+    {
+      "id": "lymphoid-follicle-and-germinal-center",
+      "label": "Lymphoid follicle and germinal center",
+      "box": [
+        0.2379,
+        0.4061,
+        0.05905,
+        0.031
+      ],
+      "part_of": "Outer (superficial) cortex, the B cell zone.",
+      "identify": "Round, dark blue clusters of small lymphocytes. A secondary follicle has a paler germinal center of larger activated cells and tingible-body macrophages, ringed by a darker mantle zone.",
+      "function": "Where B cells meet antigen held on follicular dendritic cells. In the germinal center they proliferate, mutate their antibody genes, switch class, and are selected to become plasma cells and memory B cells."
+    },
+    {
+      "id": "mantle-zone",
+      "label": "Mantle zone",
+      "box": [
+        0.2379,
+        0.4061,
+        0.05905,
+        0.031
+      ],
+      "part_of": "The secondary lymphoid follicle, in the outer cortex.",
+      "identify": "Dense rim of small, dark, resting B lymphocytes crowded around the paler germinal center, usually thickest on the side facing the capsule.",
+      "function": "Holds naive B cells pushed aside by the expanding germinal center. They keep recirculating or join a later response."
+    },
+    {
+      "id": "paracortex",
+      "label": "Paracortex",
+      "box": [
+        0.42415,
+        0.30718,
+        0.04762,
+        0.025
+      ],
+      "part_of": "Deep (inner) cortex, the T cell zone, between the follicles and the medulla.",
+      "identify": "Diffuse sheet of lymphocytes with no follicles, deep to and between the follicles, containing high endothelial venules.",
+      "function": "Where T cells meet antigen presented by dendritic cells that arrived in afferent lymph. It is the thymus-dependent zone, so it enlarges in T cell responses and is thin when the thymus is absent (DiGeorge syndrome)."
+    },
+    {
+      "id": "high-endothelial-venule",
+      "label": "High endothelial venule",
+      "box": [
+        0.49776,
+        0.30762,
+        0.003333,
+        0.00175
+      ],
+      "part_of": "Postcapillary venules of the paracortex.",
+      "identify": "Small venules lined by plump cuboidal endothelial cells instead of flat ones, often with lymphocytes caught crossing the wall.",
+      "function": "Main door for blood lymphocytes into the node: naive B and T cells bind the specialized endothelium (L-selectin on the lymphocyte) and migrate through it."
+    },
+    {
+      "id": "medullary-cords",
+      "label": "Medullary cords",
+      "box": [
+        0.53738,
+        0.31828,
+        0.01057,
+        0.00555
+      ],
+      "part_of": "The medulla, near the hilum.",
+      "identify": "Branching cords of lymphocytes, plasma cells and macrophages, separated by paler medullary sinuses.",
+      "function": "Plasma cells formed in the follicles collect here and secrete antibody into the lymph leaving the node."
+    },
+    {
+      "id": "medullary-sinuses",
+      "label": "Medullary sinuses",
+      "box": [
+        0.52695,
+        0.3114,
+        0.00714,
+        0.00375
+      ],
+      "part_of": "The lymph sinus system, continuous with the trabecular sinuses and the efferent lymphatic at the hilum.",
+      "identify": "Pale, wide channels between the medullary cords, crossed by reticular fibers and holding many macrophages.",
+      "function": "Carry lymph to the efferent lymphatic at the hilum while macrophages make a last pass at filtering it."
+    },
+    {
+      "id": "small-lymphocyte",
+      "label": "Small lymphocyte",
+      "parent": "mantle-zone",
+      "box": [
+        0.2519,
+        0.43185,
+        0.001333,
+        0.0007
+      ],
+      "part_of": "The mantle zone around each follicle; the same cell also fills the paracortex.",
+      "identify": "A small round cell about the size of a red cell: a dense, dark, round nucleus with only a thin rim of cytoplasm. Packed together they make the mantle look dark blue.",
+      "function": "Resting naive B cells waiting to meet their antigen; in the paracortex most small lymphocytes are T cells.",
+      "examples": [
+        {
+          "box": [
+            0.51727,
+            0.32427,
+            0.00231,
+            0.00243
+          ]
+        },
+        {
+          "box": [
+            0.50632,
+            0.32888,
+            0.00231,
+            0.00243
+          ]
+        }
+      ]
+    },
+    {
+      "id": "germinal-center-b-cell",
+      "label": "Germinal center B cell (centroblast)",
+      "parent": "lymphoid-follicle-and-germinal-center",
+      "box": [
+        0.27367,
+        0.42615,
+        0.0020952,
+        0.0011
+      ],
+      "part_of": "The germinal center of a secondary follicle.",
+      "identify": "Larger than a small lymphocyte, with a big pale nucleus with open chromatin, sometimes a visible nucleolus, and more cytoplasm. These cells are why the germinal center looks paler than the mantle.",
+      "function": "Activated B cells dividing and refining their antibody (somatic hypermutation and class switching); the winners leave as plasma cells or memory B cells.",
+      "examples": [
+        {
+          "box": [
+            0.5408,
+            0.25509,
+            0.00346,
+            0.00365
+          ]
+        },
+        {
+          "box": [
+            0.55067,
+            0.25668,
+            0.00346,
+            0.00365
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tingible-body-macrophage",
+      "label": "Tingible body macrophage",
+      "parent": "lymphoid-follicle-and-germinal-center",
+      "part_of": "The germinal center of a secondary follicle.",
+      "identify": "A large cell with pale cytoplasm holding dark, round fragments of dead cells, often with a clear halo around them. Many of them together give a starry sky look.",
+      "function": "Eats the B cells that die in the germinal center when their antibody does not bind well enough.",
+      "examples": [
+        {
+          "box": [
+            0.55,
+            0.2515,
+            0.0042,
+            0.0045
+          ]
+        }
+      ]
+    },
+    {
+      "id": "high-endothelial-cell",
+      "label": "High endothelial cell",
+      "parent": "high-endothelial-venule",
+      "box": [
+        0.49933,
+        0.30853,
+        0.001238,
+        0.00065
+      ],
+      "part_of": "The wall of a high endothelial venule in the paracortex.",
+      "identify": "Plump, cube-shaped lining cells with an oval, pale nucleus that bulge into the lumen, unlike the flat endothelium of other vessels.",
+      "function": "Carries adhesion molecules that let naive lymphocytes stick and leave the blood to enter the node.",
+      "examples": [
+        {
+          "box": [
+            0.40854,
+            0.47847,
+            0.00308,
+            0.00324
+          ]
+        },
+        {
+          "box": [
+            0.41021,
+            0.48321,
+            0.00308,
+            0.00324
+          ]
+        }
+      ]
+    }
+  ],
+  "pathology": [
+    {
+      "id": "follicular-lymphoma",
+      "title": "Follicular lymphoma",
+      "compare_to": "lymphoid-follicle-and-germinal-center",
+      "image": null,
+      "key_features": "Many crowded follicles of similar size fill the node and can spread past the capsule, without the tingible-body macrophages and polarized mantle of a reactive follicle. The cells are neoplastic germinal center B cells: t(14;18) puts BCL2 next to the immunoglobulin heavy chain gene, so BCL2 overexpression blocks apoptosis."
+    },
+    {
+      "id": "reed-sternberg-cell-hodgkin-lymphoma",
+      "title": "Reed-Sternberg cell (Hodgkin lymphoma)",
+      "compare_to": null,
+      "image": null,
+      "key_features": "Scattered large Reed-Sternberg cells (two mirror-image nuclei or a bilobed nucleus, each with a big eosinophilic nucleolus) sit in a mixed background of lymphocytes, eosinophils, plasma cells and histiocytes that effaces the normal node. The Reed-Sternberg cells are a small minority of the cells and are CD15 and CD30 positive."
+    },
+    {
+      "id": "starry-sky-pattern-burkitt-lymphoma",
+      "title": "Starry sky pattern (Burkitt lymphoma)",
+      "compare_to": "lymphoid-follicle-and-germinal-center",
+      "image": null,
+      "key_features": "Sheets of uniform, medium-sized B cells with many mitoses replace the normal architecture, and scattered pale macrophages full of apoptotic debris give the starry sky look. A reactive germinal center also has tingible-body macrophages, but within a normal follicle. Burkitt is driven by a MYC translocation, classically t(8;14), and grows extremely fast."
+    },
+    {
+      "id": "diffuse-large-b-cell-lymphoma",
+      "title": "Diffuse large B-cell lymphoma",
+      "compare_to": null,
+      "image": null,
+      "key_features": "Diffuse sheets of large B cells (nuclei about twice the size of a small lymphocyte or larger) wipe out the follicles and sinuses. It is the most common non-Hodgkin lymphoma in adults and is aggressive."
+    },
+    {
+      "id": "mantle-cell-lymphoma",
+      "title": "Mantle cell lymphoma",
+      "compare_to": "mantle-zone",
+      "image": null,
+      "key_features": ""
+    },
+    {
+      "id": "marginal-zone-lymphoma-malt",
+      "title": "Marginal zone (MALT) lymphoma",
+      "compare_to": null,
+      "image": null,
+      "key_features": ""
+    },
+    {
+      "id": "small-lymphocytic-lymphoma-cll",
+      "title": "Small lymphocytic lymphoma (CLL)",
+      "compare_to": "paracortex",
+      "image": null,
+      "key_features": ""
+    }
+  ],
+  "stains": [],
+  "quiz": [
+    {
+      "type": "identify",
+      "region": "high-endothelial-venule",
+      "prompt": "Name the vessel at the arrow, with plump cuboidal lining cells.",
+      "answer": "High endothelial venule",
+      "why": "Cuboidal endothelium in a paracortical venule is the giveaway. This is where blood lymphocytes enter the node."
+    },
+    {
+      "type": "identify",
+      "region": "lymphoid-follicle-and-germinal-center",
+      "prompt": "Name the pale center of this round dark cluster in the outer cortex.",
+      "answer": "Germinal center (of a secondary follicle)",
+      "why": "A pale center of large activated B cells ringed by a dark mantle marks a secondary follicle."
+    },
+    {
+      "type": "identify",
+      "region": "medullary-sinuses",
+      "prompt": "Name the pale channel between the cords near the hilum.",
+      "answer": "Medullary sinus",
+      "why": "Pale, macrophage-rich channels between cellular cords in the medulla are medullary sinuses."
+    },
+    {
+      "type": "function",
+      "region": "paracortex",
+      "prompt": "Which zone of the node is thin in a child with no thymus (DiGeorge syndrome)?",
+      "answer": "Paracortex",
+      "why": "The paracortex is the T cell zone, so it depends on T cells made in the thymus."
+    },
+    {
+      "type": "function",
+      "region": "medullary-cords",
+      "prompt": "Where do plasma cells collect to secrete antibody into the lymph leaving the node?",
+      "answer": "Medullary cords",
+      "why": "Plasma cells made in the follicles move to the medullary cords and release antibody into lymph heading for the efferent vessel."
+    }
+  ],
+  "sources_consulted": [
+    "Mescher AL. Junqueira's Basic Histology: Text and Atlas, 15th ed. McGraw Hill, 2018. Lymphoid organs chapter (depth reference only; text is our own)."
+  ],
+  "positions_note": "Region boxes are Claude's proposals from the Dec 4, 2026 faculty packet; outlines are imported as AI drafts in the dashboard. Aperio image: internal CMSRU use; Caleb chose on Dec 5, 2026 to put it on the preview for review."
+}
