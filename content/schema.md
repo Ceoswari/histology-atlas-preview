@@ -25,6 +25,7 @@ starts with the system prefix (`heme-`). `tools/validate.py` enforces this file.
     {
       "id": "neutrophil",
       "label": "Neutrophil",
+      "parent": null,                     // optional: id of the region on this slide that contains this one (null or absent = top level)
       "box": [0.41, 0.22, 0.08, 0.08],   // x, y, w, h as fractions of the image; null until an image exists
       "outline": null,                    // list of [x,y] polygons (fractions) for the cell-outline toggle
       "examples": [                       // optional: more places this structure appears on the slide (View 2 of N ...)
@@ -60,3 +61,10 @@ starts with the system prefix (`heme-`). `tools/validate.py` enforces this file.
 ```
 
 JSON has no comments; the `//` notes above are for reading only.
+
+## Nesting regions with `parent`
+
+`parent` builds the nested write-up list in the viewer (for example spleen: `red-pulp` > `splenic-cords`).
+It must be the `id` of another region in the same slide, never the region itself, and the chain of
+parents must not loop back (a inside b inside a). `null` or leaving it out means a top-level region.
+The validator checks all three.
