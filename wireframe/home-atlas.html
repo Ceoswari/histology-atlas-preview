@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Histology Atlas (home mockup)</title>
+<!-- Mockup for #48, direction C "specimen cut-outs" (ref: VCU Digital Histology's floating tissue), paired with
+     the atlas-plate viewer (slide.html?theme=atlas). Cut-outs: GTEx, CC BY 4.0, see images/cutouts/README.md. -->
+<link rel="stylesheet" href="theme-atlas.css">
+<style>
+  body{margin:0;background:#e4e2dd}
+  .mast{display:flex;align-items:baseline;gap:22px;padding:22px 40px 14px;border-bottom:1px solid #15171b;background:var(--paper)}
+  .mast h1{font:700 30px/1 var(--read);margin:0;letter-spacing:.01em}
+  .mast h1 small{display:block;font:600 10.5px var(--ui);letter-spacing:.18em;text-transform:uppercase;color:var(--ink2);margin-top:6px}
+  .mast nav{display:flex;gap:18px;margin-left:auto;font:600 11px var(--ui);letter-spacing:.1em;text-transform:uppercase}
+  .mast nav a{color:var(--ink);text-decoration:none}
+  .mast input{border:1px solid var(--hair);padding:6px 10px;font:inherit;width:220px;background:#fff}
+  .wrap{max-width:1240px;margin:0 auto;padding:26px 40px 60px}
+  .lede{display:grid;grid-template-columns:1.2fr 1fr;gap:40px;align-items:center;margin-bottom:26px}
+  .lede h2{font:700 40px/1.08 var(--read);margin:0 0 12px}
+  .lede p{font:17px/1.55 var(--read);color:var(--ink2);margin:0 0 16px;max-width:520px}
+  .cont{background:var(--paper);border:1px solid #15171b;padding:14px 16px;display:grid;grid-template-columns:120px 1fr;gap:14px;align-items:center;text-decoration:none;color:var(--ink)}
+  .cont img{width:120px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.25))}
+  .cont .k{font:600 10px var(--ui);letter-spacing:.14em;text-transform:uppercase;color:var(--ink2)}
+  .cont b{display:block;font:700 20px var(--read);margin:2px 0}
+  .cont .bar2{height:4px;background:#d8d6cf;margin-top:8px}.cont .bar2 i{display:block;height:100%;width:38%;background:#0b8f8f}
+  h3.sec{font:600 11px var(--ui);letter-spacing:.16em;text-transform:uppercase;color:var(--ink2);border-top:1px solid #15171b;padding-top:10px;margin:28px 0 6px}
+  .table{display:grid;grid-template-columns:repeat(3,1fr);gap:0 26px}
+  .spec{display:block;text-decoration:none;color:var(--ink);padding:18px 6px 14px;border-bottom:1px solid #cfccc4;position:relative}
+  .spec .plate{height:190px;display:flex;align-items:center;justify-content:center}
+  .spec img{max-height:180px;max-width:88%;filter:drop-shadow(0 10px 10px rgba(0,0,0,.22));transition:transform .25s}
+  .spec:hover img{transform:translateY(-4px) rotate(-1.5deg)}
+  .spec .lab{display:flex;align-items:baseline;gap:10px;margin-top:6px}
+  .spec .no{font:600 10.5px var(--ui);letter-spacing:.14em;color:var(--ink2)}
+  .spec b{font:700 21px var(--read)}
+  .spec .organ{font:italic 14px var(--read);color:var(--ink2);margin-left:auto}
+  .spec.soon{opacity:.55}.spec.soon img{filter:grayscale(.6) drop-shadow(0 10px 10px rgba(0,0,0,.18))}
+  .spec.soon .lab::after{content:"after break";font:600 9.5px var(--ui);letter-spacing:.12em;text-transform:uppercase;color:var(--ink2)}
+  .spec.live .no{color:#0b8f8f}
+  .mods{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:8px}
+  .mods a{background:var(--paper);border:1px solid #cfccc4;padding:12px 14px;text-decoration:none;color:var(--ink)}
+  .mods a .k{font:600 10px var(--ui);letter-spacing:.12em;text-transform:uppercase;color:var(--ink2)}
+  .mods a b{display:block;font:700 16px var(--read);margin-top:3px}
+  .foot{margin-top:34px;font:12px var(--ui);color:var(--ink2)}
+</style>
+</head>
+<body>
+<header class="mast">
+  <h1>Histology Atlas<small>CMSRU · real slides, labeled</small></h1>
+  <nav><a href="#">Systems</a><a href="#">Basics</a><a href="#">Modules &amp; quizzes</a></nav>
+  <input type="search" placeholder="Search a structure, cell or slide">
+</header>
+<main class="wrap">
+  <section class="lede">
+    <div>
+      <h2>Every slide, every structure, at the depth you are tested on.</h2>
+      <p>Zoom real tissue, click a structure to fly to it, and check yourself after each lecture.</p>
+    </div>
+    <a class="cont" href="slide.html?slide=heme-spleen-normal&theme=atlas">
+      <img src="../images/cutouts/spleen.png" alt="">
+      <div><span class="k">Continue · Heme/Onc</span><b>Spleen, normal</b><span class="k">3 of 8 structures viewed</span><div class="bar2"><i></i></div></div>
+    </a>
+  </section>
+
+  <h3 class="sec">Systems</h3>
+  <div class="table">
+    <a class="spec live" href="slide.html?slide=heme-spleen-normal&theme=atlas"><div class="plate"><img src="../images/cutouts/spleen.png" alt="Spleen, H&amp;E"></div>
+      <div class="lab"><span class="no">01</span><b>Heme/Onc</b><span class="organ">spleen</span></div></a>
+    <a class="spec soon" href="#"><div class="plate"><img src="../images/cutouts/kidney.png" alt="Kidney cortex, H&amp;E"></div>
+      <div class="lab"><span class="no">02</span><b>Renal</b><span class="organ">kidney</span></div></a>
+    <a class="spec soon" href="#"><div class="plate"><img src="../images/cutouts/lung.png" alt="Lung, H&amp;E"></div>
+      <div class="lab"><span class="no">03</span><b>Pulmonary</b><span class="organ">lung</span></div></a>
+    <a class="spec soon" href="#"><div class="plate"><img src="../images/cutouts/heart.png" alt="Heart, H&amp;E"></div>
+      <div class="lab"><span class="no">04</span><b>Cardiovascular</b><span class="organ">heart</span></div></a>
+    <a class="spec soon" href="#"><div class="plate"><img src="../images/cutouts/colon.png" alt="Colon, H&amp;E"></div>
+      <div class="lab"><span class="no">05</span><b>Gastrointestinal</b><span class="organ">colon</span></div></a>
+    <a class="spec soon" href="#"><div class="plate"><img src="../images/cutouts/liver.png" alt="Liver, H&amp;E"></div>
+      <div class="lab"><span class="no">06</span><b>Hepatobiliary</b><span class="organ">liver</span></div></a>
+    <a class="spec soon" href="#"><div class="plate"><img src="../images/cutouts/thyroid.png" alt="Thyroid, H&amp;E"></div>
+      <div class="lab"><span class="no">07</span><b>Endocrine</b><span class="organ">thyroid</span></div></a>
+    <a class="spec soon" href="#"><div class="plate"><img src="../images/cutouts/testis.png" alt="Testis, H&amp;E"></div>
+      <div class="lab"><span class="no">08</span><b>Reproductive</b><span class="organ">testis</span></div></a>
+    <a class="spec soon" href="#"><div class="plate"><img src="../images/cutouts/skin.png" alt="Skin, H&amp;E"></div>
+      <div class="lab"><span class="no">09</span><b>Skin</b><span class="organ">skin</span></div></a>
+  </div>
+
+  <h3 class="sec">Lecture modules &amp; quizzes</h3>
+  <div class="mods">
+    <a href="#"><span class="k">Heme/Onc · Lec 15</span><b>Spleen and marrow</b></a>
+    <a href="#"><span class="k">Heme/Onc · Lec 19</span><b>Lymph node</b></a>
+    <a href="#"><span class="k">Heme/Onc · Lec 21-22</span><b>Lymphomas</b></a>
+    <a href="#"><span class="k">All systems</span><b>Random identify quiz</b></a>
+  </div>
+  <p class="foot">Mockup for #48. Tissue cut-outs: GTEx Portal, CC BY 4.0 (GTEx Consortium). Not CMSRU images; internal only.</p>
+</main>
+</body>
+</html>

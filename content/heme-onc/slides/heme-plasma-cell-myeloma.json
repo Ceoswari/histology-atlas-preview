@@ -1,0 +1,57 @@
+{
+  "id": "heme-plasma-cell-myeloma",
+  "system": "heme-onc",
+  "title": "Plasma cells and myeloma",
+  "lectures": [
+    "19"
+  ],
+  "stain": "Wright-Giemsa and H&E",
+  "status": "stub",
+  "owner": null,
+  "reviewed_by": [],
+  "image": {
+    "file": null,
+    "source": null,
+    "license": null,
+    "microns_per_pixel": null,
+    "objective": null
+  },
+  "summary": "",
+  "regions": [
+    {
+      "id": "plasma-cell",
+      "label": "Plasma cell",
+      "box": null,
+      "outline": null,
+      "part_of": "",
+      "identify": "",
+      "function": ""
+    }
+  ],
+  "pathology": [
+    {
+      "id": "marrow-sheets-of-plasma-cells-multiple-myeloma",
+      "title": "Marrow sheets of plasma cells (multiple myeloma)",
+      "compare_to": null,
+      "image": null,
+      "key_features": ""
+    },
+    {
+      "id": "rouleaux",
+      "title": "Rouleaux",
+      "compare_to": null,
+      "image": null,
+      "key_features": ""
+    },
+    {
+      "id": "russell-bodies",
+      "title": "Russell bodies",
+      "compare_to": null,
+      "image": null,
+      "key_features": ""
+    }
+  ],
+  "stains": [],
+  "quiz": [],
+  "sources_consulted": []
+}

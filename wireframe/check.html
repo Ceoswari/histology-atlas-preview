@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Label check (wireframe)</title>
+<link rel="stylesheet" href="shell.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/openseadragon/4.1.0/openseadragon.min.js"></script>
+<script>OpenSeadragon.setImageFormatsSupported({ webp: true });</script>
+<script src="heme-lectures.js"></script>
+<style>
+  /* Internal tool, not a student page. A person clicks Yes / No / Not sure on every label Claude placed,
+     so wrong boxes get found fast. check.html?slide=<id> for one slide; ?all=1 includes big regions too. */
+  .cwrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,1fr);gap:14px;align-items:start}
+  .stage{position:relative;height:520px;border:2px solid #222;background:#eee}
+  #osd{position:absolute;left:0;top:0;width:100%;height:100%}
+  .marker{position:absolute;border:3px solid #ffd400;box-shadow:0 0 0 2px #000;pointer-events:none;z-index:5}
+  .marker.off{display:none}
+  .lab{font-size:22px;font-weight:700;margin:4px 0}
+  .vote{display:flex;gap:8px;margin:12px 0}
+  .vote button{flex:1;font:inherit;font-size:18px;font-weight:700;padding:12px;border:2px solid #222;background:#fff;cursor:pointer}
+  .vote button.on{background:#222;color:#fff}
+  textarea{width:100%;font:inherit;min-height:54px}
+  .bar{display:flex;gap:3px;flex-wrap:wrap;margin:6px 0}.bar i{width:12px;height:12px;border:1.5px solid #222;display:inline-block;cursor:pointer}
+  .bar i.y{background:#2a6fdb}.bar i.n{background:#d99a00}.bar i.s{background:repeating-linear-gradient(45deg,#222 0 2px,#fff 2px 5px)}
+  .bar i.cur{outline:2px solid #222;outline-offset:2px}
+  .key{font-size:13px;color:#555}
+  pre{white-space:pre-wrap;background:#f4f4f4;border:1.5px solid #222;padding:8px;max-height:260px;overflow:auto}
+</style>
+</head>
+<body>
+<script src="nav.js"></script>
+<main>
+  <p class="note"><a href="home.html">Home</a> / Label check (internal)</p>
+  <p>Is the yellow box on the structure named? Keys: <b>Y</b> yes, <b>N</b> no, <b>S</b> not sure, <b>H</b> hide the box,
+    <b>Z</b> zoom out for context, arrows to move. Answers save in this browser. Blue = yes, gold = no, striped = not sure.</p>
+  <section id="app"></section>
+</main>
+<script>
+const Q = new URLSearchParams(location.search), KEY = 'histo-label-check';
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return {}; } };
+const save = v => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch {} };
+let items = [], k = 0, osd = null, wide = false;
+const keyOf = it => `${it.slide.id}/${it.r.id}`;
+
+loadHemeSlides().then(all => {
+  const sid = Q.get('slide'), showAll = Q.get('all') === '1';
+  for (const s of all) {
+    if (sid && s.id !== sid) continue;
+    if (!(s.image && s.image.file)) continue;
+    for (const r of s.regions) {
+      if (!r.box) continue;
+      const small = r.box[2] < 0.035 && r.box[3] < 0.035;   // cells and small vessels: the ones a person must check
+      if (showAll || small) items.push({ slide: s, r, small });
+    }
+  }
+  items.sort((a, b) => (b.small - a.small));
+  const v = load(); const first = items.findIndex(it => !v[keyOf(it)]); k = first < 0 ? 0 : first;
+  if (!items.length) { app.innerHTML = '<div class="box">No placed labels to check.</div>'; return; }
+  show();
+});
+
+function show(){
+  if (osd) { osd.destroy(); osd = null; }
+  const v = load(), it = items[k], a = v[keyOf(it)] || {}, done = items.filter(x => v[keyOf(x)]).length;
+  app.innerHTML = `
+    <div class="bar">${items.map((x, i) => { const s = (v[keyOf(x)] || {}).a; return `<i data-i="${i}" title="${x.slide.title}: ${x.r.label}" class="${s || ''}${i === k ? ' cur' : ''}"></i>`; }).join('')}</div>
+    <p class="key">${k + 1} of ${items.length} · ${done} answered</p>
+    <div class="cwrap">
+      <div class="stage"><div id="osd"></div><div class="marker" id="mk"></div></div>
+      <div>
+        <p class="note">${it.slide.title}${it.r.parent ? ' · inside ' + it.r.parent.replace(/-/g, ' ') : ''}</p>
+        <div class="lab">${it.r.label}</div>
+        ${it.r.identify ? `<p><b>Should look like:</b> ${it.r.identify}</p>` : ''}
+        <div class="vote">
+          <button data-a="y" class="${a.a === 'y' ? 'on' : ''}">Yes</button>
+          <button data-a="n" class="${a.a === 'n' ? 'on' : ''}">No</button>
+          <button data-a="s" class="${a.a === 's' ? 'on' : ''}">Not sure</button>
+        </div>
+        <textarea id="note" placeholder="Optional: what is it actually, or where is the right spot?">${a.note || ''}</textarea>
+        <p><button class="btn" id="prev">&larr; Back</button> <button class="btn" id="nxt">Next &rarr;</button>
+          <button class="btn" id="tog">Hide box (H)</button> <button class="btn" id="zm">Zoom out (Z)</button></p>
+        <p><button class="btn" id="exp">Copy answers for Claude</button></p>
+        <pre id="out" hidden></pre>
+      </div>
+    </div>`;
+  app.querySelectorAll('.vote button').forEach(b => b.onclick = () => answer(b.dataset.a));
+  app.querySelectorAll('.bar i').forEach(b => b.onclick = () => { keepNote(); k = +b.dataset.i; show(); });
+  note.oninput = keepNote;
+  prev.onclick = () => go(-1); nxt.onclick = () => go(1);
+  tog.onclick = () => mk.classList.toggle('off');
+  zm.onclick = () => { wide = !wide; frame(); };
+  exp.onclick = exportAll;
+  mount(it);
+}
+function keepNote(){ const v = load(), it = items[k], c = v[keyOf(it)]; const t = (document.getElementById('note') || {}).value || '';
+  if (c) { c.note = t; save(v); } else if (t) { v[keyOf(it)] = { note: t }; save(v); } }
+function answer(a){ const v = load(), it = items[k]; v[keyOf(it)] = { ...(v[keyOf(it)] || {}), a, note: note.value, label: it.r.label, at: Date.now() }; save(v);
+  if (k < items.length - 1) { k++; } show(); }
+function go(d){ keepNote(); k = Math.max(0, Math.min(items.length - 1, k + d)); show(); }
+let frame = () => {};
+function mount(it){
+  const s = it.slide, [x, y, w, h] = it.r.box;
+  osd = OpenSeadragon({ element: document.getElementById('osd'), tileSources: `../images/${s.image.file}`, showNavigationControl: false, maxZoomPixelRatio: 3 });
+  osd.addHandler('open', () => {
+    const sz = osd.world.getItemAt(0).getContentSize();
+    frame = () => { const pad = wide ? 12 : 2.5, cw = Math.max(w, 0.004), ch = Math.max(h, 0.004);
+      osd.viewport.fitBounds(osd.viewport.imageToViewportRectangle((x + w/2 - cw*pad)*sz.x, (y + h/2 - ch*pad)*sz.y, cw*2*pad*sz.x, ch*2*pad*sz.y)); };
+    frame(); wide && frame();
+    const place = () => { const m = document.getElementById('mk'); if (!m) return;
+      const p = osd.viewport.imageToViewerElementCoordinates(new OpenSeadragon.Point(x*sz.x, y*sz.y)),
+            q = osd.viewport.imageToViewerElementCoordinates(new OpenSeadragon.Point((x+w)*sz.x, (y+h)*sz.y));
+      Object.assign(m.style, { left: p.x + 'px', top: p.y + 'px', width: Math.max(6, q.x - p.x) + 'px', height: Math.max(6, q.y - p.y) + 'px' }); };
+    osd.addHandler('animation', place); osd.addHandler('update-viewport', place); place();
+  });
+}
+function exportAll(){
+  const v = load(), rows = items.map(it => ({ slide: it.slide.id, region: it.r.id, label: it.r.label, ...(v[keyOf(it)] || {}) }));
+  const txt = JSON.stringify(rows.map(({ at, ...r }) => r), null, 1);
+  out.hidden = false; out.textContent = txt;
+  navigator.clipboard && navigator.clipboard.writeText(txt).then(() => { exp.textContent = 'Copied. Paste it to Claude.'; }).catch(() => {});
+}
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'TEXTAREA') return;
+  const c = e.key.toLowerCase();
+  if (c === 'y' || c === 'n' || c === 's') answer(c);
+  else if (c === 'h') mk.classList.toggle('off');
+  else if (c === 'z') { wide = !wide; frame(); }
+  else if (e.key === 'ArrowRight') go(1); else if (e.key === 'ArrowLeft') go(-1);
+});
+</script>
+</body>
+</html>

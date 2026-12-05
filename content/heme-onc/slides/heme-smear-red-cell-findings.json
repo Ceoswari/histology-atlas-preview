@@ -1,0 +1,114 @@
+{
+  "id": "heme-smear-red-cell-findings",
+  "system": "heme-onc",
+  "title": "Blood smear, abnormal red cells",
+  "lectures": [
+    "05",
+    "06",
+    "07",
+    "08",
+    "09",
+    "04",
+    "01A",
+    "01B",
+    "05A"
+  ],
+  "stain": "Wright-Giemsa",
+  "status": "stub",
+  "owner": null,
+  "reviewed_by": [],
+  "image": {
+    "file": null,
+    "source": null,
+    "license": null,
+    "microns_per_pixel": null,
+    "objective": null
+  },
+  "summary": "",
+  "regions": [
+    {
+      "id": "normal-red-blood-cell",
+      "label": "Normal red blood cell",
+      "box": null,
+      "outline": null,
+      "part_of": "",
+      "identify": "",
+      "function": ""
+    }
+  ],
+  "pathology": [
+    {
+      "id": "spherocyte",
+      "title": "Spherocyte",
+      "compare_to": null,
+      "image": null,
+      "key_features": ""
+    },
+    {
+      "id": "schistocyte",
+      "title": "Schistocyte",
+      "compare_to": null,
+      "image": null,
+      "key_features": ""
+    },
+    {
+      "id": "sickle-cell",
+      "title": "Sickle cell",
+      "compare_to": null,
+      "image": null,
+      "key_features": ""
+    },
+    {
+      "id": "target-cell",
+      "title": "Target cell",
+      "compare_to": null,
+      "image": null,
+      "key_features": ""
+    },
+    {
+      "id": "teardrop-cell",
+      "title": "Teardrop cell",
+      "compare_to": null,
+      "image": null,
+      "key_features": ""
+    },
+    {
+      "id": "bite-cell",
+      "title": "Bite cell",
+      "compare_to": null,
+      "image": null,
+      "key_features": ""
+    },
+    {
+      "id": "howell-jolly-body",
+      "title": "Howell-Jolly body",
+      "compare_to": null,
+      "image": null,
+      "key_features": ""
+    },
+    {
+      "id": "basophilic-stippling",
+      "title": "Basophilic stippling",
+      "compare_to": null,
+      "image": null,
+      "key_features": ""
+    },
+    {
+      "id": "hypochromic-microcytic-red-cells",
+      "title": "Hypochromic microcytic red cells",
+      "compare_to": null,
+      "image": null,
+      "key_features": ""
+    },
+    {
+      "id": "macro-ovalocyte-and-hypersegmented-neutrophil",
+      "title": "Macro-ovalocyte and hypersegmented neutrophil",
+      "compare_to": null,
+      "image": null,
+      "key_features": ""
+    }
+  ],
+  "stains": [],
+  "quiz": [],
+  "sources_consulted": []
+}

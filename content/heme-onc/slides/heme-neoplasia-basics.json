@@ -1,0 +1,74 @@
+{
+  "id": "heme-neoplasia-basics",
+  "system": "heme-onc",
+  "title": "Neoplasia: dysplasia to invasion",
+  "lectures": [
+    "01-02",
+    "03"
+  ],
+  "stain": "H&E",
+  "status": "stub",
+  "owner": null,
+  "reviewed_by": [],
+  "image": {
+    "file": null,
+    "source": null,
+    "license": null,
+    "microns_per_pixel": null,
+    "objective": null
+  },
+  "summary": "",
+  "regions": [
+    {
+      "id": "normal-epithelium",
+      "label": "Normal epithelium",
+      "box": null,
+      "outline": null,
+      "part_of": "",
+      "identify": "",
+      "function": ""
+    },
+    {
+      "id": "basement-membrane",
+      "label": "Basement membrane",
+      "box": null,
+      "outline": null,
+      "part_of": "",
+      "identify": "",
+      "function": ""
+    }
+  ],
+  "pathology": [
+    {
+      "id": "dysplasia",
+      "title": "Dysplasia",
+      "compare_to": null,
+      "image": null,
+      "key_features": ""
+    },
+    {
+      "id": "carcinoma-in-situ",
+      "title": "Carcinoma in situ",
+      "compare_to": null,
+      "image": null,
+      "key_features": ""
+    },
+    {
+      "id": "invasive-carcinoma",
+      "title": "Invasive carcinoma",
+      "compare_to": null,
+      "image": null,
+      "key_features": ""
+    },
+    {
+      "id": "anaplasia-and-atypical-mitoses",
+      "title": "Anaplasia and atypical mitoses",
+      "compare_to": null,
+      "image": null,
+      "key_features": ""
+    }
+  ],
+  "stains": [],
+  "quiz": [],
+  "sources_consulted": []
+}

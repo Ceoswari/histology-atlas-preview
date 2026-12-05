@@ -1,0 +1,192 @@
+{
+  "id": "heme-spleen-normal",
+  "system": "heme-onc",
+  "title": "Spleen, normal",
+  "lectures": [
+    "15",
+    "27",
+    "06",
+    "16"
+  ],
+  "stain": "H&E",
+  "status": "draft",
+  "owner": "Ceoswari",
+  "reviewed_by": [],
+  "image": {
+    "file": "gtex-spleen.dzi",
+    "source": "GTEx Portal via NCI Imaging Data Commons, donor GTEX-1HKZK, spleen, 3.3 x 3.3 mm region (tools/images/gtex_region.py)",
+    "license": "CC BY 4.0 (credit: GTEx Consortium)",
+    "microns_per_pixel": 0.4942,
+    "objective": "20x scan"
+  },
+  "summary": "The spleen filters blood the way lymph nodes filter lymph: it removes old and damaged red cells and blood-borne particles, and it starts immune responses to antigens carried in the blood. On low power, find the scattered dark blue islands of white pulp in a sea of red pulp, then the pink fibrous trabeculae running in from the capsule.",
+  "regions": [
+    {
+      "id": "capsule-and-trabeculae",
+      "label": "Capsule and trabeculae",
+      "box": [
+        0.7,
+        0.11,
+        0.17,
+        0.13
+      ],
+      "outline": null,
+      "part_of": "The connective tissue framework of the spleen.",
+      "identify": "Dense irregular connective tissue (pink, with spindle-shaped nuclei) covering the organ as the capsule and running inward as branching trabeculae that carry trabecular arteries and veins.",
+      "function": "Supports the soft pulp and carries the larger vessels in and out. In humans it holds only a little smooth muscle, so the spleen does not squeeze out stored blood the way it does in some animals.",
+      "parent": null
+    },
+    {
+      "id": "white-pulp",
+      "label": "White pulp",
+      "box": [
+        0.5,
+        0.22,
+        0.12,
+        0.12
+      ],
+      "outline": null,
+      "part_of": "The lymphoid tissue of the spleen, scattered as islands through the red pulp.",
+      "identify": "Round to oval dark blue islands of densely packed small lymphocytes, each built around a central artery, often with a paler germinal center.",
+      "function": "Where antigens in the blood are presented to lymphocytes: T cells in the periarteriolar sheath and B cells in the follicles, which give rise to antibody-secreting plasma cells.",
+      "parent": null
+    },
+    {
+      "id": "periarteriolar-lymphoid-sheath",
+      "label": "Periarteriolar lymphoid sheath",
+      "box": [
+        0.75,
+        0.56,
+        0.12,
+        0.13
+      ],
+      "outline": null,
+      "part_of": "The white pulp, wrapped directly around the central artery.",
+      "identify": "A cuff of small, tightly packed lymphocytes hugging the central artery and following it along its length.",
+      "function": "The splenic T cell zone, where T cells meet antigen presented by dendritic cells. Like the lymph node paracortex, it depends on the thymus.",
+      "parent": "white-pulp"
+    },
+    {
+      "id": "central-artery",
+      "label": "Central artery",
+      "box": [
+        0.54,
+        0.28,
+        0.03,
+        0.03
+      ],
+      "outline": null,
+      "part_of": "A branch of a trabecular artery running through the white pulp.",
+      "identify": "A small muscular artery with a thick pink wall inside the white pulp, usually off to one side of a follicle rather than in its exact center.",
+      "function": "Brings blood into the white pulp. Its small branches open into the marginal zone, where blood first meets the spleen's immune cells.",
+      "parent": "periarteriolar-lymphoid-sheath"
+    },
+    {
+      "id": "marginal-zone",
+      "label": "Marginal zone",
+      "box": [
+        0.82,
+        0.32,
+        0.15,
+        0.12
+      ],
+      "outline": null,
+      "part_of": "The border between the white pulp and the red pulp.",
+      "identify": "A paler, looser band of lymphocytes and macrophages around the white pulp, just outside the darker mantle of the follicles.",
+      "function": "Blood from the central artery branches enters here first. Macrophages and marginal zone B cells catch blood-borne antigens, especially from encapsulated bacteria, and hand them on to the white pulp.",
+      "parent": "white-pulp"
+    },
+    {
+      "id": "red-pulp",
+      "label": "Red pulp",
+      "box": [
+        0.3,
+        0.55,
+        0.25,
+        0.22
+      ],
+      "outline": null,
+      "parent": null,
+      "part_of": "The bulk of the spleen, filling the space between the white pulp islands.",
+      "identify": "Red, blood-filled tissue made of splenic cords and sinusoids, forming most of the section.",
+      "function": "Filters the blood: its macrophages remove old, stiff or damaged red cells and recycle their iron. It also holds a reserve of platelets and monocytes."
+    },
+    {
+      "id": "red-pulp-cords",
+      "label": "Red pulp cords",
+      "box": [
+        0.38,
+        0.6,
+        0.08,
+        0.08
+      ],
+      "outline": null,
+      "part_of": "The red pulp, between the sinusoids.",
+      "identify": "Strands of reticular tissue packed with red cells, macrophages, plasma cells and other blood cells, lying between open sinusoids (the splenic cords of Billroth).",
+      "function": "Blood pours into the cords (open circulation) and has to squeeze back into the sinusoids. Red cells too stiff to make it through are eaten by the cord macrophages.",
+      "parent": "red-pulp"
+    },
+    {
+      "id": "splenic-sinusoids",
+      "label": "Splenic sinusoids",
+      "box": [
+        0.48,
+        0.69,
+        0.05,
+        0.05
+      ],
+      "outline": null,
+      "part_of": "The red pulp, draining into the splenic veins.",
+      "identify": "Wide, thin-walled channels lined by long endothelial cells with slits between them, wrapped by incomplete rings of basement membrane like barrel hoops.",
+      "function": "Collect blood back from the cords. Red cells must bend to slip through the slits between the endothelial cells, which tests how flexible they are.",
+      "parent": "red-pulp"
+    },
+    {
+      "id": "small-lymphocyte",
+      "label": "Small lymphocyte",
+      "parent": "white-pulp",
+      "box": [
+        0.54158,
+        0.30658,
+        0.00273,
+        0.00273
+      ],
+      "part_of": "The white pulp: T cells in the periarteriolar lymphoid sheath, B cells in the follicles.",
+      "identify": "A small round cell with a dense, dark nucleus and scant cytoplasm. Packed together they make the white pulp look dark blue against the red pulp.",
+      "function": "Lymphocytes meeting antigens carried in the blood.",
+      "examples": [
+        {
+          "box": [
+            0.57145,
+            0.28214,
+            0.00273,
+            0.00273
+          ]
+        },
+        {
+          "box": [
+            0.53642,
+            0.27347,
+            0.00273,
+            0.00273
+          ]
+        },
+        {
+          "box": [
+            0.54846,
+            0.2928,
+            0.00273,
+            0.00273
+          ]
+        }
+      ]
+    }
+  ],
+  "pathology": [],
+  "stains": [],
+  "quiz": [],
+  "sources_consulted": [
+    "Mescher AL. Junqueira's Basic Histology: Text and Atlas, 15th ed. McGraw Hill, 2018. Lymphoid organs chapter (depth reference only; text is our own)."
+  ],
+  "positions_note": "Region boxes placed by Claude on the GTEx image, Dec 3, 2026; a person must check them before status moves past draft. Small lymphocyte boxes were snapped to nuclei by tools/images/snap_cells.py; a person must confirm them. At this 20x source only lymphocytes can be pointed at one by one; red cells and littoral cells need a 40x scan."
+}

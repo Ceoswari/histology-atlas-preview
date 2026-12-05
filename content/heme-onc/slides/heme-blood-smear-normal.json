@@ -1,0 +1,128 @@
+{
+  "id": "heme-blood-smear-normal",
+  "system": "heme-onc",
+  "title": "Peripheral blood smear, normal",
+  "lectures": [
+    "04",
+    "10"
+  ],
+  "stain": "Wright-Giemsa",
+  "status": "stub",
+  "owner": null,
+  "reviewed_by": [],
+  "image": {
+    "file": null,
+    "source": null,
+    "license": null,
+    "microns_per_pixel": null,
+    "objective": null
+  },
+  "summary": "",
+  "regions": [
+    {
+      "id": "red-blood-cell",
+      "label": "Red blood cell",
+      "box": null,
+      "outline": null,
+      "part_of": "",
+      "identify": "",
+      "function": ""
+    },
+    {
+      "id": "neutrophil",
+      "label": "Neutrophil",
+      "box": null,
+      "outline": null,
+      "part_of": "",
+      "identify": "",
+      "function": ""
+    },
+    {
+      "id": "band-neutrophil",
+      "label": "Band neutrophil",
+      "box": null,
+      "outline": null,
+      "part_of": "",
+      "identify": "",
+      "function": ""
+    },
+    {
+      "id": "eosinophil",
+      "label": "Eosinophil",
+      "box": null,
+      "outline": null,
+      "part_of": "",
+      "identify": "",
+      "function": ""
+    },
+    {
+      "id": "basophil",
+      "label": "Basophil",
+      "box": null,
+      "outline": null,
+      "part_of": "",
+      "identify": "",
+      "function": ""
+    },
+    {
+      "id": "lymphocyte",
+      "label": "Lymphocyte",
+      "box": null,
+      "outline": null,
+      "part_of": "",
+      "identify": "",
+      "function": ""
+    },
+    {
+      "id": "monocyte",
+      "label": "Monocyte",
+      "box": null,
+      "outline": null,
+      "part_of": "",
+      "identify": "",
+      "function": ""
+    },
+    {
+      "id": "platelet",
+      "label": "Platelet",
+      "box": null,
+      "outline": null,
+      "part_of": "",
+      "identify": "",
+      "function": ""
+    }
+  ],
+  "pathology": [
+    {
+      "id": "hypersegmented-neutrophils",
+      "title": "Hypersegmented neutrophils",
+      "compare_to": "neutrophil",
+      "image": null,
+      "key_features": ""
+    },
+    {
+      "id": "toxic-granulation",
+      "title": "Toxic granulation",
+      "compare_to": "neutrophil",
+      "image": null,
+      "key_features": ""
+    },
+    {
+      "id": "dohle-bodies",
+      "title": "Döhle bodies",
+      "compare_to": "neutrophil",
+      "image": null,
+      "key_features": ""
+    },
+    {
+      "id": "pelger-huet-cells",
+      "title": "Pelger-Huët cells",
+      "compare_to": "neutrophil",
+      "image": null,
+      "key_features": ""
+    }
+  ],
+  "stains": [],
+  "quiz": [],
+  "sources_consulted": []
+}

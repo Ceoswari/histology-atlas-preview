@@ -1,0 +1,924 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slide viewer (wireframe)</title>
+<link rel="stylesheet" href="shell.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/openseadragon/4.1.0/openseadragon.min.js"></script>
+<script>OpenSeadragon.setImageFormatsSupported({ webp: true });</script>
+<!-- Lucide icons (ISC), SortableJS drag-and-drop (MIT), Coloris color picker (MIT) -->
+<script src="https://cdn.jsdelivr.net/npm/lucide@1.87.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.7/Sortable.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@melloware/coloris@0.26.0/dist/coloris.css">
+<script src="https://cdn.jsdelivr.net/npm/@melloware/coloris@0.26.0/dist/umd/coloris.min.js"></script>
+<style>
+  /* Layout follows histologyguide.com's viewer (research/reference-sites.md). Data comes from the slide file:
+     open slide.html?slide=<slide-id> (default heme-spleen-normal). Serve the repo root, not wireframe/. */
+  body{overflow:hidden;height:100vh;display:flex;flex-direction:column}
+  .chrome-min .topbar,.chrome-min .slidehead{display:none}
+  .resizing,.resizing *{cursor:col-resize!important;user-select:none}
+  .app{display:grid;grid-template-columns:minmax(0,1fr) var(--pw,380px);flex:1;min-height:0}
+  .app.panel-hidden{grid-template-columns:minmax(0,1fr) 0}
+  .stage{position:relative;display:flex;flex-direction:column;min-width:0;border-right:2px solid #222}
+  .slidehead{display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:2px solid #222;background:#fff;font-size:13px;flex-wrap:wrap}
+  .slidehead .crumbs{margin-right:auto;color:#555}
+  .slidehead a{color:#222}
+  .viewwrap{position:relative;flex:1;display:flex;min-height:0}
+  #osd{position:relative;flex:1;background:#f4f4f4;min-width:0}
+  .viewwrap.comparing #osd{flex:0 0 50%}
+  .noimg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px}
+  .tag{position:absolute;white-space:nowrap;font:600 12px system-ui;background:#fff;border:1.5px solid #222;padding:1px 6px;cursor:pointer;transform:translate(-50%,-50%);z-index:5;display:none}
+  .tag.sel{background:#222;color:#fff}
+  .tag.on{display:block}
+  #olay{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:4}
+  .views{position:absolute;top:10px;right:10px;display:flex;gap:4px;background:#fff;border:2px solid #222;padding:3px;z-index:6}
+  .views select{border:1px solid #222;font:inherit;font-size:13px;max-width:240px}
+  .views button,.bar button{border:1.5px solid #222;background:#fff;font:inherit;font-size:13px;padding:2px 8px;cursor:pointer}
+  .bar button.on{background:#222;color:#fff}
+  .scalebar{position:absolute;left:12px;bottom:12px;background:rgba(255,255,255,.92);border:1px solid #222;padding:4px 8px;font:12px system-ui;z-index:6}
+  .scalebar .line{height:6px;background:#222;margin-bottom:3px}
+  .credit{position:absolute;right:10px;bottom:10px;font-size:11px;background:rgba(255,255,255,.9);padding:2px 6px;z-index:6;max-width:50%}
+  .bar{display:flex;align-items:center;gap:4px;padding:6px 10px;border-top:2px solid #222;background:#fff;font-size:13px;flex-wrap:wrap}
+  .bar .mag{font-weight:700;min-width:44px}
+  .bar input[type=range]{width:70px}
+  .bar .field{margin-left:auto;color:#555}
+  .compare{flex:0 0 50%;background:#f5f5f5;border-left:3px solid #222;display:flex;flex-direction:column}
+  .compare[hidden]{display:none}
+  .compare .ph{flex:1;margin:10px;min-height:0}
+  .compare header{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-bottom:2px solid #222;background:#fff;font-weight:700;font-size:14px}
+  .panel{display:flex;flex-direction:column;min-height:0;background:#fff;overflow:hidden}
+  .panel-head{padding:10px 14px;border-bottom:2px solid #222;text-align:center}
+  .panel-head h2{margin:0;font-size:17px}
+  .panel-body{flex:1;overflow:auto;padding:10px 14px;font-size:14px}
+  .tree,.tree ul{list-style:none;margin:0;padding-left:0}
+  .tree ul{padding-left:16px;border-left:1px solid #bbb;margin-left:4px}
+  .tree li{margin:4px 0}
+  .term{background:none;border:none;padding:0;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;color:#222}
+  .term.sel{background:#222;color:#fff;text-decoration:none;padding:0 4px}
+  .term[disabled]{text-decoration:none;cursor:default;color:#777}
+  /* faculty edit mode (#36) */
+  .editbar{display:flex;align-items:center;gap:6px;padding:6px 10px;border-bottom:2px dashed #222;background:#f0f0f0;font-size:13px;flex-wrap:wrap}
+  .editbar[hidden]{display:none}
+  .editbar b{margin-right:4px}
+  .editbar .st{margin-left:auto;color:#555}
+  #ebox{position:absolute;border:2px dashed #111;box-shadow:0 0 0 2px #fff,inset 0 0 0 1px #fff;z-index:7;cursor:move;touch-action:none}
+  #ebox[hidden]{display:none}
+  #ebox i{position:absolute;width:12px;height:12px;background:#fff;border:2px solid #111}
+  #ebox .nw{left:-7px;top:-7px;cursor:nwse-resize} #ebox .ne{right:-7px;top:-7px;cursor:nesw-resize}
+  #ebox .sw{left:-7px;bottom:-7px;cursor:nesw-resize} #ebox .se{right:-7px;bottom:-7px;cursor:nwse-resize}
+  #ebox .n{left:calc(50% - 6px);top:-7px;cursor:ns-resize} #ebox .s{left:calc(50% - 6px);bottom:-7px;cursor:ns-resize}
+  #ebox .w{top:calc(50% - 6px);left:-7px;cursor:ew-resize} #ebox .e{top:calc(50% - 6px);right:-7px;cursor:ew-resize}
+  .tracing .openseadragon-canvas{cursor:crosshair!important}
+  .eform{border:1.5px dashed #222;background:#fafafa;padding:6px 8px;margin:4px 0 6px;font-size:13px}
+  .eform label{display:block;font-weight:700;font-size:12px;margin-top:6px}
+  .eform input,.eform select,.eform textarea{width:100%;font:inherit;font-size:13px;border:1.5px solid #222;padding:3px 5px;background:#fff}
+  .eform textarea{min-height:54px;resize:vertical}
+  .eform .row2{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+  .eform .row2 button{font-size:12px}
+  .addstruct{margin-top:8px}
+  /* icons */
+  svg.lucide{width:15px;height:15px;flex:none}
+  .bar button,.views button,.btn,.editbar .btn{display:inline-flex;align-items:center;gap:4px}
+  .bar button{padding:2px 7px}
+  .tag{border-left:4px solid var(--tc,#222)}
+  /* structure tree: chevrons, color chips, drag handles, hover actions */
+  .tree,.tree ul{list-style:none;margin:0;padding-left:0}
+  .tree ul.kids{padding-left:16px;border-left:1px solid #ccc;margin-left:9px}
+  .tree ul.kids[hidden]{display:none}
+  .tree li{margin:1px 0}
+  .srow{display:flex;flex-wrap:nowrap;align-items:center;gap:5px;padding:2px 4px;border-radius:4px;min-height:26px}
+  .srow:hover{background:rgba(0,0,0,.05)}
+  .srow.sel{background:rgba(0,0,0,.08)}
+  .chev{border:none;background:none;padding:0;width:18px;height:18px;cursor:pointer;color:#999;display:inline-flex;align-items:center;justify-content:center;flex:none}
+  .chev svg.lucide{width:14px;height:14px}
+  .chev:hover{color:#111}.chev.none{visibility:hidden}
+  .chip{width:11px;height:11px;background:var(--tc);flex:none;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+  .chip[data-color]{cursor:pointer}.chip[data-color]:hover{transform:scale(1.25)}
+  .grip{cursor:grab;color:#bbb;display:inline-flex;flex:none}.srow:hover .grip{color:#444}
+  .acts{margin-left:auto;display:none;gap:2px}.srow:hover .acts,.srow.sel .acts{display:inline-flex}
+  .acts button{border:none;background:none;cursor:pointer;color:#777;padding:1px 3px;display:inline-flex}.acts button:hover{color:#111}
+  .sortable-ghost{opacity:.35}
+  .dragging ul.kids{min-height:12px}
+  .dragging ul.kids:empty{outline:1px dashed #aaa;outline-offset:-2px;margin-top:2px}
+  input.rename{font:inherit;font-weight:700;border:2px solid #111;padding:0 4px;min-width:0;flex:1}
+  /* marker + color controls in the edit form */
+  .eform .colorrow{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+  .eform .colorrow input.coloris{width:92px}
+  .mk{display:inline-flex;border:1.5px solid #222}
+  .mk button{border:none;border-right:1px solid #222;background:#fff;padding:3px 7px;font:inherit;font-size:12px;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+  .mk button:last-child{border-right:none}.mk button.on{background:#111;color:#fff}
+  /* ImageScope-style drawing palette on the slide (edit mode) */
+  .tools{position:absolute;left:10px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:2px;background:#fff;border:1.5px solid #222;padding:3px;z-index:8;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+  .tools[hidden]{display:none}
+  .tools button{border:none;background:#fff;width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:#222}
+  .tools button:hover:not(.on){background:#eee}.tools button.on{background:#111;color:#fff}
+  .tools hr{border:none;border-top:1px solid #ccc;margin:2px 0}
+  .drawing .openseadragon-canvas{cursor:crosshair!important}
+  .tag.hid{display:none!important}
+  /* per-structure label / marker toggles and Show all / Hide all */
+  .treehead{display:flex;align-items:center;gap:6px;margin:10px 0 4px}
+  .treehead b{margin-right:auto;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#555}
+  .treehead .btn{font-size:12px;padding:2px 8px;margin:0}
+  .tgs{margin-left:auto;display:inline-flex;gap:1px;flex:none}
+  .tg{border:none;background:none;cursor:pointer;padding:1px 3px;display:inline-flex;color:#c4c4c4;border-radius:3px}
+  .tg.on{color:#111}.tg:hover{color:#111;background:rgba(0,0,0,.06)}
+  .tg svg.lucide{width:14px;height:14px}
+  .tgs + .acts{margin-left:2px}
+  /* floating, collapsible tool column on the slide's right edge */
+  #vbar{position:absolute;top:56px;right:10px;z-index:7;display:flex;flex-direction:column;align-items:center;flex-wrap:nowrap;gap:2px;padding:4px;
+    border:1.5px solid #222;background:rgba(255,255,255,.96);box-shadow:0 2px 8px rgba(0,0,0,.2);max-height:calc(100% - 110px);overflow-y:auto;overflow-x:hidden;font-size:12px}
+  #vbar button{width:34px;height:28px;padding:0;justify-content:center;margin:0}
+  #vbar .mag{min-width:0;text-align:center;font-size:12px;padding:2px 0}
+  #vbar #mags{display:flex;flex-direction:column;gap:2px}
+  #vbar #mags button{font-size:11px}
+  #vbar hr{border:none;border-top:1px solid #ccc;margin:2px 0;width:100%}
+  #vbar #cover{flex-direction:column;height:auto;padding:3px 0;gap:0}#covPct{font-size:10px;line-height:1.1}
+  #vbar.min > :not(.mag):not(#vbarTog){display:none}
+  .scalebar #field{margin-left:8px;color:#555}
+  /* sidebar handle: click the tab to open or close, drag the divider to resize */
+  .divider{position:absolute;top:0;right:-5px;width:10px;height:100%;cursor:col-resize;z-index:15}
+  .divider:hover{background:linear-gradient(90deg,transparent 4px,rgba(0,0,0,.25) 4px,rgba(0,0,0,.25) 6px,transparent 6px)}
+  #panelTab{position:absolute;top:50%;right:5px;transform:translateY(-50%);width:18px;height:52px;padding:0;border:1.5px solid #222;border-right:none;
+    border-radius:7px 0 0 7px;background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#444}
+  #panelTab:hover{color:#000;background:#f3f3f3}#panelTab svg.lucide{width:14px;height:14px}
+  #chromeTab{position:absolute;top:0;left:50%;transform:translateX(-50%);z-index:16;border:1.5px solid #222;border-top:none;border-radius:0 0 7px 7px;
+    background:#fff;padding:0 14px;height:18px;display:none;align-items:center;cursor:pointer;color:#444}
+  .chrome-min #chromeTab{display:inline-flex}#chromeTab svg.lucide{width:14px;height:14px}
+  .eform .savebar{display:flex;align-items:center;gap:8px;margin-top:10px;padding-top:8px;border-top:1.5px dashed #222}
+  .eform .save{background:#111;color:#fff;border-color:#111;font-weight:700}
+  .eform.unsaved .save{box-shadow:0 0 0 3px #f3c623}
+  .edmark{font-size:12px;font-weight:700;margin-left:6px;color:#1a7f37}
+  .edmark.flash{background:#1a7f37;color:#fff;padding:0 6px}
+  .exnav{display:inline-flex;align-items:center;gap:6px;margin:4px 0 0;font-size:13px}
+  .exnav button{border:1.5px solid #222;background:#fff;font:inherit;padding:0 8px;cursor:pointer}
+  .detail{border:1.5px solid #222;background:#f6f6f6;padding:6px 8px;margin:4px 0 6px}
+  .detail dt{font-weight:700;font-size:12px;margin-top:4px}
+  .detail dd{margin:0;color:#555;font-size:13px}
+  .empty{font-style:italic;color:#888}
+  .pager{display:flex;gap:4px;justify-content:center;padding:8px;border-top:2px solid #222;flex-wrap:wrap}
+  .pager button{border:1.5px solid #222;background:#fff;font:inherit;font-size:13px;padding:3px 9px;cursor:pointer}
+  .pager button.on{background:#222;color:#fff}
+  .panel-foot{display:flex;gap:6px;padding:8px 14px;border-top:2px solid #222;flex-wrap:wrap;align-items:center}
+  .warn{border:1.5px dashed #222;background:#f0f0f0;padding:6px 8px;font-size:12px;margin-bottom:8px}
+  .open-q{position:fixed;right:16px;bottom:16px;max-width:440px;max-height:60vh;overflow:auto;z-index:20;font-size:13px;margin:0}
+  .open-q[hidden]{display:none}
+  /* ImageScope-inspired tools (research/aperio-imagescope.md) */
+  .views .count{font-size:12px;align-self:center;min-width:44px;text-align:center}
+  .bar button[disabled]{opacity:.35;cursor:default}
+  .measuring .openseadragon-canvas{cursor:crosshair!important}
+  .navmap{position:absolute;left:0;top:0;pointer-events:none;z-index:1}
+  .keys{left:16px;right:auto;bottom:70px;max-width:520px;max-height:75vh}
+  .keys table{border-collapse:collapse;width:100%}
+  .keys td{padding:2px 6px;border-bottom:1px solid #ccc;vertical-align:top}
+  .keys kbd{border:1.5px solid #222;border-bottom-width:3px;padding:0 5px;font:600 12px system-ui;background:#fff}
+</style>
+</head>
+<body>
+<script src="nav.js"></script>
+<script>// opt-in design mockups (#48): slide.html?theme=atlas loads theme-atlas.css and theme-atlas.js
+  { const t = new URLSearchParams(location.search).get('theme');
+    if (t && /^[a-z]+$/.test(t)) { document.head.insertAdjacentHTML('beforeend', `<link rel="stylesheet" href="theme-${t}.css">`);
+      const js = document.createElement('script'); js.src = `theme-${t}.js`; js.onerror = () => {}; document.head.append(js); } }</script>
+<div class="app" id="app">
+  <section class="stage">
+    <button id="chromeTab" title="Show the top bars"><i data-lucide="chevrons-down"></i></button>
+    <div class="slidehead">
+      <span class="crumbs"><a href="home.html">Home</a> / <a href="system.html">Heme/Onc</a> / <span id="lec"></span> / <b id="crumbTitle"></b></span>
+      <a class="btn" href="#">&larr; Prev</a><a class="btn" href="#">Next &rarr;</a>
+      <button class="btn" id="modeBtn" title="Switch between the student view and faculty edit mode">Faculty edit</button>
+      <button class="btn" id="qOpen" title="Open questions about this page"><i data-lucide="circle-help"></i></button>
+      <button class="btn" id="chromeBtn" title="Hide the top bars for a bigger slide (show them again with the tab at the top)"><i data-lucide="chevrons-up"></i></button>
+    </div>
+    <div class="editbar" id="editbar" hidden>
+      <b>Faculty edit mode</b>
+      <span class="note">Drag a box or its handles. Edits stay in this browser until you download.</span>
+      <button class="btn" id="exDownload" title="Download the updated slide file to commit in a PR"><i data-lucide="file-down"></i>Download slide file</button>
+      <button class="btn" id="exCopy"><i data-lucide="copy"></i>Copy JSON</button>
+      <button class="btn" id="exDiscard"><i data-lucide="x"></i>Discard my edits</button>
+      <span class="st" id="editSt">No changes yet</span>
+    </div>
+    <div class="viewwrap" id="wrap">
+      <div id="osd">
+        <svg id="olay"><g id="outlines" fill="none" stroke="#000" stroke-width="2.5" stroke-dasharray="6 4"></g><g id="rulerG"></g></svg>
+        <div id="tags"></div>
+        <div id="ebox" hidden><i class="nw" data-k="nw"></i><i class="n" data-k="n"></i><i class="ne" data-k="ne"></i><i class="e" data-k="e"></i><i class="se" data-k="se"></i><i class="s" data-k="s"></i><i class="sw" data-k="sw"></i><i class="w" data-k="w"></i></div>
+        <div class="tools" id="tools" hidden role="toolbar" aria-label="Drawing tools">
+          <button data-tool="select" class="on" title="Select: move or resize the dashed box (Esc)"><i data-lucide="mouse-pointer"></i></button><hr>
+          <button data-tool="pen" title="Pen: drag around the structure like a marker (F2)"><i data-lucide="pen-tool"></i></button>
+          <button data-tool="ellipse" title="Ellipse: drag a box, hold Shift for a circle (F6)"><i data-lucide="circle"></i></button>
+          <button data-tool="rect" title="Rectangle: drag a box, hold Shift for a square (F5)"><i data-lucide="square"></i></button>
+          <button data-tool="arrow" title="Arrow: press on the structure, drag toward where the tail goes (F7)"><i data-lucide="arrow-up-left"></i></button>
+        </div>
+        <div class="views">
+          <button id="vPrev" title="Previous structure (P)">&lsaquo;</button><span class="count" id="vCount"></span><button id="vNext" title="Next structure (N)">&rsaquo;</button>
+          <select id="viewSel" aria-label="Saved views"></select>
+          <button id="save" title="Save this view as a PNG with the scale bar"><i data-lucide="download"></i>Save</button>
+        </div>
+        <div class="bar" id="vbar" role="toolbar" aria-label="Viewer tools">
+          <span class="mag" id="magRead" title="Current magnification"></span>
+          <div id="mags"></div><hr>
+          <button id="zin" title="Zoom in (+)"><i data-lucide="zoom-in"></i></button>
+          <button id="zout" title="Zoom out (-)"><i data-lucide="zoom-out"></i></button>
+          <button id="home" title="Whole image (F)"><i data-lucide="house"></i></button>
+          <button id="hBack" title="Back to the last place you looked ([)" disabled><i data-lucide="undo-2"></i></button>
+          <button id="hFwd" title="Forward ( ] )" disabled><i data-lucide="redo-2"></i></button><hr>
+          <button id="ruler" aria-pressed="false" title="Ruler: drag across the slide to measure (R)"><i data-lucide="ruler"></i></button>
+          <button id="cover" class="on" aria-pressed="true" title="Seen: share of the slide you have looked at 10x or more; shades the rest on the minimap (M)"><i data-lucide="eye"></i><span id="covPct"></span></button>
+          <button id="skipped" title="Skipped: fly to a part you have not looked at yet"><i data-lucide="scan-search"></i></button>
+          <button id="keysBtn" title="Keyboard shortcuts (?)"><i data-lucide="keyboard"></i></button><hr>
+          <button id="vbarTog" title="Collapse the tools"><i data-lucide="chevrons-up"></i></button>
+        </div>
+        <div class="scalebar"><div class="line" id="sbLine"></div><span id="sbText"></span><span class="field" id="field"></span></div>
+        <div class="credit" id="credit"></div>
+      </div>
+      <div class="compare" id="compare" hidden>
+        <header><span id="cmpTitle">Pathology</span><button class="btn" id="cmpClose">Close compare</button></header>
+        <div class="ph" id="cmpBox">Pathology cutout (placeholder)</div>
+        <p class="note" style="margin:0 10px 10px" id="cmpNote"></p>
+      </div>
+    </div>
+    <div class="divider" id="divider" title="Drag to resize the write-up"><button id="panelTab" title="Hide the write-up"><i data-lucide="chevron-right"></i></button></div>
+  </section>
+  <aside class="panel" id="panel">
+    <div class="panel-head"><h2 id="title"></h2><div class="note" id="stain"></div></div>
+    <div class="panel-body" id="pageBody"></div>
+    <div class="pager" id="pager"></div>
+    <div class="panel-foot">
+      <a class="btn" href="quiz.html">Quiz this slide</a>
+      <button class="btn" id="markDone">Mark slide done</button>
+      <span class="note" id="done"></span>
+    </div>
+  </aside>
+</div>
+<div class="open-q" id="openQ" hidden>
+  <h3>Open questions</h3>
+  <ul>
+    <li>This page uses OpenSeadragon for deep zoom (the viewer in Specimen). The viewer choice (D4) is still yours; this is the prototype.</li>
+    <li>Structure positions on the spleen were placed by Claude on the image. They need a person to check them.</li>
+    <li>Examples per structure: histologyguide gives up to five. How many do we want?</li>
+    <li>40x here is a 2x digital zoom of a 20x scan. Do we need true 40x scans (Aperio has them)?</li>
+    <li>Where tile folders live for real (D5): this one (22 MB) is committed to the private repo for now.</li>
+    <li>Coverage counts a spot as looked at once you see it at 10x or more. Right threshold? Should it count toward "Mark slide done"?</li>
+    <li>"What I skipped" does not know where the tissue is, so on a whole slide it would also send you to empty glass. Needs a tissue mask per slide.</li>
+    <li>Synced side-by-side compare (pan and zoom both images together, as ImageScope does) waits for real pathology images.</li>
+  </ul>
+  <button class="btn" id="qClose">Close</button>
+</div>
+<div class="open-q keys" id="keys" hidden>
+  <h3>Keyboard and mouse</h3>
+  <table>
+    <tr><td><kbd>&larr;</kbd> <kbd>&rarr;</kbd> <kbd>&uarr;</kbd> <kbd>&darr;</kbd></td><td>Move a little (hold <kbd>Shift</kbd> for a whole screen)</td></tr>
+    <tr><td><kbd>+</kbd> <kbd>-</kbd></td><td>Zoom in, out (or scroll)</td></tr>
+    <tr><td><kbd>1</kbd> to <kbd>5</kbd></td><td>Jump to 2x, 4x, 10x, 20x, 40x</td></tr>
+    <tr><td><kbd>F</kbd> or <kbd>0</kbd></td><td>Whole image</td></tr>
+    <tr><td>Double-click</td><td>Jump to 40x there; double-click again to go back</td></tr>
+    <tr><td><kbd>N</kbd> <kbd>P</kbd></td><td>Next, previous structure</td></tr>
+    <tr><td><kbd>V</kbd> (<kbd>Shift</kbd>+<kbd>V</kbd>)</td><td>Next (previous) example of this structure: Example 2 of 4</td></tr>
+    <tr><td><kbd>[</kbd> <kbd>]</kbd></td><td>Back, forward through places you looked</td></tr>
+    <tr><td><kbd>R</kbd></td><td>Ruler on/off: drag to measure (<kbd>Esc</kbd> clears)</td></tr>
+    <tr><td><kbd>L</kbd> <kbd>O</kbd> <kbd>A</kbd></td><td>Show or hide all labels, all markers, everything</td></tr>
+    <tr><td><kbd>M</kbd></td><td>Coverage shading on the minimap</td></tr>
+    <tr><td><kbd>?</kbd></td><td>This card</td></tr>
+  </table>
+  <p class="note">Coverage is saved in this browser. <button class="btn" id="covReset">Reset coverage</button></p>
+  <button class="btn" id="keysClose">Close</button>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const SID = new URLSearchParams(location.search).get('slide') || 'heme-spleen-normal';
+const MAGS = [2,4,10,20,40];
+let D, R = [], sel = null, selEx = 0, page = 0, osd = null, mpp = 0.5, W = 1, H = 1;
+// every place a structure appears: box/outline is View 1, region.examples adds View 2 of N ... (schema, #38)
+const exs = r => [{ box: r.box, outline: r.outline, marker: r.marker, angle: r.angle }, ...(r.examples || [])].filter(e => e && e.box);
+// one color per structure (region.color overrides); chosen to stand off H&E pink and purple
+const PAL = ['#0b8f8f', '#d99a00', '#2563c9', '#2e9e4f', '#e8711a', '#0fb2d0', '#8fa000', '#5b6b82', '#c27c0e', '#1f7a5a'];
+const scol = i => (R[i] && R[i].color) || PAL[i % PAL.length];
+const icons = () => { if (window.lucide) lucide.createIcons(); };
+let hoverI = null, collapsed = new Set(); const CKEY = 'histo-collapsed-' + SID;
+try { collapsed = new Set(JSON.parse(localStorage.getItem(CKEY) || '[]')); } catch {}
+// what shows on the slide: per-structure labels and markers (clicking a structure turns both on; Hide all clears)
+let labelsOn = new Set(), markersOn = new Set(), detailOpen = true; const LKEY = 'histo-labels-' + SID, MKEY = 'histo-markers-' + SID;
+try { labelsOn = new Set(JSON.parse(localStorage.getItem(LKEY) || '[]')); markersOn = new Set(JSON.parse(localStorage.getItem(MKEY) || '[]')); } catch {}
+const saveVis = () => { try { localStorage.setItem(LKEY, JSON.stringify([...labelsOn])); localStorage.setItem(MKEY, JSON.stringify([...markersOn])); } catch {} };
+function setVis(which, ids, on){ const sets = which === 'labels' ? [labelsOn] : which === 'markers' ? [markersOn] : [labelsOn, markersOn];
+  sets.forEach(S => ids.forEach(id => on ? S.add(id) : S.delete(id))); saveVis(); update(); renderPage(); }
+const placed = () => R.filter(r => exs(r).length).map(r => r.id);
+function allToggle(w){ const ids = placed(), on = ids.every(id => (w !== 'markers' ? labelsOn.has(id) : true) && (w !== 'labels' ? markersOn.has(id) : true)); setVis(w, ids, !on); }
+// size of a spot on this slide, in microns (ImageScope shows length and area per annotation)
+const fmtL = u => u >= 1000 ? (u/1000).toFixed(2) + ' mm' : Math.round(u) + ' µm';
+function spotSize(ex){ if (!ex || !ex.box) return ''; const m = ex.marker || (ex.outline ? 'outline' : 'circle'); if (m === 'arrow') return '';
+  const wu = ex.box[2]*W*mpp, hu = ex.box[3]*H*mpp; let a = m === 'rect' ? wu*hu : Math.PI/4*wu*hu;
+  if (m === 'outline' && ex.outline && ex.outline[0]) { const P = ex.outline[0].map(([x,y]) => [x*W*mpp, y*H*mpp]); a = Math.abs(P.reduce((s, p, k) => { const q = P[(k+1) % P.length]; return s + p[0]*q[1] - q[0]*p[1]; }, 0)) / 2; }
+  return `about ${fmtL(wu)} × ${fmtL(hu)}, area ${a >= 1e6 ? (a/1e6).toFixed(2) + ' mm²' : Math.round(a).toLocaleString() + ' µm²'}`; }
+const text = (v, ph) => v ? v : `<span class="empty">${ph}</span>`;
+
+fetch(`../content/heme-onc/slides/${SID}.json`).then(r => r.json()).then(init).catch(e => {
+  $('pageBody').innerHTML = `<p>Could not load <code>${SID}</code>. Serve the repo root (not wireframe/) so ../content is reachable.</p>`;
+});
+
+function init(d){
+  if (editMode) { const dr = loadDraft(); if (dr) { d = dr; dirty = true; } }
+  d.regions = d.regions || []; D = d; R = d.regions;
+  setupEditUI();
+  document.title = `${d.title} (wireframe)`;
+  $('title').textContent = d.title; $('crumbTitle').textContent = d.title;
+  $('stain').textContent = d.stain || ''; $('lec').textContent = 'Lectures ' + (d.lectures || []).join(', ');
+  // views: whole image, then each structure that has a box
+  buildViews();
+  renderPage(); showDone();
+  const img = d.image || {};
+  if (!img.file) { $('osd').insertAdjacentHTML('beforeend', `<div class="noimg ph">No image yet for this slide. The write-up and structure list still work.</div>`); return; }
+  mpp = img.microns_per_pixel || 0.5;
+  $('credit').textContent = `${img.license}. ${img.source.split(',').slice(0,2).join(',')}`;
+  osd = OpenSeadragon({ element: $('osd'), tileSources: `../images/${img.file}`, prefixUrl: 'https://cdnjs.cloudflare.com/ajax/libs/openseadragon/4.1.0/images/',
+    showNavigationControl: false, showNavigator: true, navigatorPosition: 'TOP_LEFT', navigatorSizeRatio: 0.16,
+    maxZoomPixelRatio: 2.2, visibilityRatio: 0.5, crossOriginPolicy: 'Anonymous', gestureSettingsMouse: { clickToZoom: false } });
+  // overlay layer sits above the canvas
+  osd.addHandler('open', () => {
+    const sz = osd.world.getItemAt(0).getContentSize(); W = sz.x; H = sz.y;
+    osd.canvas.parentNode.appendChild($('olay')); osd.canvas.parentNode.appendChild($('tags')); osd.canvas.parentNode.appendChild($('ebox')); $('tools').hidden = !editMode;
+    buildTags();
+    const m = location.hash.match(/s=([\w-]+)/), mj = location.hash.match(/e=(\d+)/); const i = m ? R.findIndex(r => r.id === m[1]) : -1;
+    if (i >= 0) setTimeout(() => pick(i, mj ? +mj[1] - 1 : 0), 300); else update();
+  });
+  osd.addHandler('animation', update); osd.addHandler('update-viewport', update); osd.addHandler('resize', update);
+  setupTools(); setupEdit();
+}
+
+// image pixel <-> screen helpers
+const imgZoom = () => osd.viewport.viewportToImageZoom(osd.viewport.getZoom(true));        // screen px per image px
+const umPerScreen = () => mpp / imgZoom();
+const magNow = () => 10 / umPerScreen();                                                    // 20x == 0.5 um per screen px
+const toScreen = (fx, fy) => osd.viewport.imageToViewerElementCoordinates(new OpenSeadragon.Point(fx*W, fy*H));
+function update(){
+  if (!osd) return;
+  const u = umPerScreen(), nice = [1,2,5,10,20,50,100,200,500,1000,2000], len = nice.find(n => n/u >= 70) || 2000;
+  $('sbLine').style.width = (len/u) + 'px'; $('sbText').textContent = len >= 1000 ? (len/1000) + ' mm' : len + ' µm';
+  const m = magNow(); $('magRead').textContent = (m < 10 ? m.toFixed(1) : Math.round(m)) + 'x';
+  const el = $('osd'); $('field').textContent = `${Math.round(el.clientWidth*u).toLocaleString()} x ${Math.round(el.clientHeight*u).toLocaleString()} µm`;
+  $('mags').querySelectorAll('button').forEach((b,i) => b.classList.toggle('on', Math.abs(MAGS[i]-m)/MAGS[i] < 0.06));
+  document.querySelectorAll('.tag').forEach(t => { const lp = labelPos(exs(R[t.dataset.i])[t.dataset.j]);
+    t.style.left = lp.x + 'px'; t.style.top = lp.y + 'px'; t.style.transform = lp.tf; t.classList.toggle('sel', +t.dataset.i === sel && +t.dataset.j === selEx);
+    t.classList.toggle('on', labelsOn.has(R[t.dataset.i].id)); });
+  drawOutline(); drawRuler(); showCount(); placeEbox();
+  try { history.replaceState(null, '', `${location.search || '?slide=' + SID}#z=${m.toFixed(1)}${sel!=null ? '&s=' + R[sel].id + (selEx ? '&e=' + (selEx+1) : '') : ''}`); } catch {}
+}
+// where a label sits: just right of its circle, box or outline; at the tail of an arrow, on the side the tail points to
+function labelPos(ex){
+  const [x,y,w,h] = ex.box, m = ex.marker || (ex.outline ? 'outline' : 'circle');
+  if (m === 'arrow') { const t = toScreen(x + w/2, y + h/2), a = (ex.angle == null ? 225 : ex.angle) * Math.PI / 180, c = Math.cos(a), sn = Math.sin(a);
+    const px = t.x + c*76, py = t.y + sn*76;
+    if (Math.abs(sn) > 0.85) return { x: px, y: py, tf: `translate(-50%, ${sn > 0 ? '4px' : 'calc(-100% - 4px)'})` };
+    return { x: px, y: py, tf: c >= 0 ? 'translate(6px,-50%)' : 'translate(calc(-100% - 6px),-50%)' }; }
+  const p = toScreen(x + w, y + h/2); return { x: p.x, y: p.y, tf: 'translate(8px,-50%)' };
+}
+function zoomToMag(mag){ const iz = mag * mpp / 10; osd.viewport.zoomTo(osd.viewport.imageToViewportZoom(iz)); }
+function pick(i, j = 0){
+  if (i !== sel) detailOpen = true;
+  const r = R[i], E = exs(r); labelsOn.add(r.id); markersOn.add(r.id); saveVis(); sel = i; selEx = E.length ? ((j % E.length) + E.length) % E.length : 0; page = 0; renderPage();
+  $('viewSel').value = i;
+  if (osd && E.length) { const [x,y,w,h] = E[selEx].box, pad = 0.6;
+    osd.viewport.fitBounds(osd.viewport.imageToViewportRectangle((x - w*pad)*W, (y - h*pad)*H, w*(1+2*pad)*W, h*(1+2*pad)*H)); }
+  update();
+}
+// markers: circle (default, fits the box), traced outline, or arrow pointing at the box centre
+function markerSVG(ex, c, ghost){
+  const [x,y,w,h] = ex.box, m = ex.marker || (ex.outline ? 'outline' : 'circle'), K = 'rgba(0,0,0,.55)';
+  const op = ghost ? ' opacity=".65"' : '', dash = ghost ? '5 4' : 'none';
+  if (m === 'arrow') {
+    const t = toScreen(x + w/2, y + h/2), a = (ex.angle == null ? 225 : ex.angle) * Math.PI / 180, L = 70;
+    const tx = t.x + Math.cos(a)*L, ty = t.y + Math.sin(a)*L, hx = t.x + Math.cos(a)*16, hy = t.y + Math.sin(a)*16, px = -Math.sin(a)*8, py = Math.cos(a)*8;
+    const head = `${t.x},${t.y} ${hx+px},${hy+py} ${hx-px},${hy-py}`;
+    return `<g${op}><line x1="${tx}" y1="${ty}" x2="${hx}" y2="${hy}" stroke="${K}" stroke-width="7" stroke-linecap="round" stroke-dasharray="none"/>`
+      + `<polygon points="${head}" fill="${K}" stroke="${K}" stroke-width="4" stroke-linejoin="round" stroke-dasharray="none"/>`
+      + `<line x1="${tx}" y1="${ty}" x2="${hx}" y2="${hy}" stroke="${c}" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="none"/>`
+      + `<polygon points="${head}" fill="${c}" stroke="${c}" stroke-width="1" stroke-linejoin="round" stroke-dasharray="none"/></g>`;
+  }
+  if (m === 'rect') { const a = toScreen(x, y), b = toScreen(x + w, y + h), rr = `x="${a.x}" y="${a.y}" width="${b.x - a.x}" height="${b.y - a.y}"`;
+    return `<g${op}><rect ${rr} stroke="${K}" stroke-width="5" stroke-dasharray="none"/><rect ${rr} stroke="${c}" stroke-width="2.5" stroke-dasharray="${dash}"/></g>`; }
+  if (m === 'outline' && ex.outline && ex.outline[0]) {
+    const pts = ex.outline[0].map(([a,b]) => { const p = toScreen(a,b); return p.x + ',' + p.y; }).join(' ');
+    return `<g${op}><polygon points="${pts}" stroke="${K}" stroke-width="5" stroke-dasharray="none"/><polygon points="${pts}" stroke="${c}" stroke-width="2.5" stroke-dasharray="${dash}"/></g>`;
+  }
+  const a = toScreen(x, y), b = toScreen(x + w, y + h), cx = (a.x + b.x)/2, cy = (a.y + b.y)/2, rx = Math.max((b.x - a.x)/2, 6), ry = Math.max((b.y - a.y)/2, 6);
+  const e = `cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"`;
+  return `<g${op}><ellipse ${e} stroke="${K}" stroke-width="5" stroke-dasharray="none"/><ellipse ${e} stroke="${c}" stroke-width="2.5" stroke-dasharray="${dash}"/></g>`;
+}
+function drawOutline(){
+  const g = $('outlines'); g.innerHTML = '';
+  if (tracing && osd) { drawTrace(g); return; }
+  if (!osd) return; let h = rubberSVG();
+  R.forEach((r, i) => { if (markersOn.has(r.id)) exs(r).forEach((ex, j) => { if (!(i === sel && j === selEx)) h += markerSVG(ex, scol(i), false); }); });
+  if (hoverI != null && hoverI !== sel && R[hoverI] && !markersOn.has(R[hoverI].id)) exs(R[hoverI]).forEach(ex => h += markerSVG(ex, scol(hoverI), true));
+  if (sel != null && R[sel] && markersOn.has(R[sel].id)) { const ex = exs(R[sel])[selEx]; if (ex) h += markerSVG(ex, scol(sel), false); }
+  g.innerHTML = h;
+}
+
+// write-up: nested list from region.parent (histologyguide style); each term opens the deeper detail
+function treeHTML(parent){
+  const kids = R.map((r,i) => [r,i]).filter(([r]) => (r.parent || null) === parent);
+  if (!kids.length && !(editMode && parent)) return '';            // edit mode keeps an empty list as a drop zone for nesting
+  return `<ul class="${parent ? 'kids' : 'tree'}" ${parent && collapsed.has(parent) ? 'hidden' : ''}>` + kids.map(([r,i]) => {
+    const has = R.some(c => c.parent === r.id), open = !collapsed.has(r.id), off = !exs(r).length && !editMode;
+    const mark = editMode && edited.has(r.id) ? `<span class="edmark${justSaved === r.id ? ' flash' : ''}" title="Edited and saved in this browser">${justSaved === r.id ? '&#10003; Saved' : '&#10003;'}</span>` : '';
+    return `<li data-id="${esc(r.id)}"><div class="srow${i===sel?' sel':''}" data-row="${i}">
+      ${editMode ? `<span class="grip" title="Drag to reorder. Drop onto another structure's list to nest it inside."><i data-lucide="grip-vertical"></i></span>` : ''}
+      <button class="chev${has ? '' : ' none'}" data-tog="${esc(r.id)}" title="${open ? 'Collapse' : 'Expand'}" aria-expanded="${open}"><i data-lucide="${open ? 'chevron-up' : 'chevron-down'}"></i></button>
+      <span class="chip" style="--tc:${scol(i)}"${editMode ? ` data-color="${i}" title="Change color"` : ''}></span>
+      <button class="term${i===sel?' sel':''}" data-i="${i}" ${off ? 'disabled title="No position on this image yet"' : editMode ? 'title="Click to edit. Click again (or double-click) to rename."' : i === sel ? `title="Click to ${detailOpen ? 'fold' : 'open'} the write-up" aria-expanded="${detailOpen}"` : ''}>${esc(r.label)}</button>${mark}
+      ${exs(r).length ? `<span class="tgs"><button class="tg${labelsOn.has(r.id) ? ' on' : ''}" data-lab="${esc(r.id)}" title="${labelsOn.has(r.id) ? 'Hide' : 'Show'} its label on the slide"><i data-lucide="tag"></i></button>`
+        + `<button class="tg${markersOn.has(r.id) ? ' on' : ''}" data-mkr="${esc(r.id)}" title="${markersOn.has(r.id) ? 'Hide' : 'Show'} its marker on the slide"><i data-lucide="circle-dashed"></i></button></span>` : ''}
+      ${editMode ? `<span class="acts"><button data-addchild="${esc(r.id)}" title="Add a structure inside this one"><i data-lucide="plus"></i></button><button data-del="${i}" title="Delete this structure"><i data-lucide="trash-2"></i></button></span>` : ''}
+    </div>${i===sel && (editMode || detailOpen) ? detailHTML(r) : ''}${treeHTML(r.id)}</li>`; }).join('') + '</ul>';
+}
+function detailHTML(r){
+  const up = R.find(p => p.id === r.parent), n = exs(r).length;
+  const nav = n > 1 ? `<div class="exnav"><button data-ex="-1" title="Previous example on this slide (Shift+V)">&lsaquo;</button><span>Example ${selEx+1} of ${n}</span><button data-ex="1" title="Next example on this slide (V)">&rsaquo;</button></div>` : '';
+  if (editMode) return nav + editFormHTML(r);
+  return nav + `<dl class="detail"><dt>Part of</dt><dd>${text(r.part_of, up ? up.label + ' (from the nesting). Write-up goes here.' : 'Write-up goes here.')}</dd>
+    <dt>How to recognize it</dt><dd>${text(r.identify, 'Write-up goes here.')}</dd>
+    <dt>What it does</dt><dd>${text(r.function, 'Write-up goes here.')}</dd>
+    ${osd && spotSize(exs(r)[selEx]) ? `<dt>Size on this slide</dt><dd>${spotSize(exs(r)[selEx])}</dd>` : ''}
+    ${r.lookalikes && r.lookalikes.length ? `<dt>Looks like</dt><dd>${r.lookalikes.join(', ')}</dd>` : ''}</dl>`;
+}
+function renderPage(){
+  const b = $('pageBody'), P = D.pathology || [];
+  const pages = [`${D.title.split(',')[0]} (${(D.stain||'').split(' ')[0]})`, `Pathology (${P.length})`, `Other stains (${(D.stains||[]).length})`];
+  const warn = D.positions_note ? `<div class="warn">${D.positions_note}</div>` : '';
+  if (page === 0) b.innerHTML = warn + `<p>${text(D.summary, 'Summary goes here: what this tissue is for and the first thing to find on low power.')}</p>${placed().length || editMode ? `<div class="treehead"><b>Structures</b><button class="btn" data-all="show" title="Show every label and marker on the slide"><i data-lucide="eye"></i>Show all</button>`
+      + `<button class="btn" data-all="hide" title="Hide every label and marker on the slide"><i data-lucide="eye-off"></i>Hide all</button></div>` : ''}${treeHTML(null)}`
+    + (editMode ? `<button class="btn addstruct" id="addStruct"><i data-lucide="plus"></i>Add a structure</button>` : '');
+  if (page === 1) b.innerHTML = P.length ? `<p>Pick one to open it beside the normal structure it changes.</p><ul class="tree">${P.map((p,i) => `<li><button class="term" data-p="${i}">${p.title}</button></li>`).join('')}</ul>`
+                                         : `<p class="empty">No pathology listed for this slide yet.</p>`;
+  if (page === 2) b.innerHTML = `<p class="empty">No other stains yet. Each would be its own page, the way histologyguide shows a node in Azan and silver.</p>`;
+  b.querySelectorAll('[data-i]').forEach(x => x.onclick = e => { const i = +x.dataset.i;
+    if (x.isContentEditable) { e.preventDefault(); return; }          // typing a space while renaming must not re-trigger
+    if (editMode && i === sel) return renameInline(x, i);
+    if (!editMode && i === sel) { detailOpen = !detailOpen; renderPage(); return; }   // student view: the title folds its write-up              // click the open one again: rename in place
+    pick(i, nearestSpot(i)); });
+  b.querySelectorAll('[data-tog]').forEach(x => x.onclick = e => { e.stopPropagation(); const id = x.dataset.tog;
+    collapsed.has(id) ? collapsed.delete(id) : collapsed.add(id); try { localStorage.setItem(CKEY, JSON.stringify([...collapsed])); } catch {} renderPage(); });
+  b.querySelectorAll('[data-lab]').forEach(x => x.onclick = e => { e.stopPropagation(); const id = x.dataset.lab; setVis('labels', [id], !labelsOn.has(id)); });
+  b.querySelectorAll('[data-mkr]').forEach(x => x.onclick = e => { e.stopPropagation(); const id = x.dataset.mkr; setVis('markers', [id], !markersOn.has(id)); });
+  b.querySelectorAll('[data-all]').forEach(x => x.onclick = () => setVis('both', placed(), x.dataset.all === 'show'));
+  b.querySelectorAll('[data-row]').forEach(x => { x.onmouseenter = () => { hoverI = +x.dataset.row; drawOutline(); };
+    x.onmouseleave = () => { hoverI = null; drawOutline(); }; });   // hover a name: its spots light up on the slide
+  b.querySelectorAll('[data-ex]').forEach(x => x.onclick = () => stepEx(+x.dataset.ex));
+  b.querySelectorAll('[data-p]').forEach(x => x.onclick = () => openCompare(+x.dataset.p));
+  if (editMode) { wireEditForm(b); wireTreeEdit(b); }
+  icons();
+  $('pager').innerHTML = pages.map((p,i) => `<button class="${i===page?'on':''}" data-pg="${i}">${p}</button>`).join('');
+  $('pager').querySelectorAll('button').forEach(x => x.onclick = () => { page = +x.dataset.pg; renderPage(); });
+}
+function openCompare(i){ const p = D.pathology[i]; $('compare').hidden = false; $('wrap').classList.add('comparing');
+  $('cmpTitle').textContent = p.title; $('cmpNote').innerHTML = 'Key features: ' + text(p.key_features, 'write-up goes here.');
+  const j = R.findIndex(r => r.id === p.compare_to); if (j >= 0) setTimeout(() => pick(j), 50); }
+$('cmpClose').onclick = () => { $('compare').hidden = true; $('wrap').classList.remove('comparing'); };
+
+// controls
+MAGS.forEach(m => { const b = document.createElement('button'); b.textContent = m + 'x'; b.onclick = () => osd && zoomToMag(m); $('mags').append(b); });
+const toggle = (btn, on) => { btn.classList.toggle('on', on); btn.setAttribute('aria-pressed', String(on)); };
+$('zin').onclick = () => osd && osd.viewport.zoomBy(2);
+$('zout').onclick = () => osd && osd.viewport.zoomBy(0.5);
+$('home').onclick = () => { sel = null; $('viewSel').value = -1; osd && osd.viewport.goHome(); renderPage(); };
+$('viewSel').onchange = () => { const v = +$('viewSel').value; v < 0 ? $('home').onclick() : pick(v); };
+const step = d => { const o = [...$('viewSel').options], k = o.findIndex(x => x.value == $('viewSel').value) + d; if (o[k]) { $('viewSel').value = o[k].value; $('viewSel').onchange(); } };
+$('vPrev').onclick = () => step(-1); $('vNext').onclick = () => step(1);
+// sidebar: tab opens or closes it, dragging the divider resizes it (both remembered)
+let pw = +(localStorage.getItem('histo-pw') || 380), panelHidden = localStorage.getItem('histo-panel-hidden') === '1';
+function applyPanel(){ $('app').style.setProperty('--pw', (panelHidden ? 0 : pw) + 'px'); $('app').classList.toggle('panel-hidden', panelHidden);
+  $('panelTab').innerHTML = `<i data-lucide="${panelHidden ? 'chevron-left' : 'chevron-right'}"></i>`; $('panelTab').title = panelHidden ? 'Show the write-up' : 'Hide the write-up'; icons(); }
+$('panelTab').onclick = e => { e.stopPropagation(); panelHidden = !panelHidden; try { localStorage.setItem('histo-panel-hidden', panelHidden ? '1' : '0'); } catch {} applyPanel(); };
+$('divider').addEventListener('pointerdown', e => {
+  if (e.target.closest('#panelTab')) return; e.preventDefault(); const d = $('divider'); d.setPointerCapture(e.pointerId); document.body.classList.add('resizing');
+  const mv = ev => { pw = Math.round(Math.min(Math.max(window.innerWidth - ev.clientX, 260), Math.min(760, window.innerWidth * 0.6))); panelHidden = false; applyPanel(); };
+  const up = () => { d.removeEventListener('pointermove', mv); d.removeEventListener('pointerup', up); document.body.classList.remove('resizing');
+    try { localStorage.setItem('histo-pw', pw); localStorage.setItem('histo-panel-hidden', '0'); } catch {} };
+  d.addEventListener('pointermove', mv); d.addEventListener('pointerup', up);
+});
+// top bars and tool column fold away for a bigger slide (remembered)
+let chromeMin = localStorage.getItem('histo-chrome-min') === '1', vbarMin = localStorage.getItem('histo-vbar-min') === '1';
+function applyChrome(){ document.body.classList.toggle('chrome-min', chromeMin); try { localStorage.setItem('histo-chrome-min', chromeMin ? '1' : '0'); } catch {} }
+$('chromeBtn').onclick = () => { chromeMin = true; applyChrome(); };
+$('chromeTab').onclick = () => { chromeMin = false; applyChrome(); };
+function applyVbar(){ $('vbar').classList.toggle('min', vbarMin); $('vbarTog').innerHTML = `<i data-lucide="${vbarMin ? 'chevrons-down' : 'chevrons-up'}"></i>`;
+  $('vbarTog').title = vbarMin ? 'Show the tools' : 'Collapse the tools'; try { localStorage.setItem('histo-vbar-min', vbarMin ? '1' : '0'); } catch {} icons(); }
+$('vbarTog').onclick = () => { vbarMin = !vbarMin; applyVbar(); };
+applyPanel(); applyChrome(); applyVbar();
+$('qOpen').onclick = () => $('openQ').hidden = false; $('qClose').onclick = () => $('openQ').hidden = true;
+
+// save: the current view with the scale bar burned in (labels too, if showing)
+$('save').onclick = () => {
+  if (!osd) return;
+  const src = osd.drawer.canvas, c = document.createElement('canvas'); c.width = src.width; c.height = src.height;
+  const k = src.width / $('osd').clientWidth, x = c.getContext('2d'); x.drawImage(src, 0, 0);
+  const u = umPerScreen(), nice = [1,2,5,10,20,50,100,200,500,1000,2000], len = nice.find(n => n/u >= 70) || 2000, bw = len/u*k;
+  x.fillStyle = 'rgba(255,255,255,.9)'; x.fillRect(10*k, c.height - 40*k, bw + 20*k, 30*k);
+  x.fillStyle = '#000'; x.fillRect(20*k, c.height - 34*k, bw, 6*k);
+  x.font = `${12*k}px system-ui`; x.fillText(len >= 1000 ? (len/1000) + ' mm' : len + ' µm', 20*k, c.height - 15*k);
+  if (!$('osd').classList.contains('hide-labels')) document.querySelectorAll('.tag').forEach(t => { if (getComputedStyle(t).display === 'none') return;
+    const b = t.getBoundingClientRect(), o = $('osd').getBoundingClientRect(), bx = (b.left - o.left)*k, by = (b.top - o.top)*k, bw = b.width*k, bh = b.height*k;
+    x.fillStyle = '#fff'; x.fillRect(bx, by, bw, bh); x.fillStyle = t.style.getPropertyValue('--tc') || '#222'; x.fillRect(bx, by, 4*k, bh);
+    x.fillStyle = '#000'; x.fillText(t.textContent, bx + 9*k, by + bh*0.72); });
+  if (rA) { const a = osd.viewport.imageToViewerElementCoordinates(rA), b = osd.viewport.imageToViewerElementCoordinates(rB), t = ruleTxt(Math.hypot(rB.x-rA.x, rB.y-rA.y) * mpp);
+    [['#fff', 5], ['#000', 2]].forEach(([c, w]) => { x.strokeStyle = c; x.lineWidth = w*k; x.beginPath(); x.moveTo(a.x*k, a.y*k); x.lineTo(b.x*k, b.y*k); x.stroke(); });
+    x.font = `bold ${12*k}px system-ui`; const tw = x.measureText(t).width, mx = ((a.x+b.x)/2 + 10)*k, my = ((a.y+b.y)/2 - 10)*k;
+    x.fillStyle = '#fff'; x.fillRect(mx, my - 14*k, tw + 12*k, 20*k); x.fillStyle = '#000'; x.fillText(t, mx + 6*k, my + k); }
+  x.font = `${10*k}px system-ui`; x.fillStyle = 'rgba(255,255,255,.9)'; const cr = $('credit').textContent, cw = x.measureText(cr).width;
+  x.fillRect(c.width - cw - 16*k, c.height - 20*k, cw + 12*k, 16*k); x.fillStyle = '#000'; x.fillText(cr, c.width - cw - 10*k, c.height - 8*k);
+  const a = document.createElement('a'); a.download = `${SID}-${Math.round(magNow())}x.png`; a.href = c.toDataURL('image/png'); a.click();
+};
+
+// ---- ImageScope-inspired tools (research/aperio-imagescope.md) ----
+const ruleTxt = um => um >= 1000 ? (um/1000).toFixed(2) + ' mm' : (um < 10 ? um.toFixed(1) : Math.round(um)) + ' µm';
+// tour position on the views dropdown ("3/8")
+function showCount(){ const o = [...$('viewSel').options], k = o.findIndex(x => x.value == $('viewSel').value);
+  $('vCount').textContent = k > 0 ? `${k}/${o.length - 1}` : `${o.length - 1} views`; }
+
+// view history: every settled move is a stop; back/forward step through them
+const hist = []; let hIdx = -1, hNav = false;
+function pushHist(){
+  if (hNav) { hNav = false; return; }
+  const b = osd.viewport.getBounds(), l = hist[hIdx], e = 1e-4;
+  if (l && Math.abs(l.x-b.x) < e && Math.abs(l.y-b.y) < e && Math.abs(l.width-b.width) < e) return;
+  hist.splice(hIdx + 1); hist.push(b); if (hist.length > 60) hist.shift(); hIdx = hist.length - 1; histBtns();
+}
+function goHist(d){ const k = hIdx + d; if (!osd || k < 0 || k >= hist.length) return; hIdx = k; hNav = true; osd.viewport.fitBounds(hist[k]); histBtns(); }
+function histBtns(){ $('hBack').disabled = hIdx <= 0; $('hFwd').disabled = hIdx >= hist.length - 1; }
+
+// coverage: a 48 x 48 grid over the image; a cell counts once its centre is on screen at 10x or more (20x+ = fully seen)
+const G = 48, VKEY = 'histo-seen-' + SID; let seen = new Uint8Array(G*G), navCv = null;
+try { const s = localStorage.getItem(VKEY); if (s) { const a = Uint8Array.from(atob(s), c => c.charCodeAt(0)); if (a.length === G*G) seen = a; } } catch {}
+function markSeen(){
+  const m = magNow(); if (m < 9.5) return; const tier = m >= 19 ? 2 : 1;
+  const r = osd.viewport.viewportToImageRectangle(osd.viewport.getBounds(true));
+  const x0 = Math.max(0, Math.ceil(r.x/W*G - .5)), x1 = Math.min(G-1, Math.floor((r.x+r.width)/W*G - .5));
+  const y0 = Math.max(0, Math.ceil(r.y/H*G - .5)), y1 = Math.min(G-1, Math.floor((r.y+r.height)/H*G - .5));
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) seen[y*G+x] = Math.max(seen[y*G+x], tier);
+  try { localStorage.setItem(VKEY, btoa(String.fromCharCode(...seen))); } catch {}
+  drawCoverage();
+}
+function drawCoverage(){
+  if (!osd || !osd.navigator) return;
+  let n = 0; for (const v of seen) if (v) n++;
+  $('covPct').textContent = `${Math.round(n / (G*G) * 100)}%`;
+  const el = osd.navigator.element;
+  if (!navCv) { navCv = document.createElement('canvas'); navCv.className = 'navmap'; el.appendChild(navCv);
+    if (osd.navigator.displayRegion) osd.navigator.displayRegion.style.zIndex = 2; }
+  const w = el.clientWidth, h = el.clientHeight; navCv.width = w; navCv.height = h; navCv.style.width = w + 'px'; navCv.style.height = h + 'px';
+  const x = navCv.getContext('2d'); x.clearRect(0, 0, w, h);
+  if (!$('cover').classList.contains('on')) return;
+  const nv = osd.navigator.viewport, P = (a, b) => nv.imageToViewerElementCoordinates(new OpenSeadragon.Point(a, b));
+  for (let gy = 0; gy < G; gy++) for (let gx = 0; gx < G; gx++) { const v = seen[gy*G+gx]; if (v === 2) continue;
+    const a = P(gx/G*W, gy/G*H), b = P((gx+1)/G*W, (gy+1)/G*H);
+    x.fillStyle = v ? 'rgba(255,255,255,.3)' : 'rgba(30,30,30,.55)'; x.fillRect(a.x, a.y, b.x - a.x + .6, b.y - a.y + .6); }
+}
+function showSkipped(){
+  if (!osd) return; const k = seen.indexOf(0);
+  if (k < 0) { $('skipped').textContent = 'Nothing skipped'; return; }
+  const vw = $('osd').clientWidth / mpp, vh = $('osd').clientHeight / mpp;     // image px on screen at 10x (1 µm per screen px)
+  const cx = Math.min(Math.max(((k % G) + .5) / G * W, vw/2), W - vw/2), cy = Math.min(Math.max((Math.floor(k / G) + .5) / G * H, vh/2), H - vh/2);
+  osd.viewport.zoomTo(osd.viewport.imageToViewportZoom(10 * mpp / 10));
+  osd.viewport.panTo(osd.viewport.imageToViewportCoordinates(cx, cy));
+}
+
+// ruler: drag on the slide while it is on; the line lives in image coordinates so it follows pan and zoom
+let rulerOn = false, rA = null, rB = null;
+function drawRuler(){
+  const g = $('rulerG'); if (!rA || !osd) { g.innerHTML = ''; return; }
+  const a = osd.viewport.imageToViewerElementCoordinates(rA), b = osd.viewport.imageToViewerElementCoordinates(rB);
+  const t = ruleTxt(Math.hypot(rB.x - rA.x, rB.y - rA.y) * mpp), mx = (a.x + b.x)/2 + 10, my = (a.y + b.y)/2 - 10, tw = t.length * 7.5 + 12;
+  const ln = (c, sw) => `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${c}" stroke-width="${sw}"/>`;
+  g.innerHTML = ln('#fff', 5) + ln('#000', 2) + [a, b].map(p => `<circle cx="${p.x}" cy="${p.y}" r="4" fill="#fff" stroke="#000" stroke-width="2"/>`).join('')
+    + `<rect x="${mx}" y="${my - 14}" width="${tw}" height="20" fill="#fff" stroke="#000" stroke-width="1.5"/><text x="${mx + 6}" y="${my + 1}" font-size="12" font-weight="700" font-family="system-ui">${t}</text>`;
+}
+function setRuler(on){ rulerOn = on; toggle($('ruler'), on); $('osd').classList.toggle('measuring', on); if (!on) { rA = rB = null; drawRuler(); } }
+
+function setupTools(){
+  osd.addHandler('open', () => setTimeout(() => { drawCoverage(); pushHist(); }, 400));
+  osd.addHandler('animation-finish', () => { pushHist(); markSeen(); });
+  osd.addHandler('resize', () => setTimeout(drawCoverage, 50));
+  const imgPt = e => osd.viewport.viewerElementToImageCoordinates(e.position);
+  osd.addHandler('canvas-press', e => { if (!rulerOn) return; rA = rB = imgPt(e); drawRuler(); });
+  osd.addHandler('canvas-drag', e => { if (!rulerOn || !rA) return; e.preventDefaultAction = true; rB = imgPt(e); drawRuler(); });
+  osd.addHandler('canvas-drag-end', e => { if (rulerOn) e.preventDefaultAction = true; });
+  osd.addHandler('canvas-double-click', e => {
+    if (rulerOn || tracing) return; e.preventDefaultAction = true;
+    if (magNow() < 30) { const p = osd.viewport.pointFromPixel(e.position); osd.viewport.zoomTo(osd.viewport.imageToViewportZoom(40 * mpp / 10), p); osd.viewport.panTo(p); }
+    else goHist(-1);
+  });
+}
+$('hBack').onclick = () => goHist(-1); $('hFwd').onclick = () => goHist(1);
+$('ruler').onclick = () => setRuler(!rulerOn);
+$('cover').onclick = e => { toggle(e.currentTarget, !e.currentTarget.classList.contains('on')); drawCoverage(); };
+$('skipped').onclick = showSkipped;
+$('keysBtn').onclick = () => $('keys').hidden = !$('keys').hidden; $('keysClose').onclick = () => $('keys').hidden = true;
+$('covReset').onclick = () => { seen = new Uint8Array(G*G); try { localStorage.removeItem(VKEY); } catch {} drawCoverage(); };
+
+// keyboard (capture phase, so OpenSeadragon's own keys, such as R = rotate and F = flip, do not also fire)
+document.addEventListener('keydown', e => {
+  if (e.target.closest('input,select,textarea,[contenteditable=true]') || e.metaKey || e.ctrlKey || e.altKey) return;
+  const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  const pan = (dx, dy) => { if (!osd) return; const b = osd.viewport.getBounds(), s = e.shiftKey ? .9 : .2; osd.viewport.panBy(new OpenSeadragon.Point(dx*s*b.width, dy*s*b.height)); };
+  const z = f => osd && osd.viewport.zoomBy(f);
+  const keys = {
+    ArrowLeft: () => pan(-1, 0), ArrowRight: () => pan(1, 0), ArrowUp: () => pan(0, -1), ArrowDown: () => pan(0, 1),
+    '+': () => z(1.5), '=': () => z(1.5), '-': () => z(1/1.5), '_': () => z(1/1.5), '0': () => $('home').click(), f: () => $('home').click(),
+    1: () => osd && zoomToMag(2), 2: () => osd && zoomToMag(4), 3: () => osd && zoomToMag(10), 4: () => osd && zoomToMag(20), 5: () => osd && zoomToMag(40),
+    n: () => $('vNext').click(), p: () => $('vPrev').click(), '[': () => goHist(-1), ']': () => goHist(1),
+    l: () => allToggle('labels'), a: () => allToggle('both'), o: () => allToggle('markers'), r: () => setRuler(!rulerOn),
+    m: () => $('cover').click(), '?': () => $('keysBtn').click(), v: () => stepEx(e.shiftKey ? -1 : 1),
+    Enter: () => { if (tracing) finishTrace(); },
+    Escape: () => { if (tracing) { tracing = null; $('osd').classList.remove('tracing'); drawOutline(); setSt('Tracing cancelled'); } else if (!$('keys').hidden) $('keys').hidden = true; else if (rA) { rA = rB = null; drawRuler(); } else setRuler(false); }
+  };
+  if (keys[k]) { e.preventDefault(); e.stopPropagation(); keys[k](); }
+}, true);
+
+// ---- Faculty edit mode (#36) ----
+// Static site for now: edits live in this browser (localStorage) until "Download slide file"; a person commits that file in a PR.
+const EDKEY = 'histo-edit-' + SID;
+let editMode = new URLSearchParams(location.search).get('mode') === 'edit', dirty = false, tracing = null, traceNew = false, stroke = null;
+const esc = v => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
+const r4 = v => +v.toFixed(4);
+function loadDraft(){ try { const s = localStorage.getItem(EDKEY); return s ? JSON.parse(s) : null; } catch { return null; } }
+const EDSET = 'histo-edited-' + SID;
+let edited = new Set(); try { edited = new Set(JSON.parse(localStorage.getItem(EDSET) || '[]')); } catch {}
+let justSaved = null;
+function setSt(t){ $('editSt').textContent = t; }
+function markDirty(){ dirty = true; if (sel != null && R[sel]) edited.add(R[sel].id);
+  try { localStorage.setItem(EDKEY, JSON.stringify(D)); localStorage.setItem(EDSET, JSON.stringify([...edited])); } catch {}
+  setSt(`${edited.size} structure(s) edited, kept in this browser. Download the slide file to share.`); }
+// Save: take every field in the open form, store the draft, fold the section closed, show where it went
+function saveSection(){
+  if (sel == null) return; const r = R[sel], form = document.querySelector('.eform');
+  if (form) form.querySelectorAll('[data-f]').forEach(el => { const k = el.dataset.f, v = el.value.trim();
+    if (k === 'parent') { if (v) r.parent = v; else delete r.parent; } else r[k] = v; });
+  markDirty(); justSaved = r.id; sel = null; refreshAll(); update();
+  const t = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  setSt(`Saved "${r.label}" at ${t}, in this browser. ${edited.size} edited so far. Download the slide file to share.`);
+  setTimeout(() => { justSaved = null; if (sel == null) renderPage(); }, 2500);
+}
+// the object holding box/outline for spot j of a region (spot 0 is the region itself, then region.examples)
+const spot = (r, j) => j === 0 ? r : r.examples[j - 1];
+
+function buildViews(){ const v = $('viewSel'), keep = v.value; v.innerHTML = ''; v.add(new Option('Whole image', -1));
+  R.forEach((r,i) => exs(r).length && v.add(new Option(r.label, i))); v.value = keep || -1; }
+function buildTags(){ const T = $('tags'); T.innerHTML = '';
+  R.forEach((r,i) => { const E = exs(r); E.forEach((ex, j) => { const t = document.createElement('div'); t.className = 'tag'; t.style.setProperty('--tc', scol(i));
+    t.textContent = E.length > 1 ? `${r.label} ${j+1}` : r.label; t.dataset.i = i; t.dataset.j = j;
+    t.onclick = e => { e.stopPropagation(); pick(i, j); }; T.append(t); }); });
+  if (osd) update(); }
+function refreshAll(){ buildViews(); buildTags(); renderPage(); }
+
+function setupEditUI(){
+  $('modeBtn').innerHTML = editMode ? '<i data-lucide="eye"></i>Student view' : '<i data-lucide="pencil"></i>Faculty edit'; icons();
+  $('editbar').hidden = !editMode;
+  if (editMode) setSt(dirty ? 'Using your unsaved edits from this browser' : 'No changes yet');
+}
+$('modeBtn').onclick = () => { const u = new URL(location.href);
+  editMode ? u.searchParams.delete('mode') : u.searchParams.set('mode', 'edit'); location.href = u.toString(); };
+
+// edit box: follows the selected spot; drag to move (outline moves with it), handles to resize
+function placeEbox(){
+  const b = $('ebox'), ex = editMode && sel != null && !tracing ? exs(R[sel])[selEx] : null;
+  if (!ex || !osd) { b.hidden = true; return; }
+  const [x,y,w,h] = ex.box, a = toScreen(x, y), c = toScreen(x + w, y + h);
+  b.hidden = false; Object.assign(b.style, { left: a.x + 'px', top: a.y + 'px', width: (c.x - a.x) + 'px', height: (c.y - a.y) + 'px' });
+}
+const fracAt = e => { const rc = $('osd').getBoundingClientRect();
+  const q = osd.viewport.viewerElementToImageCoordinates(new OpenSeadragon.Point(e.clientX - rc.left, e.clientY - rc.top)); return [q.x / W, q.y / H]; };
+$('ebox').addEventListener('pointerdown', e => {
+  if (sel == null) return; e.preventDefault(); e.stopPropagation();
+  const k = e.target.dataset.k || 'move', o = spot(R[sel], selEx), b0 = [...o.box], o0 = o.outline ? JSON.parse(JSON.stringify(o.outline)) : null, p0 = fracAt(e);
+  osd.setMouseNavEnabled(false);
+  const move = ev => { const p = fracAt(ev), dx = p[0] - p0[0], dy = p[1] - p0[1]; let [x,y,w,h] = b0;
+    if (k === 'move') { x = clamp(x + dx, 0, 1 - w); y = clamp(y + dy, 0, 1 - h);
+      if (o0) { const mx = x - b0[0], my = y - b0[1]; o.outline = o0.map(poly => poly.map(([a,b]) => [r4(a + mx), r4(b + my)])); } }
+    else { if (k.includes('w')) { const nx = clamp(x + dx, 0, x + w - .002); w += x - nx; x = nx; }
+      if (k.includes('e')) w = clamp(w + dx, .002, 1 - x);
+      if (k.includes('n')) { const ny = clamp(y + dy, 0, y + h - .002); h += y - ny; y = ny; }
+      if (k.includes('s')) h = clamp(h + dy, .002, 1 - y); }
+    o.box = [x, y, w, h].map(r4); update(); };
+  const up = () => { removeEventListener('pointermove', move); removeEventListener('pointerup', up); osd.setMouseNavEnabled(true); markDirty(); };
+  addEventListener('pointermove', move); addEventListener('pointerup', up);
+});
+
+// outline tracing: click points on the slide (you can still drag to pan), double-click or Enter to close, Esc to cancel
+function startTrace(asNew){ if (sel == null) return; traceNew = !!asNew || !exs(R[sel]).length; tracing = []; stroke = null;
+  $('osd').classList.add('tracing'); placeEbox();
+  setSt('Draw: drag like a marker (closes itself when you let go), or click points and click the first point again. Shift+drag pans, Esc cancels.'); }
+function drawTrace(g){
+  const pts = tracing.map(([a,b]) => { const p = toScreen(a,b); return p.x + ',' + p.y; }).join(' '), tag = tracing.length >= 3 ? 'polygon' : 'polyline';
+  // the closing edge is always drawn, so it is clear the shape will be a closed loop
+  g.innerHTML = `<${tag} points="${pts}" stroke="#fff" stroke-width="6" stroke-dasharray="none" fill="rgba(255,255,255,.12)"/><${tag} points="${pts}" stroke="#111" stroke-width="2.5" stroke-dasharray="none"/>`
+    + (stroke ? '' : tracing.map(([a,b], k) => { const p = toScreen(a,b); return `<circle cx="${p.x}" cy="${p.y}" r="${k === 0 && tracing.length >= 3 ? 7 : 4}" fill="${k === 0 ? '#111' : '#fff'}" stroke="${k === 0 ? '#fff' : '#111'}" stroke-width="2" stroke-dasharray="none"/>`; }).join(''));
+}
+function finishTrace(){
+  const t = (tracing || []).filter((p, i, a) => i === 0 || Math.hypot(p[0] - a[i-1][0], p[1] - a[i-1][1]) > 1e-4);   // drop double-click duplicates
+  tracing = null; $('osd').classList.remove('tracing');
+  if (t.length < 3) { setSt('Outline needs at least 3 points'); update(); return; }
+  const r = R[sel], outline = [t.map(([a,b]) => [r4(a), r4(b)])], xs = t.map(p => p[0]), ys = t.map(p => p[1]);
+  const box = [Math.min(...xs), Math.min(...ys), Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)].map(r4);   // box hugs the outline
+  if (traceNew) { if (!r.box) { r.box = box; r.outline = outline; } else { r.examples = r.examples || []; r.examples.push({ box, outline }); }
+    refreshAll(); selEx = exs(r).length - 1; }
+  else { const o = spot(r, selEx); o.outline = outline; o.box = box; }
+  traceNew = false; markersOn.add(r.id); saveVis(); markDirty(); update(); renderPage(); setSt(`Saved outline for ${r.label} (example ${selEx + 1})`);
+  if (tool === 'pen') setTool('select');
+}
+
+// structure and spot operations
+function addSpot(){
+  const r = R[sel], b = osd.viewport.viewportToImageRectangle(osd.viewport.getBounds()), w = b.width / W / 5, h = b.height / H / 5;
+  const box = [clamp((b.x + b.width/2) / W - w/2, 0, 1 - w), clamp((b.y + b.height/2) / H - h/2, 0, 1 - h), w, h].map(r4);
+  if (!r.box) { r.box = box; r.outline = null; } else { r.examples = r.examples || []; r.examples.push({ box, outline: null }); }
+  markDirty(); const j = exs(r).length - 1; refreshAll(); selEx = j; update(); renderPage();
+}
+function removeSpot(){
+  const r = R[sel], n = exs(r).length; if (!n || !confirm(`Remove example ${selEx + 1} of ${n} of "${r.label}"?`)) return;
+  if (selEx === 0) { if (r.examples && r.examples.length) { const f = r.examples.shift(); r.box = f.box; r.outline = f.outline || null; } else { r.box = null; r.outline = null; } }
+  else r.examples.splice(selEx - 1, 1);
+  if (r.examples && !r.examples.length) delete r.examples;
+  selEx = 0; markDirty(); refreshAll();
+}
+function addStructure(parent){
+  const label = (prompt('Name of the new structure (as students should see it):') || '').trim(); if (!label) return;
+  let id = label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'structure', k = 2; const base = id;
+  while (R.some(r => r.id === id)) id = `${base}-${k++}`;
+  R.push(Object.assign({ id, label, box: null, outline: null, part_of: '', identify: '', function: '' }, parent ? { parent } : {}));
+  if (parent) { collapsed.delete(parent); try { localStorage.setItem(CKEY, JSON.stringify([...collapsed])); } catch {} }
+  edited.add(id); markDirty(); refreshAll(); pick(R.length - 1); setSt(`Added "${label}". Now draw it on the slide with the tools on the left.`);
+}
+function deleteStructure(){
+  const r = R[sel]; if (!confirm(`Delete "${r.label}" with all its examples and text? (You can still Discard my edits to undo.)`)) return;
+  R.forEach(c => { if (c.parent === r.id) { if (r.parent) c.parent = r.parent; else delete c.parent; } });
+  (D.pathology || []).concat(D.stains || []).forEach(p => { if (p.compare_to === r.id) p.compare_to = null; });
+  const q = (D.quiz || []).filter(x => x.region === r.id).length;
+  R.splice(sel, 1); sel = null; markDirty(); refreshAll(); if (q) setSt(`Deleted. ${q} quiz item(s) still point at "${r.id}": fix them before committing.`);
+}
+function editFormHTML(r){
+  const n = exs(r).length, parents = R.filter(p => p.id !== r.id).map(p => `<option value="${esc(p.id)}" ${p.id === r.parent ? 'selected' : ''}>${esc(p.label)}</option>`).join('');
+  const f = (k, lbl) => `<label>${lbl}<textarea data-f="${k}">${esc(r[k])}</textarea></label>`;
+  const so = n ? spot(r, selEx) : null, mk = so ? (so.marker || (so.outline ? 'outline' : 'circle')) : null;
+  return `<div class="eform"><label>Label<input data-f="label" value="${esc(r.label)}"></label>
+    <div class="colorrow"><span class="note">Color</span><input class="coloris" data-f="color" value="${esc(scol(sel))}" title="Pick this structure's color">
+      ${n ? `<span class="mk" role="group" aria-label="Marker">${[['circle','circle','Circle'],['rect','square','Box'],['outline','pen-tool','Outline'],['arrow','arrow-up-left','Arrow']].map(([m,ic,t]) =>
+        `<button data-mk="${m}" class="${mk === m ? 'on' : ''}" title="Mark this example with ${t === 'Outline' ? 'a drawn outline' : t === 'Box' ? 'a rectangle' : 'a ' + t.toLowerCase()}"><i data-lucide="${ic}"></i>${t}</button>`).join('')}</span>` : ''}</div>
+    ${n && mk === 'arrow' ? `<label>Arrow direction<input type="range" min="0" max="355" step="5" data-angle value="${spot(r, selEx).angle == null ? 225 : spot(r, selEx).angle}"></label>` : ''}
+    <label>Part of (nesting)<select data-f="parent"><option value="">(top level)</option>${parents}</select></label>
+    <div class="row2"><button class="btn" data-op="drawNew" title="${n ? 'Draw another place this structure appears on the slide' : 'Draw this structure on the slide'}"><i data-lucide="pen-line"></i>${n ? 'Add another example' : 'Draw it on the slide'}</button>
+      ${n ? `<button class="btn" data-op="trace" title="Redraw the outline of this example"><i data-lucide="spline"></i>Redraw outline</button>` : ''}<button class="btn" data-op="addSpot" title="Drop a box in the middle of the current view, then drag it into place"><i data-lucide="plus"></i>Box in view</button>
+      ${n ? `<button class="btn" data-op="clearOutline"><i data-lucide="x"></i>Clear outline</button><button class="btn" data-op="removeSpot"><i data-lucide="trash-2"></i>Remove this example</button>` : ''}</div>
+    <p class="note">${n ? `Example ${selEx + 1} of ${n}${spotSize(so) ? ': ' + spotSize(so) : ''}. Drag the dashed box to move it, the squares to resize, or draw with the tools on the slide.` : 'Not placed on this image yet.'}</p>
+    ${f('part_of', 'Part of (text)')}${f('identify', 'How to recognize it')}${f('function', 'What it does')}
+    <div class="savebar"><button class="btn save" data-op="save" title="Save this structure and close it (Cmd+S)"><i data-lucide="check"></i>Save</button>
+      <span class="note">Saves in this browser and closes this section.</span>
+      <button class="btn" data-op="deleteStructure" style="margin-left:auto"><i data-lucide="trash-2"></i>Delete</button></div></div>`;
+}
+function wireEditForm(b){
+  const add = b.querySelector('#addStruct'); if (add) add.onclick = () => addStructure();
+  b.querySelectorAll('.eform [data-f]').forEach(el => el.addEventListener('input', () => el.closest('.eform').classList.add('unsaved')));
+  b.querySelectorAll('.eform [data-f]').forEach(el => el.onchange = () => { if (sel == null || !document.body.contains(el)) return;   // already saved and closed
+    const r = R[sel], k = el.dataset.f, v = el.value.trim();
+    if (k === 'parent') { if (v) r.parent = v; else delete r.parent; } else r[k] = v;
+    markDirty(); if (k === 'label' || k === 'parent' || k === 'color') refreshAll(); });
+  b.querySelectorAll('.eform input.coloris').forEach(el => el.addEventListener('input', () => { if (sel == null) return;
+    R[sel].color = el.value; drawOutline(); buildTags(); const ch = document.querySelector(`.chip[data-color="${sel}"]`); if (ch) ch.style.setProperty('--tc', el.value); }));
+  b.querySelectorAll('.eform [data-mk]').forEach(el => el.onclick = () => { const o = spot(R[sel], selEx), m = el.dataset.mk;
+    o.marker = m; markDirty(); if (m === 'outline' && !o.outline) { renderPage(); startTrace(false); } else { update(); renderPage(); } });
+  b.querySelectorAll('.eform [data-angle]').forEach(el => { el.oninput = () => { spot(R[sel], selEx).angle = +el.value; drawOutline(); };
+    el.onchange = () => markDirty(); });
+  const ops = { save: saveSection, addSpot, removeSpot, deleteStructure, trace: () => startTrace(false), drawNew: () => startTrace(true),
+    clearOutline: () => { spot(R[sel], selEx).outline = null; markDirty(); update(); } };
+  b.querySelectorAll('.eform [data-op]').forEach(el => el.onclick = () => ops[el.dataset.op]());
+}
+function renameInline(el, i){
+  // swap the name for a text box while renaming (Enter keeps, Esc cancels, clicking away keeps)
+  const r = R[i], old = r.label, box = document.createElement('input');
+  box.value = old; box.className = 'rename'; box.setAttribute('aria-label', 'Rename structure');
+  el.hidden = true; el.after(box); box.focus(); box.select();
+  let closed = false;
+  const done = keep => { if (closed) return; closed = true; const v = box.value.trim();
+    if (keep && v && v !== old) { r.label = v; edited.add(r.id); markDirty(); setSt(`Renamed "${old}" to "${v}"`); } refreshAll(); };
+  box.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); done(true); } if (e.key === 'Escape') { e.preventDefault(); done(false); } };
+  box.onblur = () => done(true);
+}
+function applyTreeOrder(b, movedId){
+  const selId = sel != null ? R[sel].id : null, byId = new Map(R.map(r => [r.id, r]));
+  const order = [...b.querySelectorAll('li[data-id]')].map(li => { const r = byId.get(li.dataset.id), up = li.parentElement.closest('li[data-id]');
+    if (up) r.parent = up.dataset.id; else delete r.parent; return r; });
+  R.forEach(r => { if (!order.includes(r)) order.push(r); });
+  R.splice(0, R.length, ...order); sel = selId ? R.findIndex(r => r.id === selId) : null;
+  const m = byId.get(movedId); if (m) { edited.add(m.id); if (m.parent) collapsed.delete(m.parent); }
+  markDirty(); refreshAll(); update();
+  if (m) setSt(m.parent ? `Moved "${m.label}" inside "${byId.get(m.parent).label}"` : `Moved "${m.label}" to the top level`);
+}
+function wireTreeEdit(b){
+  if (window.Sortable) b.querySelectorAll('ul.tree, ul.kids').forEach(ul => new Sortable(ul, {
+    group: 'structures', handle: '.grip', animation: 150, forceFallback: true, fallbackOnBody: true, swapThreshold: 0.65, emptyInsertThreshold: 12,
+    onStart: () => b.classList.add('dragging'),
+    onEnd: ev => { b.classList.remove('dragging'); applyTreeOrder(b, ev.item.dataset.id); } }));
+  b.querySelectorAll('[data-addchild]').forEach(x => x.onclick = e => { e.stopPropagation(); addStructure(x.dataset.addchild); });
+  b.querySelectorAll('[data-del]').forEach(x => x.onclick = e => { e.stopPropagation(); sel = +x.dataset.del; deleteStructure(); });
+  b.querySelectorAll('.chip[data-color]').forEach(x => x.onclick = e => { e.stopPropagation(); const i = +x.dataset.color;
+    if (i !== sel) pick(i, nearestSpot(i)); setTimeout(() => { const c = document.querySelector('.eform input.coloris'); if (c) c.click(); }, 60); });
+}
+// drawing palette (ImageScope's annotation tools: pen, ellipse, rectangle, arrow)
+let tool = 'select', drag0 = null, rubber = null;
+function setTool(t){
+  if (!editMode) return;
+  if (t !== 'select' && sel == null) { setSt('Pick a structure in the list first, then draw it on the slide'); t = 'select'; }
+  if (tracing && t !== 'pen') { tracing = null; $('osd').classList.remove('tracing'); }
+  tool = t; document.querySelectorAll('#tools [data-tool]').forEach(b => b.classList.toggle('on', b.dataset.tool === t));
+  $('osd').classList.toggle('drawing', t !== 'select' && t !== 'pen');
+  const tip = { ellipse: 'Ellipse: drag a box over it (Shift for a circle)', rect: 'Rectangle: drag a box over it (Shift for a square)',
+    arrow: 'Arrow: press on the structure and drag back toward where the tail should go' }[t];
+  if (t === 'pen') startTrace(true); else if (tip) setSt(`${tip} for "${R[sel].label}". Esc to stop.`);
+  drawOutline(); placeEbox();
+}
+function rubberSVG(){
+  if (!rubber) return ''; const a = rubber.a, b = rubber.b, K = 'stroke-dasharray="6 4"';
+  if (tool === 'arrow') return `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#fff" stroke-width="5" stroke-dasharray="none"/><line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#111" stroke-width="2.5" ${K}/><circle cx="${a.x}" cy="${a.y}" r="5" fill="#111" stroke="#fff" stroke-width="2" stroke-dasharray="none"/>`;
+  const q = shapeEnd(), x = Math.min(a.x, q.x), y = Math.min(a.y, q.y), w = Math.abs(q.x - a.x), h = Math.abs(q.y - a.y);
+  const el = tool === 'rect' ? `rect x="${x}" y="${y}" width="${w}" height="${h}"` : `ellipse cx="${x + w/2}" cy="${y + h/2}" rx="${w/2}" ry="${h/2}"`;
+  return `<${el} stroke="#fff" stroke-width="5" stroke-dasharray="none"/><${el} stroke="#111" stroke-width="2.5" ${K}/>`;
+}
+function shapeEnd(){ const a = rubber.a, b = rubber.b; if (!rubber.shift) return b;
+  const d = Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y)); return { x: a.x + Math.sign(b.x - a.x || 1)*d, y: a.y + Math.sign(b.y - a.y || 1)*d }; }
+function addSpotObj(o){
+  const r = R[sel];
+  if (!r.box) { r.box = o.box; r.outline = null; if (o.marker) r.marker = o.marker; else delete r.marker; if (o.angle != null) r.angle = o.angle; else delete r.angle; }
+  else { r.examples = r.examples || []; r.examples.push(o); }
+  markDirty(); refreshAll(); selEx = exs(r).length - 1; update(); renderPage();
+  setSt(`Added example ${selEx + 1} of "${r.label}". Pick a tool again to add another.`); setTool('select');
+}
+function createShape(){
+  const P = pt => { const q = osd.viewport.viewerElementToImageCoordinates(new OpenSeadragon.Point(pt.x, pt.y)); return [q.x / W, q.y / H]; };
+  const a = rubber.a;
+  if (tool === 'arrow') {
+    const b = rubber.b, far = Math.hypot(b.x - a.x, b.y - a.y) >= 12, ang = far ? Math.round((Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI + 360) % 360) : 225;
+    const p = P({ x: a.x - 12, y: a.y - 12 }), q = P({ x: a.x + 12, y: a.y + 12 });
+    return addSpotObj({ box: [p[0], p[1], q[0] - p[0], q[1] - p[1]].map(r4), outline: null, marker: 'arrow', angle: ang });
+  }
+  const e = shapeEnd(); if (Math.abs(e.x - a.x) < 8 || Math.abs(e.y - a.y) < 8) { setSt('Drag a bigger box'); return; }
+  const p = P({ x: Math.min(a.x, e.x), y: Math.min(a.y, e.y) }), q = P({ x: Math.max(a.x, e.x), y: Math.max(a.y, e.y) });
+  addSpotObj({ box: [p[0], p[1], q[0] - p[0], q[1] - p[1]].map(r4), outline: null, marker: tool === 'rect' ? 'rect' : 'circle' });
+}
+document.querySelectorAll('#tools [data-tool]').forEach(b => b.onclick = () => setTool(b.dataset.tool));
+document.addEventListener('keydown', e => { if (!editMode || e.target.closest('input,select,textarea,[contenteditable=true]')) return;
+  const t = { F2: 'pen', F5: 'rect', F6: 'ellipse', F7: 'arrow' }[e.key];
+  if (t) { e.preventDefault(); setTool(t); } else if (e.key === 'Escape' && tool !== 'select') setTool('select'); }, true);
+function setupEdit(){
+  osd.addHandler('canvas-press', e => { if (!['ellipse', 'rect', 'arrow'].includes(tool)) return; drag0 = true; rubber = null; rubber = { a: { x: e.position.x, y: e.position.y }, b: { x: e.position.x, y: e.position.y }, shift: e.shift, moved: false }; });
+  osd.addHandler('canvas-drag', e => { if (!drag0 || !rubber) return; e.preventDefaultAction = true; rubber.b = { x: e.position.x, y: e.position.y }; rubber.shift = e.shift; rubber.moved = true; drawOutline(); });
+  osd.addHandler('canvas-drag-end', e => { if (drag0) e.preventDefaultAction = true; });
+  osd.addHandler('canvas-release', () => { if (!drag0) return; drag0 = null; if (rubber && (rubber.moved || tool === 'arrow')) createShape(); rubber = null; drawOutline(); });
+  const fr = pos => { const q = osd.viewport.viewerElementToImageCoordinates(pos); return [q.x / W, q.y / H]; };
+  osd.addHandler('canvas-drag', e => { if (!tracing || e.shift) return; e.preventDefaultAction = true;
+    if (!stroke) { stroke = { last: e.position }; tracing = [fr(e.position)]; }
+    if (e.position.distanceTo(stroke.last) >= 4) { tracing.push(fr(e.position)); stroke.last = e.position; drawOutline(); } });
+  osd.addHandler('canvas-drag-end', e => { if (tracing && stroke) e.preventDefaultAction = true; });
+  osd.addHandler('canvas-release', () => { if (!tracing || !stroke) return; const n = tracing.length; stroke = null;
+    if (n >= 6) finishTrace(); else { tracing = []; drawOutline(); setSt('That stroke was too short: drag around the whole structure'); } });
+  osd.addHandler('canvas-click', e => { if (!tracing || !e.quick || stroke) return; e.preventDefaultAction = true;
+    if (tracing.length >= 3) { const f = toScreen(...tracing[0]); if (Math.hypot(f.x - e.position.x, f.y - e.position.y) < 12) { finishTrace(); return; } }
+    tracing.push(fr(e.position)); drawOutline(); });
+  osd.addHandler('canvas-double-click', e => { if (!tracing) return; e.preventDefaultAction = true; finishTrace(); });
+}
+
+// export: the slide file exactly as the repo stores it
+const slideJSON = () => JSON.stringify(D, null, 2) + '\n';
+$('exDownload').onclick = () => { const a = document.createElement('a'); a.download = `${SID}.json`;
+  a.href = URL.createObjectURL(new Blob([slideJSON()], { type: 'application/json' })); a.click();
+  setSt(`Downloaded ${SID}.json: replace content/<system>/slides/${SID}.json with it and open a PR`); };
+$('exCopy').onclick = async () => { try { await navigator.clipboard.writeText(slideJSON()); setSt('Copied the slide JSON'); } catch { setSt('Copy failed: use Download'); } };
+$('exDiscard').onclick = () => { if (!confirm('Throw away your edits to this slide in this browser?')) return;
+  try { localStorage.removeItem(EDKEY); localStorage.removeItem(EDSET); } catch {} location.reload(); };
+document.addEventListener('keydown', e => { if (editMode && (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
+  e.preventDefault(); if (sel != null) saveSection(); else setSt('Nothing open to save'); } });
+
+function nearestSpot(i){
+  const E = exs(R[i]); if (E.length < 2 || !osd) return 0;
+  const cur = sel != null && sel !== i ? exs(R[sel])[selEx] : null, ctr = b => [b[0] + b[2]/2, b[1] + b[3]/2];
+  const inside = (p, b) => p[0] >= b[0] && p[0] <= b[0] + b[2] && p[1] >= b[1] && p[1] <= b[1] + b[3];
+  const vc = osd.viewport.viewportToImageCoordinates(osd.viewport.getCenter()), ref = cur ? ctr(cur.box) : [vc.x / W, vc.y / H];
+  let best = 0, bestS = Infinity;
+  E.forEach((e, j) => { const c = ctr(e.box); let s = Math.hypot(c[0] - ref[0], c[1] - ref[1]);
+    if (cur && (inside(c, cur.box) || inside(ref, e.box))) s -= 10;          // nested beats merely close
+    if (s < bestS) { bestS = s; best = j; } });
+  return best;
+}
+function stepEx(d){ if (sel == null) return; const n = exs(R[sel]).length; if (n > 1) pick(sel, selEx + d); }
+
+if (window.Coloris) Coloris({ el: '.coloris', swatches: PAL, alpha: false, format: 'hex', themeMode: 'light', wrap: false });
+icons();
+
+const KEY = 'histo-done';
+const getDone = () => { try { return new Set(JSON.parse(localStorage.getItem(KEY) || '[]')); } catch { return new Set(); } };
+function showDone(){ const d = getDone().has(SID); $('done').textContent = d ? 'Done' : ''; $('markDone').textContent = d ? 'Done (undo)' : 'Mark slide done'; }
+$('markDone').onclick = () => { const d = getDone(); d.has(SID) ? d.delete(SID) : d.add(SID); try { localStorage.setItem(KEY, JSON.stringify([...d])); } catch {} showDone(); };
+</script>
+</body>
+</html>

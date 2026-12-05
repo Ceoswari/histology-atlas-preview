@@ -1,0 +1,16 @@
+/* Shared wireframe look. Grayscale on purpose. Change only in a `shared` PR. */
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,sans-serif;color:#222;background:#fafafa}
+.topbar{display:flex;gap:10px;align-items:center;padding:10px 16px;border-bottom:2px solid #222;background:#fff;flex-wrap:wrap}
+.topbar b{margin-right:auto}
+.topbar a{color:#222}
+main{max-width:1200px;margin:0 auto;padding:16px}
+.box{border:2px solid #222;background:#fff;padding:12px;margin-bottom:12px}
+.ph{background:#ddd;border:2px dashed #888;display:flex;align-items:center;justify-content:center;color:#555;text-align:center;min-height:160px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 280px}
+.btn{display:inline-block;border:2px solid #222;background:#fff;padding:6px 12px;margin:2px;cursor:pointer;color:#222;text-decoration:none}
+.note{font-size:13px;color:#666}
+.open-q{border:2px dashed #222;background:#f0f0f0;padding:12px;margin-top:24px}
+.open-q h3{margin-top:0}
+.topbar .search{margin-left:auto;border:2px solid #222;padding:6px 10px;font:inherit;min-width:0;flex:1 1 140px;max-width:280px}
+.topbar b{margin-right:0}

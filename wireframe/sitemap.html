@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Site map (wireframe)</title>
+<link rel="stylesheet" href="shell.css">
+<style>
+  svg{width:100%;height:auto;display:block}
+  .node rect{fill:#fff;stroke:#222;stroke-width:2}
+  .node.later rect{stroke-dasharray:6 4;fill:#f3f3f3}
+  .node.inside rect{stroke-dasharray:3 3;fill:#eee}
+  .node text{font:600 15px system-ui,sans-serif;fill:#222}
+  .node .sub{font:12px system-ui,sans-serif;fill:#555}
+  .node:hover rect{fill:#e6e6e6}
+  .edge{stroke:#222;stroke-width:2;fill:none;marker-end:url(#arrow)}
+  .edge.dash{stroke-dasharray:6 4}
+  .lbl{font:12px system-ui,sans-serif;fill:#444}
+  table{border-collapse:collapse;width:100%}
+  th,td{border:1px solid #222;padding:8px;text-align:left;vertical-align:top}
+  th{background:#eee}
+  .legend span{display:inline-block;margin-right:18px}
+</style>
+</head>
+<body>
+<script src="nav.js"></script>
+<main>
+  <h1>Site map and page flow</h1>
+  <p class="note">Wireframe for issue #19. Every page of the site and how a student moves between them. Boxes link to each page's
+  wireframe once it is built. Images everywhere are placeholders until Dr. Maykovich's arrive.</p>
+
+  <div class="box">
+  <svg viewBox="0 0 960 610" role="img" aria-label="Site map: Home leads to Basics, the system page and the 3D body. The system page leads to slides and lecture modules. Modules walk slides and end in a quiz. Slides open pathology, stains and outlines, and a slide quiz.">
+    <defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="#222"/>
+      </marker>
+    </defs>
+
+    <!-- edges -->
+    <path class="edge" d="M105,260 L105,18 L585,18 L585,118"/> <text class="lbl" x="115" y="12">modules and quizzes spot on home (like VCU's quizzes)</text>
+    <path class="edge" d="M190,285 L250,100"/> <text class="lbl" x="150" y="160">always there</text>
+    <path class="edge" d="M190,305 L250,305"/>
+    <path class="edge dash" d="M190,325 L250,510"/>
+    <path class="edge" d="M335,130 L335,260"/>      <text class="lbl" x="342" y="200">then</text>
+    <path class="edge" d="M420,290 L500,185"/>      <text class="lbl" x="348" y="245">after a lecture</text>
+    <path class="edge" d="M420,320 L500,410"/>      <text class="lbl" x="460" y="345">pick a slide</text>
+    <path class="edge" d="M585,210 L585,380"/>      <text class="lbl" x="592" y="290">walks the lecture's</text><text class="lbl" x="592" y="305">slides in order</text>
+    <path class="edge" d="M670,165 L760,165"/>      <text class="lbl" x="682" y="155">end quiz</text>
+    <path class="edge" d="M670,395 L790,210"/>      <text class="lbl" x="735" y="300">quiz this slide</text>
+    <path class="edge" d="M670,435 L760,435"/>      <text class="lbl" x="684" y="425">toggle</text>
+    <path class="edge dash" d="M420,525 L515,470"/> <text class="lbl" x="440" y="545">hands off</text>
+    <path class="edge" d="M845,210 C950,520 700,600 600,472"/> <text class="lbl" x="700" y="585">review a miss</text>
+
+    <!-- nodes -->
+    <a href="home.html"><g class="node"><rect x="20" y="260" width="170" height="90"/>
+      <text x="35" y="292">Home</text><text class="sub" x="35" y="314">systems, basics,</text><text class="sub" x="35" y="330">modules and quizzes</text></g></a>
+
+    <a href="basics.html"><g class="node"><rect x="250" y="40" width="170" height="90"/>
+      <text x="265" y="72">Basics</text><text class="sub" x="265" y="94">epithelium, connective</text><text class="sub" x="265" y="110">tissue, bone, reading H&amp;E</text></g></a>
+
+    <a href="system.html"><g class="node"><rect x="250" y="260" width="170" height="90"/>
+      <text x="265" y="292">System: Heme/Onc</text><text class="sub" x="265" y="314">slides by lecture,</text><text class="sub" x="265" y="330">modules, progress</text></g></a>
+
+    <a href="body.html"><g class="node later"><rect x="250" y="480" width="170" height="90"/>
+      <text x="265" y="512">3D body (later)</text><text class="sub" x="265" y="534">region, dissection,</text><text class="sub" x="265" y="550">tissue, then slide</text></g></a>
+
+    <a href="module.html"><g class="node"><rect x="500" y="120" width="170" height="90"/>
+      <text x="515" y="152">Lecture module</text><text class="sub" x="515" y="174">after-lecture activity:</text><text class="sub" x="515" y="190">slides, checks, quiz</text></g></a>
+
+    <a href="slide.html"><g class="node"><rect x="500" y="380" width="170" height="90"/>
+      <text x="515" y="412">Slide viewer</text><text class="sub" x="515" y="434">zoom, regions,</text><text class="sub" x="515" y="450">write-up, save image</text></g></a>
+
+    <a href="quiz.html"><g class="node"><rect x="760" y="120" width="170" height="90"/>
+      <text x="775" y="152">Quiz</text><text class="sub" x="775" y="174">answer, then the why;</text><text class="sub" x="775" y="190">score at the end</text></g></a>
+
+    <g class="node inside"><rect x="760" y="390" width="170" height="90"/>
+      <text x="775" y="422">Inside the viewer</text><text class="sub" x="775" y="444">this system's pathology,</text><text class="sub" x="775" y="460">other stains, outlines</text></g>
+  </svg>
+  <p class="legend note"><span>Solid box: a page</span><span>Dashed box: later</span><span>Dotted box: a panel inside the slide viewer, not its own page</span><span>Top bar on every page: Home, Basics, search box (top right)</span></p>
+  </div>
+
+  <h2>Pages</h2>
+  <table>
+    <tr><th>Page</th><th>What the student does there</th><th>Gets there from</th><th>Issue</th></tr>
+    <tr><td>Home</td><td>Picks a system (Heme/Onc live, others greyed), opens basics, or goes to the modules and quizzes spot (every system's modules in one place, like VCU's quizzes).</td><td>Top bar, everywhere</td><td>#20</td></tr>
+    <tr><td>Basics</td><td>Learns the building blocks: epithelium types, connective tissue, bone types, how to read an H&amp;E. Always available, never required.</td><td>Home, top bar on every page</td><td>#25</td></tr>
+    <tr><td>System page</td><td>Sees every slide for the system grouped by lecture, that system's pathology, its lecture modules, and what they have finished (saved in the browser for now).</td><td>Home, top bar, search</td><td>#21</td></tr>
+    <tr><td>Slide viewer</td><td>Zooms the slide, jumps magnification, reads the scale bar, clicks a structure to zoom to it, toggles cell outlines, reads the write-up (the cell, the tissue it is part of, how to recognize it, what it does), compares pathology or another stain beside normal, saves an image with the scale bar.</td><td>System page, module, quiz review, 3D body</td><td>#22</td></tr>
+    <tr><td>Lecture module</td><td>After a lecture: walks that lecture's slides in order with short checks, then a quiz. Lives under its system and in the modules and quizzes spot on home.</td><td>System page, home</td><td>#24</td></tr>
+    <tr><td>Quiz</td><td>Points at a structure or picks an answer, sees the why, gets a score; a miss links back to that spot on the slide.</td><td>Slide viewer, end of a module</td><td>#23</td></tr>
+    <tr><td>3D body (later)</td><td>Clicks a body region, sees the dissection, then the tissue, then lands on the slide.</td><td>Home</td><td>#26</td></tr>
+  </table>
+
+  <div class="box">
+    <h3>Decided (Caleb, Dec 3, 2026)</h3>
+    <ul>
+      <li><b>Pathology</b> lives inside each system for now (in that system's slide viewer and on its system page), not as its own section.</li>
+      <li><b>Modules</b> live under each system and also have their own spot on home, the way VCU histology has its quizzes.</li>
+      <li><b>Basics</b> are always there (top bar on every page), never required.</li>
+      <li><b>Search box</b> in the top right corner of every page.</li>
+      <li><b>Progress</b> saves in the browser for now; student accounts come later.</li>
+      <li><b>Main user:</b> students, whether medical, master's or others.</li>
+      <li><b>Phones</b> get the full site later; desktop first, since few people will study slides on a phone.</li>
+    </ul>
+  </div>
+  <div class="open-q">
+    <h3>Still open</h3>
+    <ul>
+      <li>What search finds first: structures, slides, diseases, or all of them in one list.</li>
+      <li>Whether the modules and quizzes spot on home also has quick quizzes that are not tied to a lecture.</li>
+    </ul>
+  </div>
+</main>
+</body>
+</html>

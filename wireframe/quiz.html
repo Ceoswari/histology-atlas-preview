@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz (wireframe)</title>
+<link rel="stylesheet" href="shell.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/openseadragon/4.1.0/openseadragon.min.js"></script>
+<script>OpenSeadragon.setImageFormatsSupported({ webp: true });</script>
+<script src="heme-lectures.js"></script>
+<style>
+  /* #23. Layout follows VCU's H5P quizzes (image, choices, Check, "1 of N"); the why always shows after answering.
+     Open from: a slide (?slide=<id>), a module (?lecture=<num>), the whole block (?system=heme-onc), or bare = quick quiz. */
+  .qwrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(300px,1fr);gap:14px;align-items:start}
+  .stage{position:relative;height:440px;border:2px solid #222;background:#eee}
+  .stage .ph{position:absolute;inset:0;min-height:0}
+  #osd{position:absolute;left:0;top:0;width:100%;height:100%}
+  .marker{position:absolute;border:3px solid #000;box-shadow:0 0 0 2px #fff;pointer-events:none;z-index:5}
+  .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px}
+  .dots{display:flex;gap:3px;flex-wrap:wrap}.dots i{width:12px;height:12px;border:1.5px solid #222;display:inline-block}
+  .dots i.ok{background:#222}.dots i.no{background:repeating-linear-gradient(45deg,#222 0 2px,#fff 2px 5px)}.dots i.cur{outline:2px solid #222;outline-offset:2px}
+  .prompt{font-size:17px;font-weight:600;margin:0 0 10px}
+  .choices{display:flex;flex-direction:column;gap:6px}
+  .choices button{text-align:left;border:2px solid #222;background:#fff;font:inherit;padding:8px 10px;cursor:pointer}
+  .choices button.picked{outline:3px solid #222;outline-offset:-5px}
+  .choices button.right{background:#222;color:#fff}
+  .choices button.wrong{text-decoration:line-through}
+  .verdict{font-weight:700;margin:10px 0 4px}
+  .why{border:1.5px solid #222;background:#f4f4f4;padding:8px 10px}
+  .src{font-size:12px;color:#555;margin-top:4px}
+  .end table{border-collapse:collapse;width:100%}.end td,.end th{border:1px solid #222;padding:6px 8px;text-align:left;vertical-align:top}
+  .score{font-size:30px;font-weight:700}
+  .modes{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+</style>
+</head>
+<body>
+<script src="nav.js"></script>
+<main>
+  <p class="note" id="crumbs"><a href="home.html">Home</a> / Quiz</p>
+  <div class="modes">
+    <a class="btn" href="quiz.html?system=heme-onc">Whole Heme/Onc block</a>
+    <a class="btn" href="quiz.html?slide=heme-spleen-normal">Spleen slide</a>
+    <a class="btn" href="quiz.html?slide=heme-lymph-node-normal">Lymph node slide</a>
+    <a class="btn" href="quiz.html">Quick quiz (10 random)</a>
+  </div>
+  <section id="quiz"></section>
+  <div class="open-q">
+    <h3>Open questions</h3>
+    <ul>
+      <li>Answer format: pick from five (VCU), type the name (harder, closer to the practical), or click the structure on the slide? This page does pick-from-five; the item format allows all three.</li>
+      <li>Wrong choices are other structures from the same slide. Should they come from look-alikes instead (the region's <code>lookalikes</code> field)?</li>
+      <li>"Name the structure in the box" items are made automatically from every labeled structure with a position, using its "how to recognize it" text as the why. Keep them, or only use written quiz items?</li>
+      <li>Do misses come back later (spaced review), and does that need accounts?</li>
+      <li>Is the box marker fair, or should it be an arrow like the practical exam?</li>
+    </ul>
+  </div>
+</main>
+<script>
+const Q = new URLSearchParams(location.search);
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+let items = [], k = 0, picks = [], osd = null, title = '';
+
+function build(slides){
+  const out = [];
+  for (const s of slides) {
+    const labels = s.regions.map(r => r.label);
+    const reg = id => s.regions.find(r => r.id === id) || {};
+    const hasImg = !!(s.image && s.image.file);
+    const others = ans => shuffle(labels.filter(l => l !== ans)).slice(0, 4);
+    // written items first
+    for (const q of s.quiz || []) {
+      const ans = q.answer, r = reg(q.region);
+      const choices = q.type === 'mcq' && q.choices ? q.choices : shuffle([r.label || ans, ...others(r.label || ans)]);
+      out.push({ slide: s, region: r, prompt: q.prompt, answer: r.label || ans, choices, why: q.why, showImg: q.type === 'identify' && hasImg && r.box, kind: q.type });
+    }
+    // automatic "name the structure in the box" items, only where there is an image and a position
+    if (hasImg) for (const r of s.regions) if (r.box && !(s.quiz || []).some(q => q.region === r.id && q.type === 'identify'))
+      out.push({ slide: s, region: r, prompt: 'Name the structure in the box.', answer: r.label, choices: shuffle([r.label, ...others(r.label)]),
+                 why: r.identify ? `How to recognize it: ${r.identify}` : 'Write-up goes here.', showImg: true, kind: 'identify (auto)' });
+  }
+  return out;
+}
+
+loadHemeSlides().then(all => {
+  let slides = all, lec = Q.get('lecture'), sid = Q.get('slide');
+  if (sid) { slides = all.filter(s => s.id === sid); title = slides[0] ? slides[0].title : sid; }
+  else if (lec) { slides = all.filter(s => (s.lectures || []).includes(lec)); const L = HEME_LECTURES.find(l => l[1] === lec); title = L ? `${lec}: ${L[2]}` : lec; }
+  else if (Q.get('system')) title = 'Heme/Onc, whole block';
+  else title = 'Quick quiz';
+  items = build(slides);
+  if (!Q.get('system') && !sid && !lec) items = shuffle(items).slice(0, 10);
+  else if (!sid) items = shuffle(items);
+  crumbs.innerHTML = `<a href="home.html">Home</a> / <a href="system.html">Heme/Onc</a> / Quiz: ${title}`;
+  if (!items.length) { quiz.innerHTML = `<div class="box"><b>${title}</b><p>No quiz items yet. Items appear once a slide has written quiz questions, or an image with labeled structures.</p></div>`; return; }
+  show();
+});
+
+function show(){
+  if (osd) { osd.destroy(); osd = null; }
+  const it = items[k], answered = picks[k] != null;
+  quiz.innerHTML = `
+    <div class="top"><b>${title}</b><span>${k + 1} of ${items.length}</span>
+      <span class="dots">${items.map((_, i) => `<i class="${picks[i] == null ? '' : picks[i] === items[i].answer ? 'ok' : 'no'}${i === k ? ' cur' : ''}"></i>`).join('')}</span></div>
+    <div class="qwrap">
+      <div class="stage" id="stage">${it.showImg ? '<div id="osd"></div><div class="marker" id="mk"></div>'
+        : `<div class="ph">${it.slide.stain || 'Slide'} image of ${it.slide.title}, ${it.region.label ? 'arrow on the structure' : 'no marker'} (placeholder)</div>`}</div>
+      <div>
+        <p class="note">${it.slide.title} · ${it.kind}</p>
+        <p class="prompt">${it.prompt}</p>
+        <div class="choices">${it.choices.map(c => `<button data-c="${c.replace(/"/g, '&quot;')}">${c}</button>`).join('')}</div>
+        <div id="after"></div>
+        <p style="margin-top:12px">${k ? '<button class="btn" id="back">Back</button>' : ''}
+          <button class="btn" id="next" ${answered ? '' : 'disabled'}>${k === items.length - 1 ? 'See score' : 'Next'}</button></p>
+      </div>
+    </div>`;
+  quiz.querySelectorAll('.choices button').forEach(b => b.onclick = () => { if (picks[k] == null) { picks[k] = b.dataset.c; show(); } });
+  if (answered) {
+    const ok = picks[k] === it.answer;
+    quiz.querySelectorAll('.choices button').forEach(b => { if (b.dataset.c === it.answer) b.classList.add('right'); else if (b.dataset.c === picks[k]) b.classList.add('wrong', 'picked'); });
+    after.innerHTML = `<div class="verdict">${ok ? 'Correct.' : `Not quite. The answer is ${it.answer}.`}</div><div class="why">${it.why || 'Write-up goes here.'}</div>
+      <div class="src"><a href="slide.html?slide=${it.slide.id}#s=${it.region.id || ''}">See it on the slide</a></div>`;
+  }
+  if (document.getElementById('back')) back.onclick = () => { k--; show(); };
+  next.onclick = () => { if (k < items.length - 1) { k++; show(); } else end(); };
+  if (it.showImg) mountImage(it);
+}
+function mountImage(it){
+  const s = it.slide, [x, y, w, h] = it.region.box;
+  osd = OpenSeadragon({ element: document.getElementById('osd'), tileSources: `../images/${s.image.file}`, showNavigationControl: false,
+    maxZoomPixelRatio: 2.2, gestureSettingsMouse: { clickToZoom: false } });
+  osd.addHandler('open', () => {
+    const sz = osd.world.getItemAt(0).getContentSize(), pad = 1.2;
+    osd.viewport.fitBounds(osd.viewport.imageToViewportRectangle((x - w*pad)*sz.x, (y - h*pad)*sz.y, w*(1+2*pad)*sz.x, h*(1+2*pad)*sz.y), true);
+    const place = () => { const mk = document.getElementById('mk'); if (!mk) return; const a = osd.viewport.imageToViewerElementCoordinates(new OpenSeadragon.Point(x*sz.x, y*sz.y)),
+      b = osd.viewport.imageToViewerElementCoordinates(new OpenSeadragon.Point((x+w)*sz.x, (y+h)*sz.y));
+      Object.assign(mk.style, { left: a.x + 'px', top: a.y + 'px', width: (b.x - a.x) + 'px', height: (b.y - a.y) + 'px' }); };
+    osd.addHandler('animation', place); osd.addHandler('update-viewport', place); place();
+  });
+}
+function end(){
+  if (osd) { osd.destroy(); osd = null; }
+  const right = items.filter((it, i) => picks[i] === it.answer).length, miss = items.map((it, i) => [it, picks[i]]).filter(([it, p]) => p !== it.answer);
+  try { const h = JSON.parse(localStorage.getItem('histo-quiz') || '{}'); h[title] = { right, total: items.length, at: Date.now() }; localStorage.setItem('histo-quiz', JSON.stringify(h)); } catch {}
+  quiz.innerHTML = `<div class="box end"><b>${title}</b><div class="score">${right} of ${items.length}</div>
+    ${miss.length ? `<h3>Review your misses</h3><table><tr><th>Question</th><th>You picked</th><th>Answer</th><th></th></tr>${miss.map(([it, p]) =>
+      `<tr><td>${it.prompt}<div class="note">${it.slide.title}</div></td><td>${p}</td><td>${it.answer}</td><td><a href="slide.html?slide=${it.slide.id}#s=${it.region.id || ''}">See it on the slide</a></td></tr>`).join('')}</table>` : '<p>No misses.</p>'}
+    <p><button class="btn" onclick="location.reload()">Try again (new order)</button><a class="btn" href="system.html">Back to Heme/Onc</a></p></div>`;
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home (wireframe)</title>
+<link rel="stylesheet" href="shell.css">
+<style>
+  /* Grayscale layout for #20. Thirth's styled direction for the same page is home-atlas.html (#48). */
+  .hero{display:grid;grid-template-columns:1.3fr 1fr;gap:16px;align-items:stretch}
+  .hero h1{margin:0 0 6px;font-size:26px}
+  .cont{display:grid;grid-template-columns:110px 1fr;gap:12px;align-items:center;text-decoration:none;color:#222}
+  .cont .ph{min-height:90px;font-size:12px}
+  .bar{height:8px;border:1.5px solid #222;margin-top:6px}.bar i{display:block;height:100%;background:#222}
+  h2.sec{font-size:15px;text-transform:uppercase;letter-spacing:.08em;border-top:2px solid #222;padding-top:8px;margin:22px 0 8px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+  .sys{display:block;border:2px solid #222;background:#fff;padding:8px;text-decoration:none;color:#222}
+  .sys .ph{min-height:110px;font-size:12px}
+  .sys b{display:block;margin-top:6px}
+  .sys.soon{opacity:.5;border-style:dashed;pointer-events:none}
+  .sys .tag{font-size:12px;color:#555}
+  .yr{font-size:12px;color:#555;margin:10px 0 4px}
+  .mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+  .mods a{border:2px solid #222;background:#fff;padding:10px;text-decoration:none;color:#222;display:block}
+  .mods a .k{font-size:12px;color:#555}
+  .basics{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+  .basics a{border:2px solid #222;background:#fff;padding:10px;text-decoration:none;color:#222;text-align:center}
+</style>
+</head>
+<body>
+<script src="nav.js"></script>
+<main>
+  <section class="hero">
+    <div class="box">
+      <h1>Histology Atlas</h1>
+      <p>Real slides you can zoom, every structure labeled and explained, and a short module after each lecture.</p>
+      <p class="note">One-line pitch goes here once we pick a name (D1).</p>
+      <a class="btn" href="system.html?system=heme-onc">Start Heme/Onc</a>
+      <a class="btn" href="basics.html">New to histology? Start with the basics</a>
+    </div>
+    <a class="box cont" id="cont" href="slide.html?slide=heme-spleen-normal">
+      <div class="ph">Thumbnail of the last slide</div>
+      <div><span class="note">Pick up where you left off</span><b style="display:block" id="contTitle">Spleen, normal</b>
+        <span class="note" id="contNote">Heme/Onc</span><div class="bar"><i id="contBar" style="width:0"></i></div></div>
+    </a>
+  </section>
+
+  <h2 class="sec">Systems</h2>
+  <div class="yr">First year</div>
+  <div class="grid" id="m1"></div>
+  <div class="yr">Second year</div>
+  <div class="grid" id="m2"></div>
+
+  <h2 class="sec">Modules and quizzes</h2>
+  <p class="note">Every system's lecture modules in one place, like VCU's quizzes. Each also lives on its system page.</p>
+  <div class="mods">
+    <a href="module.html?system=heme-onc"><span class="k">Heme/Onc · after lecture</span><b style="display:block">Red cells on a smear</b><span class="note">Walks the slides, then a quiz</span></a>
+    <a href="module.html?system=heme-onc"><span class="k">Heme/Onc · after lecture</span><b style="display:block">Lymphomas in the node</b><span class="note">Walks the slides, then a quiz</span></a>
+    <a href="quiz.html?system=heme-onc"><span class="k">Heme/Onc · quiz</span><b style="display:block">Whole-block review</b><span class="note">Every structure on every slide</span></a>
+    <a href="quiz.html"><span class="k">Quick quiz</span><b style="display:block">Ten random structures</b><span class="note">Not tied to a lecture (open question)</span></a>
+  </div>
+
+  <h2 class="sec">Basics</h2>
+  <p class="note">Always here, never required.</p>
+  <div class="basics">
+    <a href="basics.html#he">Reading an H&amp;E</a>
+    <a href="basics.html#epithelium">Epithelium</a>
+    <a href="basics.html#connective">Connective tissue</a>
+    <a href="basics.html#bone">Bone and cartilage</a>
+    <a href="basics.html#blood">Blood cells</a>
+  </div>
+
+  <h2 class="sec">Explore the body (later)</h2>
+  <a class="box" href="body.html" style="display:grid;grid-template-columns:200px 1fr;gap:12px;text-decoration:none;color:#222;border-style:dashed">
+    <div class="ph" style="min-height:120px">3D body placeholder</div>
+    <div><b>Click a region, open the dissection, land on the slide</b><p class="note">Built after the Heme/Onc slides are done.</p></div>
+  </a>
+
+  <div class="open-q">
+    <h3>Open questions</h3>
+    <ul>
+      <li>Which other systems show on day one: only Heme/Onc live with the rest greyed, or hide the ones with no slides yet?</li>
+      <li>Does "Pick up where you left off" need accounts, or is the last slide in this browser enough for now?</li>
+      <li>Quick quizzes not tied to a lecture: in the modules spot or not (still open from the site map)?</li>
+      <li>Which home look: this plain layout, or Thirth's specimen cut-outs in <a href="home-atlas.html">home-atlas.html</a>?</li>
+    </ul>
+  </div>
+</main>
+<script>
+  // Systems in CMSRU teaching order. Only Heme/Onc has slides; the rest are greyed until they do.
+  const M1 = [['mbm','Molecular Basis of Medicine'],['sms','Skin and Musculoskeletal'],['neuro','Neuro/Psych'],['miid','Micro, Immuno and ID'],['heme-onc','Heme/Onc']];
+  const M2 = [['cardio','Cardiovascular'],['pulm','Pulmonary'],['gi','Gastroenterology'],['renal','Uro-Renal'],['endo','Endocrine'],['obgyn','OB/GYN'],['ent','ENT']];
+  const LIVE = {'heme-onc': 8};
+  const card = ([id,name]) => LIVE[id]
+    ? `<a class="sys" href="system.html?system=${id}"><div class="ph">Tissue image for ${name}</div><b>${name}</b><span class="tag">${LIVE[id]} slides · live</span></a>`
+    : `<div class="sys soon"><div class="ph">${name}</div><b>${name}</b><span class="tag">Coming later</span></div>`;
+  m1.innerHTML = M1.map(card).join(''); m2.innerHTML = M2.map(card).join('');
+  // Progress: slide.html saves finished slides in this browser under histo-done.
+  try { const done = JSON.parse(localStorage.getItem('histo-done') || '[]').filter(s => s.startsWith('heme-'));
+    contBar.style.width = Math.round(done.length / LIVE['heme-onc'] * 100) + '%';
+    contNote.textContent = `Heme/Onc · ${done.length} of ${LIVE['heme-onc']} slides done`; } catch {}
+</script>
+</body>
+</html>

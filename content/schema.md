@@ -1,0 +1,62 @@
+# Slide file format
+
+One JSON file per slide: `content/<system>/slides/<slide-id>.json`. `slide-id` is lowercase-kebab and
+starts with the system prefix (`heme-`). `tools/validate.py` enforces this file.
+
+```json
+{
+  "id": "heme-blood-smear-normal",
+  "system": "heme-onc",
+  "title": "Peripheral blood smear, normal",
+  "lectures": ["04", "10"],
+  "stain": "Wright-Giemsa",
+  "status": "draft",              // stub | draft | reviewed | released
+  "owner": "Ceoswari",            // GitHub login of whoever last claimed it
+  "reviewed_by": [],              // people (not Claudes) who checked the medicine
+  "image": {
+    "file": null,                 // path under images/ once we have a licensed image
+    "source": null,               // who made it (e.g. "Mentor slide box, photographed 2027-01-05")
+    "license": null,              // e.g. "CC BY 4.0", "Used with written permission of Dr. X"
+    "microns_per_pixel": null,    // for the scale bar; required once file is set
+    "objective": null             // e.g. "40x"
+  },
+  "summary": "2 to 4 sentences: what this tissue is for and the one thing to find first.",
+  "regions": [
+    {
+      "id": "neutrophil",
+      "label": "Neutrophil",
+      "box": [0.41, 0.22, 0.08, 0.08],   // x, y, w, h as fractions of the image; null until an image exists
+      "outline": null,                    // list of [x,y] polygons (fractions) for the cell-outline toggle
+      "examples": [                       // optional: more places this structure appears on the slide (View 2 of N ...)
+        {"box": [0.70, 0.55, 0.06, 0.06], "outline": null}   // same shape as box/outline; box/outline above is View 1
+      ],
+      "part_of": "The broader tissue or compartment it belongs to (e.g. granulocytes, myeloid series, white pulp).",
+      "identify": "How to recognize it on this slide.",
+      "function": "What it does, at lecture depth.",
+      "lookalikes": ["band neutrophil"]    // optional
+    }
+  ],
+  "pathology": [
+    {
+      "id": "hypersegmented-neutrophil",
+      "title": "Hypersegmented neutrophil (B12 or folate deficiency)",
+      "compare_to": "neutrophil",          // a region id on this slide
+      "image": null,                       // same shape as the top-level image object
+      "key_features": "What differs from normal, and why."
+    }
+  ],
+  "stains": [],                            // other-stain cutouts, same shape as pathology
+  "quiz": [
+    {
+      "type": "identify",                  // identify | mcq | function
+      "region": "neutrophil",
+      "prompt": "Name the cell at the arrow.",
+      "answer": "Neutrophil",
+      "why": "One or two sentences."
+    }
+  ],
+  "sources_consulted": ["Junqueira 16e ch. 12 (depth reference only)"]
+}
+```
+
+JSON has no comments; the `//` notes above are for reading only.

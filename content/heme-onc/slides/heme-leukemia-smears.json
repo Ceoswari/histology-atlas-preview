@@ -1,0 +1,92 @@
+{
+  "id": "heme-leukemia-smears",
+  "system": "heme-onc",
+  "title": "Blood and marrow smears, leukemias",
+  "lectures": [
+    "16",
+    "17",
+    "19",
+    "15",
+    "02B",
+    "05B"
+  ],
+  "stain": "Wright-Giemsa",
+  "status": "stub",
+  "owner": null,
+  "reviewed_by": [],
+  "image": {
+    "file": null,
+    "source": null,
+    "license": null,
+    "microns_per_pixel": null,
+    "objective": null
+  },
+  "summary": "",
+  "regions": [
+    {
+      "id": "normal-neutrophil",
+      "label": "Normal neutrophil",
+      "box": null,
+      "outline": null,
+      "part_of": "",
+      "identify": "",
+      "function": ""
+    },
+    {
+      "id": "normal-lymphocyte",
+      "label": "Normal lymphocyte",
+      "box": null,
+      "outline": null,
+      "part_of": "",
+      "identify": "",
+      "function": ""
+    }
+  ],
+  "pathology": [
+    {
+      "id": "myeloblast-with-auer-rod-aml",
+      "title": "Myeloblast with Auer rod (AML)",
+      "compare_to": null,
+      "image": null,
+      "key_features": ""
+    },
+    {
+      "id": "promyelocytes-apl",
+      "title": "Promyelocytes (APL)",
+      "compare_to": null,
+      "image": null,
+      "key_features": ""
+    },
+    {
+      "id": "lymphoblast-all",
+      "title": "Lymphoblast (ALL)",
+      "compare_to": null,
+      "image": null,
+      "key_features": ""
+    },
+    {
+      "id": "smudge-cells-cll",
+      "title": "Smudge cells (CLL)",
+      "compare_to": null,
+      "image": null,
+      "key_features": ""
+    },
+    {
+      "id": "left-shift-with-basophilia-cml",
+      "title": "Left shift with basophilia (CML)",
+      "compare_to": null,
+      "image": null,
+      "key_features": ""
+    },
+    {
+      "id": "hairy-cell",
+      "title": "Hairy cell",
+      "compare_to": null,
+      "image": null,
+      "key_features": ""
+    }
+  ],
+  "stains": [],
+  "quiz": [],
+  "sources_consulted": []
+}

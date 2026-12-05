@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Basics (wireframe)</title>
+<link rel="stylesheet" href="shell.css">
+<style>
+  /* #25. Definitions before the body. Always reachable from the top bar, never required. Layout only: every
+     write-up is a placeholder until someone writes it (no medical text invented to fill space). */
+  .layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:16px;align-items:start}
+  .toc{border:2px solid #222;background:#fff;position:sticky;top:10px;padding:8px 0}
+  .toc a{display:block;padding:5px 12px;color:#222;text-decoration:none}
+  .toc a.sub{padding-left:26px;font-size:14px;color:#555}
+  .toc a:hover{background:#eee}
+  section.topic{border:2px solid #222;background:#fff;padding:14px;margin-bottom:14px;scroll-margin-top:10px}
+  section.topic h2{margin:0 0 4px}
+  .lede{color:#555;margin:0 0 10px}
+  .types{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin:10px 0}
+  .type{border:1.5px solid #222;padding:6px}
+  .type .ph{min-height:110px;font-size:12px}
+  .type b{display:block;margin-top:4px;font-size:14px}
+  .type span{font-size:12px;color:#888;font-style:italic}
+  .seeit a{display:inline-block;border:1.5px solid #222;padding:3px 8px;margin:2px;color:#222;text-decoration:none;font-size:14px}
+  .check{border:1.5px dashed #222;background:#f6f6f6;padding:8px 10px;margin-top:10px;font-size:14px}
+</style>
+</head>
+<body>
+<script src="nav.js"></script>
+<main>
+  <p class="note"><a href="home.html">Home</a> / Basics</p>
+  <h1 style="margin:0 0 4px">Basics</h1>
+  <p class="note">Start here if histology is new, or come back any time something on a slide does not make sense.</p>
+  <div class="layout">
+    <nav class="toc" id="toc"></nav>
+    <div id="topics"></div>
+  </div>
+  <div class="open-q">
+    <h3>Open questions</h3>
+    <ul>
+      <li>Depth: one screen per topic, or a full page like a textbook chapter (Junqueira depth was the baseline for slide write-ups)?</li>
+      <li>Do basics topics get their own zoomable slides (a real H&amp;E of each epithelium), or still images?</li>
+      <li>Should each topic end with a short check, like modules do?</li>
+      <li>Which topics are in v1 beyond these five (muscle, nerve, glands, special stains)?</li>
+      <li>Should slide write-ups link terms back here (click "simple columnar" in a write-up, land on its basics card)?</li>
+    </ul>
+  </div>
+</main>
+<script>
+// Topic list and the types under each. The names are the standard categories; every description is a placeholder.
+const TOPICS = [
+  { id: 'he', title: 'Reading an H&E', lede: 'What the two colors mean and how to work a slide from low power to high.',
+    types: ['Hematoxylin (blue/purple)', 'Eosin (pink)', 'Low power: find the tissue', 'High power: name the cells', 'Common artifacts'], see: [] },
+  { id: 'epithelium', title: 'Epithelium', lede: 'Named by layers and the shape of the top cells.',
+    types: ['Simple squamous', 'Simple cuboidal', 'Simple columnar', 'Pseudostratified columnar', 'Stratified squamous', 'Transitional'], see: [] },
+  { id: 'connective', title: 'Connective tissue', lede: 'Cells sitting in fibers and ground substance.',
+    types: ['Loose connective tissue', 'Dense irregular', 'Dense regular', 'Adipose', 'Reticular'], see: [['heme-lymph-node-normal', 'Lymph node'], ['heme-spleen-normal', 'Spleen']] },
+  { id: 'bone', title: 'Bone and cartilage', lede: 'Hard and semi-rigid supporting tissue.',
+    types: ['Hyaline cartilage', 'Elastic cartilage', 'Fibrocartilage', 'Compact bone (osteon)', 'Spongy bone', 'Bone marrow space'], see: [['heme-bone-marrow-normal', 'Normal bone marrow']] },
+  { id: 'blood', title: 'Blood cells', lede: 'The cells on a smear, before Heme/Onc shows what goes wrong with them.',
+    types: ['Red blood cell', 'Neutrophil', 'Eosinophil', 'Basophil', 'Lymphocyte', 'Monocyte', 'Platelet'], see: [['heme-blood-smear-normal', 'Normal blood smear'], ['heme-smear-red-cell-findings', 'Abnormal red cells']] }];
+toc.innerHTML = TOPICS.map(t => `<a href="#${t.id}">${t.title}</a>`).join('');
+topics.innerHTML = TOPICS.map(t => `<section class="topic" id="${t.id}"><h2>${t.title}</h2><p class="lede">${t.lede}</p>
+  <p class="note">Short write-up goes here: what this tissue is for and the one thing to look for first.</p>
+  <div class="types">${t.types.map(x => `<div class="type"><div class="ph">Image: ${x}</div><b>${x}</b><span>How to recognize it goes here.</span></div>`).join('')}</div>
+  ${t.see.length ? `<div class="seeit"><b>See it on a real slide:</b> ${t.see.map(([id, n]) => `<a href="slide.html?slide=${id}">${n}</a>`).join('')}</div>` : ''}
+  <div class="check">Quick check placeholder: three questions on this topic (open question below).</div></section>`).join('');
+</script>
+</body>
+</html>

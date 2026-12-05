@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture module (wireframe)</title>
+<link rel="stylesheet" href="shell.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/openseadragon/4.1.0/openseadragon.min.js"></script>
+<script>OpenSeadragon.setImageFormatsSupported({ webp: true });</script>
+<script src="heme-lectures.js"></script>
+<style>
+  /* #24. The after-lecture activity: walk the lecture's slides in order with a short check on each, then the quiz.
+     module.html?lecture=<num> (default 21-22). Steps come from the slide files tagged with that lecture. */
+  .layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:14px;align-items:start}
+  .steps{border:2px solid #222;background:#fff;position:sticky;top:10px}
+  .steps button{display:flex;gap:8px;width:100%;text-align:left;border:none;border-bottom:1px solid #bbb;background:#fff;font:inherit;padding:8px 10px;cursor:pointer}
+  .steps button.on{background:#222;color:#fff}
+  .steps .ck{width:16px;flex:none}
+  .stepbody{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(280px,1fr);gap:14px}
+  .stage{position:relative;height:380px;border:2px solid #222;background:#eee}
+  .stage .ph{position:absolute;inset:0;min-height:0}
+  #osd{position:absolute;left:0;top:0;width:100%;height:100%}
+  .finds a{display:inline-block;border:1.5px solid #222;padding:3px 8px;margin:2px;color:#222;text-decoration:none;font-size:14px}
+  .check{border:2px solid #222;background:#fff;padding:10px;margin-top:10px}
+  .check button.c{display:block;width:100%;text-align:left;border:1.5px solid #222;background:#fff;font:inherit;padding:6px 8px;margin:4px 0;cursor:pointer}
+  .check button.right{background:#222;color:#fff}.check button.wrong{text-decoration:line-through}
+  .why{border:1.5px solid #222;background:#f4f4f4;padding:6px 8px;margin-top:6px}
+  .navrow{display:flex;justify-content:space-between;margin-top:12px}
+  .pick{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+  .empty{color:#888;font-style:italic}
+</style>
+</head>
+<body>
+<script src="nav.js"></script>
+<main>
+  <p class="note" id="crumbs"></p>
+  <div class="pick" id="pick"></div>
+  <section id="mod"></section>
+  <div class="open-q">
+    <h3>Open questions</h3>
+    <ul>
+      <li>One module per lecture (this page), or one per group of lectures (anemias, leukemias, lymphomas)? Some slides repeat across lectures.</li>
+      <li>Should a module show only the structures and pathology from that lecture? Slide files do not yet say which pathology belongs to which lecture.</li>
+      <li>How long should a module take: 10 minutes, 20? That sets how many checks per slide.</li>
+      <li>Must a student pass the check to move on, or can they skip?</li>
+      <li>Who writes module intros: us, or faculty (Dr. Dedkov, Dr. Maykovich)?</li>
+    </ul>
+  </div>
+</main>
+<script>
+const LEC = new URLSearchParams(location.search).get('lecture') || '21-22';
+const KEY = 'histo-modules';
+let slides = [], step = 0, steps = [], answers = {}, osd = null;
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const store = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return {}; } };
+const save = s => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {} };
+const L = HEME_LECTURES.find(l => l[1] === LEC) || [0, LEC, LEC];
+
+loadHemeSlides().then(all => {
+  const withSlides = HEME_LECTURES.filter(l => all.some(s => (s.lectures || []).includes(l[1])));
+  pick.innerHTML = '<span class="note" style="align-self:center">Other modules:</span>' + withSlides.map(l => `<a class="btn" href="module.html?lecture=${l[1]}"${l[1] === LEC ? ' style="background:#222;color:#fff"' : ''}>${l[1]}</a>`).join('');
+  crumbs.innerHTML = `<a href="home.html">Home</a> / <a href="system.html">Heme/Onc</a> / Module: ${L[1]} ${L[2]}`;
+  slides = all.filter(s => (s.lectures || []).includes(LEC));
+  steps = [{ kind: 'intro' }, ...slides.map(s => ({ kind: 'slide', s, check: makeCheck(s) })), { kind: 'quiz' }];
+  render();
+});
+
+// one short check per slide: a written quiz item if there is one, else "which structure matches this description"
+function makeCheck(s){
+  const labels = s.regions.map(r => r.label);
+  const q = (s.quiz || [])[0];
+  if (q) { const r = s.regions.find(x => x.id === q.region) || {}; const ans = r.label || q.answer;
+    return { prompt: q.prompt, answer: ans, choices: shuffle([ans, ...shuffle(labels.filter(l => l !== ans)).slice(0, 3)]), why: q.why, region: q.region }; }
+  const r = s.regions.find(x => x.identify);
+  if (r) return { prompt: `Which structure looks like this: ${r.identify.charAt(0).toLowerCase() + r.identify.slice(1)}`, answer: r.label,
+    choices: shuffle([r.label, ...shuffle(labels.filter(l => l !== r.label)).slice(0, 3)]), why: r.function ? `What it does: ${r.function}` : '', region: r.id };
+  return null;
+}
+
+function render(){
+  if (osd) { osd.destroy(); osd = null; }
+  const done = store()[LEC] || [];
+  const nav = `<nav class="steps">${steps.map((st, i) => `<button class="${i === step ? 'on' : ''}" data-i="${i}"><span class="ck">${done.includes(i) ? '✓' : (i + 1) + '.'}</span>
+    ${st.kind === 'intro' ? 'What this covers' : st.kind === 'quiz' ? 'Quiz' : st.s.title}</button>`).join('')}</nav>`;
+  const st = steps[step]; let body = '';
+  if (st.kind === 'intro') body = `<div class="box"><h2 style="margin-top:0">${L[1]}: ${L[2]}</h2>
+    <p>After this lecture, walk its slides in order. Each slide has a few structures to find and one short check. A quiz closes it out.</p>
+    <p class="note">Module intro written for this lecture goes here (what the lecture taught, what to look for).</p>
+    ${slides.length ? `<p><b>${slides.length} ${slides.length === 1 ? 'slide' : 'slides'}:</b> ${slides.map(s => s.title).join(', ')}</p>` : '<p class="empty">No slides are tagged with this lecture yet.</p>'}</div>`;
+  if (st.kind === 'quiz') body = `<div class="box"><h2 style="margin-top:0">Quiz</h2><p>Every quiz item from this lecture's slides, with the why after each answer and a score at the end.</p>
+    <a class="btn" href="quiz.html?lecture=${encodeURIComponent(LEC)}">Start the quiz</a></div>`;
+  if (st.kind === 'slide') {
+    const s = st.s, c = st.check, a = answers[step];
+    body = `<div class="stepbody"><div><div class="stage">${s.image && s.image.file ? '<div id="osd"></div>' : `<div class="ph">${s.stain || ''} image of ${s.title} (placeholder)</div>`}</div>
+        <p class="note"><a href="slide.html?slide=${s.id}">Open the full viewer</a></p></div>
+      <div><h2 style="margin-top:0">${s.title}</h2><p>${s.summary || '<span class="empty">Summary goes here.</span>'}</p>
+        <b>Find these on the slide</b><div class="finds">${s.regions.map(r => `<a href="slide.html?slide=${s.id}#s=${r.id}" target="_blank">${r.label}</a>`).join('')}</div>
+        ${(s.pathology || []).length ? `<p class="note">Pathology on this slide: ${s.pathology.map(p => p.title).join(', ')}</p>` : ''}
+        ${c ? `<div class="check"><b>Quick check</b><p>${c.prompt}</p>${c.choices.map(x => `<button class="c" data-c="${x.replace(/"/g, '&quot;')}">${x}</button>`).join('')}<div id="cAfter"></div></div>`
+            : '<div class="check empty">Quick check goes here once this slide has write-ups or quiz items.</div>'}</div></div>`;
+  }
+  mod.innerHTML = `<div class="layout">${nav}<div>${body}<div class="navrow">${step ? '<button class="btn" id="prev">&larr; Back</button>' : '<span></span>'}
+    ${step < steps.length - 1 ? '<button class="btn" id="nxt">Next &rarr;</button>' : ''}</div></div></div>`;
+  mod.querySelectorAll('.steps button').forEach(b => b.onclick = () => { step = +b.dataset.i; render(); });
+  if (document.getElementById('prev')) prev.onclick = () => { step--; render(); };
+  if (document.getElementById('nxt')) nxt.onclick = () => { markDone(step); step++; render(); };
+  if (st.kind === 'slide') {
+    if (st.check) { const c = st.check;
+      const paint = () => { const p = answers[step]; if (p == null) return;
+        mod.querySelectorAll('.check button.c').forEach(b => { if (b.dataset.c === c.answer) b.classList.add('right'); else if (b.dataset.c === p) b.classList.add('wrong'); });
+        cAfter.innerHTML = `<p><b>${p === c.answer ? 'Correct.' : 'Not quite. It is ' + c.answer + '.'}</b></p>${c.why ? `<div class="why">${c.why}</div>` : ''}`; markDone(step); };
+      mod.querySelectorAll('.check button.c').forEach(b => b.onclick = () => { if (answers[step] == null) { answers[step] = b.dataset.c; paint(); } });
+      paint(); }
+    if (st.s.image && st.s.image.file) osd = OpenSeadragon({ element: document.getElementById('osd'), tileSources: `../images/${st.s.image.file}`,
+      showNavigationControl: false, maxZoomPixelRatio: 2.2 });
+  }
+}
+function markDone(i){ const s = store(); s[LEC] = [...new Set([...(s[LEC] || []), i])]; save(s);
+  const b = mod.querySelector(`.steps button[data-i="${i}"] .ck`); if (b) b.textContent = '✓'; }
+</script>
+</body>
+</html>

@@ -1,0 +1,105 @@
+{
+  "id": "heme-bone-marrow-normal",
+  "system": "heme-onc",
+  "title": "Bone marrow, normal",
+  "lectures": [
+    "04",
+    "15",
+    "16",
+    "17"
+  ],
+  "stain": "H&E and aspirate Wright-Giemsa",
+  "status": "stub",
+  "owner": null,
+  "reviewed_by": [],
+  "image": {
+    "file": null,
+    "source": null,
+    "license": null,
+    "microns_per_pixel": null,
+    "objective": null
+  },
+  "summary": "",
+  "regions": [
+    {
+      "id": "megakaryocyte",
+      "label": "Megakaryocyte",
+      "box": null,
+      "outline": null,
+      "part_of": "",
+      "identify": "",
+      "function": ""
+    },
+    {
+      "id": "erythroid-precursors",
+      "label": "Erythroid precursors",
+      "box": null,
+      "outline": null,
+      "part_of": "",
+      "identify": "",
+      "function": ""
+    },
+    {
+      "id": "myeloid-precursors",
+      "label": "Myeloid precursors",
+      "box": null,
+      "outline": null,
+      "part_of": "",
+      "identify": "",
+      "function": ""
+    },
+    {
+      "id": "adipocyte",
+      "label": "Adipocyte",
+      "box": null,
+      "outline": null,
+      "part_of": "",
+      "identify": "",
+      "function": ""
+    },
+    {
+      "id": "sinusoid",
+      "label": "Sinusoid",
+      "box": null,
+      "outline": null,
+      "part_of": "",
+      "identify": "",
+      "function": ""
+    },
+    {
+      "id": "plasma-cell",
+      "label": "Plasma cell",
+      "box": null,
+      "outline": null,
+      "part_of": "",
+      "identify": "",
+      "function": ""
+    }
+  ],
+  "pathology": [
+    {
+      "id": "hypocellular-marrow-aplastic-anemia",
+      "title": "Hypocellular marrow (aplastic anemia)",
+      "compare_to": null,
+      "image": null,
+      "key_features": ""
+    },
+    {
+      "id": "hypercellular-marrow-myeloproliferative-neoplasm",
+      "title": "Hypercellular marrow (myeloproliferative neoplasm)",
+      "compare_to": null,
+      "image": null,
+      "key_features": ""
+    },
+    {
+      "id": "myelofibrosis",
+      "title": "Myelofibrosis",
+      "compare_to": null,
+      "image": null,
+      "key_features": ""
+    }
+  ],
+  "stains": [],
+  "quiz": [],
+  "sources_consulted": []
+}
