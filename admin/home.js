@@ -16,9 +16,10 @@ Admin.home = (() => {
     const card = (href, sec, icon, n, k, d) => `<a href="${href}" data-sec="${sec}"${n ? '' : ' class="zero"'}><span class="itile" aria-hidden="true"><i data-lucide="${icon}"></i></span>
       <span class="n">${n}</span><span class="k">${k}</span><span class="d">${d}</span></a>`;
     // structures with a spot that faculty have not answered yet (region key "check", saved from the slide page)
-    const todo = []; slides.forEach(s => (s.regions || []).forEach(r => {
-      const placed = (r.shapes || []).some(x => x.status === 'accepted'), ck = r.extra && r.extra.check && r.extra.check.verdict;
-      if (placed && !ck) todo.push([s.id, r.key]); }));
+    // on any slide with at least one marked structure, every structure is asked: marked ones checked, unmarked ones "please find one"
+    const todo = []; slides.forEach(s => { const R = s.regions || [];
+      if (!R.some(r => (r.shapes || []).some(x => x.status === 'accepted'))) return;
+      R.forEach(r => { if (!(r.extra && r.extra.check && r.extra.check.verdict)) todo.push([s.id, r.key]); }); });
     // the guided check (wireframe/slide.html &task=check) walks the slides in this order: the Aperio scans first
     const per = {}; todo.forEach(([id]) => per[id] = (per[id] || 0) + 1);
     const order = Object.keys(per).sort((a, b) => (b.includes('aperio') - a.includes('aperio')) || a.localeCompare(b));

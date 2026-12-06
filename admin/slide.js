@@ -70,7 +70,7 @@ Admin.slide = (() => {
   const placedR = r => !!(r.box || (r.outline && r.outline.length) || (r.examples || []).some(e => e.box || (e.outline && e.outline.length)));
   // the spot to show: the main one, else the first example
   const spotOf = r => r.box || (r.outline && r.outline.length) ? r : (r.examples || []).find(e => e.box || (e.outline && e.outline.length)) || r;
-  const VERD = { ok: ['Looks right', 'check'], fix: ['Needs a fix', 'wrench'], unsure: ['Not sure', 'help-circle'] };
+  const VERD = { ok: ['Looks right', 'check'], fix: ['Needs a fix', 'wrench'], unsure: ['Not sure', 'help-circle'], found: ['Found and drawn', 'check'], absent: ['Not on this slide', 'x'] };
   function checkChip(r){ const v = r.check && VERD[r.check.verdict];
     return placedR(r) ? `<span class="ck-chip ck-${v ? r.check.verdict : 'none'}" title="${v ? 'Faculty: ' + v[0] : 'Not checked yet'}">${v ? v[0] : 'To check'}</span>` : ''; }
   function checkBox(r){ const c = r.check || {}, who = c.by ? ` by ${esc(c.by)}${c.at ? ', ' + when(c.at) : ''}` : '';

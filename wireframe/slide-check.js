@@ -7,7 +7,7 @@ window.CHECK = (() => {
   const Q = new URLSearchParams(location.search);
   const on = Q.get('task') === 'check';
   const C = { k: 0, items: [], slides: null, fix: false, issues: new Set(), redrawn: false, msg: '', end: false, ex: 0 };
-  const VERD = { ok: 'Looks right', fix: 'Needs a fix', unsure: 'Not sure' };
+  const VERD = { ok: 'Looks right', fix: 'Needs a fix', unsure: 'Not sure', found: 'Found and drawn', absent: 'Not on this slide' };
   const ISSUES = [['wrong', 'This is not that structure'], ['edge', 'The line does not follow its edge'],
     ['text', 'The "Look for" text is wrong'], ['better', 'There is a clearer example elsewhere'], ['other', 'Something else']];
   const E = v => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -53,6 +53,8 @@ window.CHECK = (() => {
   function start(){
     css(); document.body.classList.add('checking');
     renderPage = render;                                               // slide.html calls renderPage by name everywhere
+    const st0 = setSt;                                                 // drawing hints go to the hidden edit bar: show them in the card
+    setSt = t => { st0(t); if (/too short|needs at least|^Line:|^Draw:/.test(t)) { C.msg = (/too short|needs at least/.test(t) ? '!' : '') + t; render(); } };
     const b = document.getElementById('modeBtn');
     b.textContent = 'Leave the check'; b.title = 'Back to the normal slide page';
     b.onclick = () => { const u = new URL(location.href); u.searchParams.delete('task'); u.hash = ''; location.href = u.toString(); };
@@ -60,7 +62,8 @@ window.CHECK = (() => {
   // called once the image is open
   async function begin(hash){
     C.begun = true;
-    C.items = R.map((r, i) => i).filter(i => exs(R[i]).length);
+    // every structure: marked ones get checked, unmarked ones become "please find one" asks
+    C.items = D.image && D.image.file ? R.map((r, i) => i) : [];
     const m = (hash || '').match(/s=([\w-]+)/), want = m ? C.items.findIndex(i => R[i].id === m[1]) : -1;
     C.k = want >= 0 ? want : Math.max(0, C.items.findIndex(i => !checked(R[i])));
     C.end = C.items.length > 0 && C.items.every(i => checked(R[i])) && want < 0;
@@ -73,7 +76,8 @@ window.CHECK = (() => {
       const { data, error } = await c.from('atlas_slides').select('id, title, regions:atlas_regions(key, extra, shapes:atlas_shapes(status))');
       if (error) throw error;
       C.slides = data.map(s => { const P = (s.regions || []).filter(r => (r.shapes || []).some(x => x.status === 'accepted'));
-        return { id: s.id, title: s.title, n: P.length, left: P.filter(r => !(r.extra && r.extra.check && r.extra.check.verdict)).length }; })
+        const A = s.regions || [];
+        return { id: s.id, title: s.title, n: P.length, left: P.length ? A.filter(r => !(r.extra && r.extra.check && r.extra.check.verdict)).length : 0 }; })
         .filter(s => s.n)
         .sort((a, b) => (b.id.includes('aperio') - a.id.includes('aperio')) || a.id.localeCompare(b.id));   // the Aperio scans first
       render();
@@ -83,11 +87,12 @@ window.CHECK = (() => {
 
   // show structure C.k alone on the slide, zoomed to it
   function show(){
-    C.fix = false; C.issues = new Set(); C.redrawn = false; C.ex = 0;
+    C.fix = false; C.issues = new Set(); C.redrawn = false; C.ex = 0; C.finding = false;
     labelsOn.clear(); markersOn.clear();
     if (C.end || !C.items.length) { sel = null; render(); if (osd) { osd.viewport.goHome(); update(); } return; }
     const i = C.items[C.k], c = R[i].check;
     if (c && c.verdict === 'fix') { C.issues = new Set(c.issues || []); }
+    if (!exs(R[i]).length) { C.finding = true; sel = i; selEx = 0; renderPage(); if (osd) { osd.viewport.goHome(); update(); } return; }
     pick(i, 0); render();
   }
   function go(k, keep){ if (!keep) C.msg = ''; noteDraft = null; C.end = false; C.k = Math.min(Math.max(k, 0), C.items.length - 1); show(); }
@@ -102,6 +107,7 @@ window.CHECK = (() => {
     if (!C.begun) { b.innerHTML = '<div class="ck"><p class="note">Loading the slide...</p></div>'; return; }
     if (!C.items.length && !C.end) { b.innerHTML = `<div class="ck">${where()}<p>No structure is marked on this slide yet, so there is nothing to check here.</p>${slideNav()}</div>`; wire(b); return; }
     if (C.end) { b.innerHTML = `<div class="ck">${where()}${endHTML()}${listHTML()}</div>`; wire(b); return; }
+    if (C.finding) { b.innerHTML = `<div class="ck">${where()}${findHTML()}${listHTML()}${foot()}</div>`; wire(b); return; }
     const i = C.items[C.k], r = R[i], n = exs(r).length, c = r.check || {}, done = C.items.filter(j => checked(R[j])).length;
     const size = spotSize(exs(r)[selEx]);
     b.innerHTML = `<div class="ck">${where()}
@@ -119,8 +125,23 @@ window.CHECK = (() => {
       ${C.msg ? `<div class="msg ${C.msg.startsWith('!') ? 'err' : 'ok'}">${E(C.msg.replace(/^!/, ''))}</div>` : ''}
       <div class="navrow"><button class="btn" data-go="-1" ${C.k ? '' : 'disabled'}>&lsaquo; Previous</button><button class="btn" data-go="skip">Skip for now &rsaquo;</button></div>
       ${listHTML()}
-      <div class="foot">Answers save to the database as you go. <a href="#" data-full>Open the full editor</a> to change anything else on this slide.</div></div>`;
+      ${foot()}</div>`;
     wire(b);
+  }
+  const foot = () => `<div class="foot">Answers save to the database as you go. <a href="#" data-full>Open the full editor</a> to change anything else on this slide.</div>`;
+  function findHTML(){
+    const r = R[C.items[C.k]], c = r.check || {}, done = C.items.filter(j => checked(R[j])).length;
+    return `<h3><span class="num">${C.k + 1}</span>${E(r.label)}</h3>
+      <p class="how">Structure ${C.k + 1} of ${C.items.length} on this slide (${done} answered).</p>
+      <div class="look"><b>Please find one.</b> Claude could not find a clear example of ${E(r.label.toLowerCase())} on this slide, or could not see its border well enough to draw it. If you can find one, draw around it; that example is what the model learns from.
+        <div style="margin-top:6px"><b>Look for:</b> ${r.identify ? E(r.identify) : '<i>No description written yet.</i>'}</div></div>
+      ${c.verdict ? `<p class="note">Answered before: <b>${VERD[c.verdict] || c.verdict}</b>${c.by ? ' by ' + E(c.by) : ''}. Answering again replaces it.</p>` : ''}
+      <div class="fixtools"><button class="btn" data-t="add">Draw around one</button><button class="btn" data-t="addline">Draw it as a line</button></div>
+      <p class="note" style="margin:0 0 8px">Pan and zoom to find it first. Then drag around it like a marker and let go (a line stays open; double-click to finish).</p>
+      <label><b>A note, if it helps</b> (optional)<textarea data-note>${E(noteDraft != null ? noteDraft : '')}</textarea></label>
+      ${C.msg ? `<div class="msg ${C.msg.startsWith('!') ? 'err' : 'ok'}">${E(C.msg.replace(/^!/, ''))}</div>` : ''}
+      <div class="verd" style="margin-top:8px">${C.redrawn ? '<button data-v="found">Save and go to the next structure</button>' : ''}<button data-v="absent">I can't find one on this slide</button><button data-v="unsure">Not sure</button></div>
+      <div class="navrow"><button class="btn" data-go="-1" ${C.k ? '' : 'disabled'}>&lsaquo; Previous</button><button class="btn" data-go="skip">Skip for now &rsaquo;</button></div>`;
   }
   function fixHTML(r){
     return `<div class="fixbox"><b>What is wrong?</b> (tick all that fit)
@@ -138,7 +159,7 @@ window.CHECK = (() => {
   }
   function listHTML(){
     return `<b>On this slide</b><ul class="list">${C.items.map((i, k) => { const v = R[i].check && R[i].check.verdict;
-      return `<li><button data-k="${k}" class="${!C.end && k === C.k ? 'cur' : ''}"><span class="n">${k + 1}</span>${E(R[i].label)}<span class="st ${v || ''}">${v ? VERD[v] : 'To check'}</span></button></li>`; }).join('')}</ul>`;
+      return `<li><button data-k="${k}" class="${!C.end && k === C.k ? 'cur' : ''}"><span class="n">${k + 1}</span>${E(R[i].label)}<span class="st ${v === 'found' ? 'ok' : v === 'absent' ? 'unsure' : v || ''}">${v ? VERD[v] || v : exs(R[i]).length ? 'To check' : 'Find one'}</span></button></li>`; }).join('')}</ul>`;
   }
   function endHTML(){
     const v = D.review || {};
@@ -162,8 +183,8 @@ window.CHECK = (() => {
       if (v === 'fix') { C.fix = !C.fix; render(); return; } save(v); });
     b.querySelectorAll('[data-iss]').forEach(x => x.onchange = () => { x.checked ? C.issues.add(x.dataset.iss) : C.issues.delete(x.dataset.iss); });
     b.querySelectorAll('[data-t]').forEach(x => x.onclick = () => { keepNote(b); const t = x.dataset.t;
-      if (t === 'redo') startTrace(false, false); else if (t === 'line') startTrace(false, true); else startTrace(true, false);
-      C.msg = t === 'line' ? 'Draw the line on the slide now.' : 'Draw on the slide now.'; render(); });
+      if (t === 'redo') startTrace(false, false); else if (t === 'line') startTrace(false, true); else startTrace(true, t === 'addline');
+      C.msg = /line/.test(t) ? 'Draw the line on the slide now.' : 'Draw on the slide now.'; render(); });
     b.querySelectorAll('[data-save]').forEach(x => x.onclick = () => save('fix'));
     b.querySelectorAll('[data-go]').forEach(x => x.onclick = () => x.dataset.go === 'skip' ? (C.k + 1 < C.items.length ? go(C.k + 1) : next()) : go(C.k - 1));
     b.querySelectorAll('[data-k]').forEach(x => x.onclick = () => go(+x.dataset.k));
@@ -187,7 +208,7 @@ window.CHECK = (() => {
     if (verdict === 'fix' && !C.issues.size && !note && !C.redrawn) { C.msg = '!Tick what is wrong, redraw it, or write a few words, then save.'; render(); return; }
     const prev = r.check;
     r.check = Object.assign({ verdict, by: clean(who()), at: new Date().toISOString() },
-      verdict === 'fix' ? { issues: [...C.issues], redrawn: C.redrawn } : {}, note && verdict !== 'ok' ? { note } : {});
+      verdict === 'fix' ? { issues: [...C.issues], redrawn: C.redrawn } : {}, verdict === 'found' ? { redrawn: true } : {}, note && verdict !== 'ok' ? { note } : {});
     C.msg = 'Saving...'; render();
     try { const m = await persist(`Faculty check: ${r.label}, ${VERD[verdict].toLowerCase()}`);
       syncSlide(); C.msg = m || `Saved: ${r.label}, ${VERD[verdict].toLowerCase()}.`; next(); }
@@ -205,7 +226,8 @@ window.CHECK = (() => {
   // the pen finished (open: true for a line, false for an outline) or was cancelled (null)
   function traced(open){
     if (open === null) { C.msg = 'Drawing cancelled.'; render(); return; }
-    C.redrawn = true; C.fix = true; if (!C.issues.size) C.issues.add('edge');
+    C.redrawn = true;
+    if (!C.finding) { C.fix = true; if (!C.issues.size) C.issues.add('edge'); }
     C.msg = `Your ${open ? 'line' : 'outline'} is in. Add a note if it helps, then save.`;
     labelsOn.clear(); markersOn.clear(); labelsOn.add(R[sel].id); markersOn.add(R[sel].id); update(); render();
   }
