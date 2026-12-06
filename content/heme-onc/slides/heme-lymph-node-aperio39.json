@@ -89,15 +89,12 @@
     {
       "id": "high-endothelial-venule",
       "label": "High endothelial venule",
-      "box": [
-        0.49776,
-        0.30762,
-        0.003333,
-        0.00175
-      ],
+      "box": null,
       "part_of": "Postcapillary venules of the paracortex.",
       "identify": "Small venules lined by plump cuboidal endothelial cells instead of flat ones, often with lymphocytes caught crossing the wall.",
-      "function": "Main door for blood lymphocytes into the node: naive B and T cells bind the specialized endothelium (L-selectin on the lymphocyte) and migrate through it."
+      "function": "Main door for blood lymphocytes into the node: naive B and T cells bind the specialized endothelium (L-selectin on the lymphocyte) and migrate through it.",
+      "outline": null,
+      "examples": []
     },
     {
       "id": "medullary-cords",
@@ -211,33 +208,12 @@
       "id": "high-endothelial-cell",
       "label": "High endothelial cell",
       "parent": "high-endothelial-venule",
-      "box": [
-        0.49933,
-        0.30853,
-        0.001238,
-        0.00065
-      ],
+      "box": null,
       "part_of": "The wall of a high endothelial venule in the paracortex.",
       "identify": "Plump, cube-shaped lining cells with an oval, pale nucleus that bulge into the lumen, unlike the flat endothelium of other vessels.",
       "function": "Carries adhesion molecules that let naive lymphocytes stick and leave the blood to enter the node.",
-      "examples": [
-        {
-          "box": [
-            0.40854,
-            0.47847,
-            0.00308,
-            0.00324
-          ]
-        },
-        {
-          "box": [
-            0.41021,
-            0.48321,
-            0.00308,
-            0.00324
-          ]
-        }
-      ]
+      "examples": [],
+      "outline": null
     }
   ],
   "pathology": [
