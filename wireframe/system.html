@@ -26,6 +26,8 @@
   .lec>header{display:flex;gap:10px;align-items:center;padding:8px 10px;border-bottom:1.5px solid #222;flex-wrap:wrap}
   .lec>header b{margin-right:auto}
   .lec .body{padding:10px;display:flex;gap:8px;flex-wrap:wrap}
+  .lec.target{outline:3px solid #222;outline-offset:2px}
+  html.ui .lec.target{outline-color:var(--sec-lectures-glow)}
   .lec .body a.s{border:1.5px solid #222;padding:4px 8px;text-decoration:none;color:#222;font-size:14px}
   .wk{font-size:13px;text-transform:uppercase;letter-spacing:.08em;margin:16px 0 6px;color:#555}
   .path{columns:2 280px;column-gap:24px}
@@ -121,12 +123,14 @@ function render(){
     for (const [w, num, title] of LECTURES) {
       if (w !== wk) { html += `<div class="wk">Week ${w}</div>`; wk = w; }
       const here = S.filter(s => (s.lectures || []).includes(num)), m = SUPA ? modFor(num) : null;
-      html += `<div class="lec"${here.length ? '' : ' style="opacity:.5"'}><header><span class="note">${num}</span><b>${title}</b>
+      html += `<div class="lec" id="lec-${num}"${here.length ? '' : ' style="opacity:.5"'}><header><span class="note">${num}</span><b>${title}</b>
         ${!here.length ? '<span class="note">No histology</span>' : !SUPA ? `<a class="btn" href="module.html?system=${SYSTEM}&lecture=${num}">After-lecture module</a>`
           : m ? `<a class="btn" href="${modLink(m)}">After-lecture module</a>` : ''}</header>
         ${here.length ? `<div class="body">${here.map(s => `<a class="s" href="${link(s.id)}">${s.title}</a>`).join('')}</div>` : ''}</div>`;
     }
     view.innerHTML = edRow('lectures') + (html || '<p class="empty">The lecture list for this system is not posted yet.</p>');
+    const at = location.hash.startsWith('#lec-') && document.getElementById(decodeURIComponent(location.hash.slice(1)));   // from search (#68)
+    if (at && !render.jumped) { render.jumped = true; at.classList.add('target'); at.scrollIntoView({ block: 'center' }); }
   }
   if (tab === 'path') {
     const rows = S.filter(s => (s.pathology || []).length).map(s => `<div><b>${s.title}</b><ul>${s.pathology.map(p =>

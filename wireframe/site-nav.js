@@ -13,6 +13,8 @@
     t = localStorage.getItem(KEY);
   } catch (e) { /* storage blocked: default look */ }
   const theme = window.ATLAS_THEME = t === 'wire' ? 'wire' : 'ui';
+  // search (#68) in both looks: atlas-search.js wires the top bar's search box and the / shortcut
+  if (!document.querySelector('script[src="atlas-search.js"]')) { const s = document.createElement('script'); s.src = 'atlas-search.js'; document.head.append(s); }
   if (theme === 'wire') return;
   document.documentElement.classList.add('ui');
   if (!document.documentElement.dataset.sec) document.documentElement.dataset.sec = { home: 'slides', system: 'slides', slide: 'slides', module: 'modules',
@@ -32,7 +34,7 @@
     const search = b.querySelector('.search');
     b.innerHTML = `<a class="brand" href="home.html"><b>Histology Atlas</b><span>CMSRU</span></a>
       <nav class="links" aria-label="Atlas">${LINKS.map(([p, l, h]) => `<a href="${h}" data-sec="${SEC[p]}"${p === page || (p === 'home' && page === 'system') ? ' aria-current="page"' : ''}>${l}</a>`).join('')}</nav>`;
-    if (search) { search.placeholder = 'Search a structure or slide'; b.append(search); }
+    if (search) { search.placeholder = 'Search structures, slides, diseases'; b.append(search); }
     b.insertAdjacentHTML('beforeend', '<a class="quiet" href="sitemap.html">Site map</a><a class="quiet" href="../admin/login.html">Faculty</a>');
     b.classList.add('built');
   }

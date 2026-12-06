@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Search (wireframe)</title>
+<link rel="stylesheet" href="shell.css">
+<script src="site-nav.js"></script>
+<script src="atlas-config.js"></script><script src="atlas-data.js"></script><script src="atlas-search.js"></script>
+<style>
+  /* #68. Every match for search.html?q=..., grouped by kind, with a tab per kind. Styles live in atlas-search.css. */
+  .sr-sum{margin:0 0 4px}
+  .sr-form{display:flex;gap:8px;max-width:640px;margin:10px 0 8px}
+  .sr-form input{flex:1 1 auto;min-width:0;border:2px solid #222;padding:8px 12px;font:inherit}
+  html.ui .sr-form input{border:1px solid var(--field);border-radius:var(--r);background:var(--paper-raised);font:16px var(--sans);min-height:40px}
+  html.ui .sr-form .btn{min-height:40px}
+</style>
+</head>
+<body>
+<script src="nav.js"></script>
+<main>
+  <p class="note"><a href="home.html">Home</a> / Search</p>
+  <h1 style="margin:0 0 4px" id="title">Search</h1>
+  <form class="sr-form" action="search.html" role="search">
+    <input type="search" name="q" id="q" data-atlas-search aria-label="Search the atlas" placeholder="Search structures, slides, diseases, modules, lectures">
+    <button class="btn" type="submit">Search</button>
+  </form>
+  <p class="note sr-sum" id="sum">Loading...</p>
+  <div class="sr-tabs" role="tablist" aria-label="Kind of result" id="tabs" hidden></div>
+  <div id="out" role="tabpanel" aria-labelledby="title"></div>
+</main>
+<script>
+const QS = new URLSearchParams(location.search), Q = (QS.get('q') || '').trim();
+const S = window.AtlasSearch, E = S.esc, TYPES = [['all', 'All'], ...S.TYPES];
+let tab = TYPES.some(([t]) => t === QS.get('type')) ? QS.get('type') : 'all', ALL = [];
+const sum = document.getElementById('sum'), tabs = document.getElementById('tabs'), out = document.getElementById('out');
+
+function item(e) {
+  const snip = e.body && S.fold(e.body).includes(S.fold(Q).split(/\s+/)[0]) ? `<span class="snip">${S.hl(S.clip(e.body, 180), Q)}</span>` : '';
+  return `<a class="sr-item" href="${E(e.href)}" data-type="${e.t}"><b>${S.hl(e.name, Q)}</b>${e.ctx ? `<span class="ctx">${E(e.ctx)}</span>` : ''}${snip}</a>`;
+}
+function render() {
+  const count = t => t === 'all' ? ALL.length : ALL.filter(e => e.t === t).length;
+  tabs.hidden = !ALL.length;
+  tabs.innerHTML = TYPES.map(([t, label]) => `<button role="tab" id="tab-${t}" data-t="${t}" aria-selected="${t === tab}" tabindex="${t === tab ? 0 : -1}"`
+    + `${count(t) ? '' : ' disabled'}>${label}<span class="n">${count(t)}</span></button>`).join('');
+  out.setAttribute('aria-labelledby', 'tab-' + tab);
+  if (!ALL.length) return;
+  const groups = S.TYPES.filter(([t]) => tab === 'all' || t === tab).map(([t, label]) => [label, ALL.filter(e => e.t === t)]).filter(([, l]) => l.length);
+  out.innerHTML = groups.map(([label, l]) => `<section class="sr-list">${tab === 'all' ? `<h2>${label} (${l.length})</h2>` : ''}${l.map(item).join('')}</section>`).join('');
+}
+function choose(t, focus) {
+  tab = t; const u = new URL(location.href); t === 'all' ? u.searchParams.delete('type') : u.searchParams.set('type', t);
+  try { history.replaceState(null, '', u); } catch (e) { /* file:// */ }
+  render(); if (focus) document.getElementById('tab-' + t).focus();
+}
+tabs.addEventListener('click', e => { const b = e.target.closest('button[data-t]'); if (b && !b.disabled) choose(b.dataset.t); });
+tabs.addEventListener('keydown', e => {   // Left and Right move between the tabs that have results
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  const on = [...tabs.querySelectorAll('button:not([disabled])')].map(b => b.dataset.t), i = on.indexOf(tab);
+  e.preventDefault(); choose(on[(i + (e.key === 'ArrowRight' ? 1 : on.length - 1)) % on.length], true);
+});
+
+document.getElementById('q').value = Q;   // the page's own box: works when the top bar hides its box (narrow screens)
+if (!Q) document.getElementById('q').focus();
+document.addEventListener('DOMContentLoaded', () => { const box = document.querySelector('.topbar .search'); if (box && Q) box.value = Q; });
+if (!Q) {
+  sum.textContent = 'Type in the search box at the top of any page (or press /) to find a structure, slide, disease, module or lecture.';
+} else {
+  document.title = `Search: ${Q} (wireframe)`;
+  document.getElementById('title').textContent = `Results for "${Q}"`;
+  S.load().then(idx => {
+    ALL = S.search(idx, Q);
+    if (!ALL.some(e => e.t === tab) && tab !== 'all') tab = 'all';
+    sum.textContent = ALL.length ? `${ALL.length} ${ALL.length === 1 ? 'result' : 'results'}, best first in each group.`
+      : `Nothing matches "${Q}". Try fewer words, another spelling, or the name of a structure, a slide, a disease or a lecture.`;
+    render();
+  }).catch(() => { sum.textContent = 'Search could not load. Check the connection and try again in a minute.'; });
+}
+</script>
+</body>
+</html>

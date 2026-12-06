@@ -355,8 +355,11 @@ function init(d){
   // views: whole image, then each structure that has a box
   buildViews();
   renderPage(); showDone();
+  if (/^#(.*&)?pathology\b/.test(HASH0) && !CHECK.on) { page = 1; renderPage(); }   // from search (#68): a disease opens the Pathology list
   const img = d.image || {};
-  if (!img.file) { $('osd').insertAdjacentHTML('beforeend', `<div class="noimg ph">No image yet for this slide. The write-up and structure list still work.</div>`); return; }
+  if (!img.file) { $('osd').insertAdjacentHTML('beforeend', `<div class="noimg ph">No image yet for this slide. The write-up and structure list still work.</div>`);
+    const m = HASH0.match(/s=([\w-]+)/), i = m ? R.findIndex(r => r.id === m[1]) : -1; if (i >= 0 && !CHECK.on) pick(i);   // #s= with no image: open its write-up
+    return; }
   mpp = img.microns_per_pixel || 0.5;
   $('credit').textContent = `${img.license}. ${img.source.split(',').slice(0,2).join(',')}`;
   osd = OpenSeadragon({ element: $('osd'), tileSources: `../images/${img.file}`, prefixUrl: 'https://cdnjs.cloudflare.com/ajax/libs/openseadragon/4.1.0/images/',
