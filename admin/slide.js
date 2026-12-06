@@ -2,7 +2,7 @@
 // and tabs for Structures, Write-ups, Quiz and History. Reads atlas_get_slide (staff also get ai_drafts) and the
 // atlas_slides row; writes only status and visibility, through the same calls as the library.
 Admin.slide = (() => {
-  const { $, esc, icons, when, ok, say, STATUSES, chip, visSwitch, thumb, color, mini } = Admin;
+  const { $, esc, icons, when, ok, say, STATUSES, chip, visSwitch, thumb, color, mini, tissue } = Admin;
   let G = null, ID = '', doc = null, row = null, sysTitle = '', cur = 0, tab = 'structures', changeStatus = null, wantRegion = '';
   const ED = () => Admin.canEdit(G.profile);
   const editorUrl = (id, region) => `../wireframe/slide.html?slide=${encodeURIComponent(id)}&mode=edit&backend=supabase${region ? '#s=' + encodeURIComponent(region) : ''}`;
@@ -38,8 +38,11 @@ Admin.slide = (() => {
       return `<li data-i="${i}" role="button" tabindex="0"${i === cur ? ' class="on" aria-current="true"' : ''} style="padding-left:${12 + depth(r) * 18}px;--sw:${color(r, i)}">
         ${Admin.swatch(color(r, i), i + 1)}<span class="grow"><b>${esc(r.label || r.id)}</b>
         <span class="note">${r.box || r.outline ? 'Placed' : 'Not placed yet'}${(r.examples || []).length ? `, ${r.examples.length} more ${r.examples.length === 1 ? 'example' : 'examples'}` : ''}</span></span>
-        ${d ? `<span class="sec-chip" data-sec="drafts" title="AI drafts waiting">${d} AI</span>` : ''}</li>`; }).join('')
+        ${d ? `<span class="sec-chip" data-sec="drafts" title="AI drafts waiting">${d} AI</span>` : ''}${checkChip(r)}</li>`; }).join('')
       : '<li class="empty">No structures on this slide yet. Add them in the zoom editor.</li>';
+    const placed = rs.filter(placedR), done = placed.filter(r => r.check && r.check.verdict);
+    $('sProg').innerHTML = placed.length ? `<b>${done.length} of ${placed.length}</b> structures checked by faculty`
+      + (done.length < placed.length ? '' : '. All done, thank you.') : '';
     if ($('sDots')) $('sDots').innerHTML = rs.slice(0, 8).map((r, i) => `<i style="background:${color(r, i)}"></i>`).join('');
     $('sList').querySelectorAll('li[data-i]').forEach(li => {
       const go = () => { cur = +li.dataset.i; structures(); };
@@ -52,12 +55,49 @@ Admin.slide = (() => {
     $('sDetail').style.setProperty('--sw', color(r, cur));
     $('sDetail').innerHTML = `<div class="edhead" style="border:none;padding:0;margin-bottom:14px">${Admin.swatch(color(r, cur), cur + 1)}
         <h2>${esc(r.label || r.id)}</h2>${ED() ? `<a class="btn sm" href="${editorUrl(ID, r.id)}"><i data-lucide="crosshair"></i>Edit placement in zoom editor</a>` : ''}</div>
-      <div style="display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:20px;align-items:start">
+      <div style="display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start">
         <dl>${dd('Part of', r.part_of)}${dd('How to identify', r.identify)}${dd('What it does', r.function)}
           <dt>Inside</dt><dd>${par ? esc(par.label || par.id) : '<span class="empty">Top level</span>'}</dd>
           <dt>Id</dt><dd><span class="mono">${esc(r.id)}</span></dd></dl>
-        <div>${mini(r.box, r.outline, color(r, cur))}<p class="note" style="margin:6px 0 0">Where it was placed, on the whole slide.</p></div></div>`;
+        <div>${placedR(r) ? `<a class="peek" href="${editorUrl(ID, r.id)}" title="Open in the zoom editor">${tissue(doc.image, r.box, r.outline, color(r, cur), r.label || r.id)}</a>
+          <p class="note" style="margin:6px 0 0">${r.outline && r.outline.length ? 'The outline on the slide.' : 'Only a rough box so far, no outline.'} Click to zoom in.</p>`
+          : `${mini(r.box, r.outline, color(r, cur))}<p class="note" style="margin:6px 0 0">Not placed yet.</p>`}</div></div>
+      ${placedR(r) ? checkBox(r) : ''}`;
+    wireCheck(r);
     icons();
+  }
+  // ---- faculty check: one answer per structure, saved on the structure (region key "check") ----
+  const placedR = r => !!(r.box || (r.outline && r.outline.length));
+  const VERD = { ok: ['Looks right', 'check'], fix: ['Needs a fix', 'wrench'], unsure: ['Not sure', 'help-circle'] };
+  function checkChip(r){ const v = r.check && VERD[r.check.verdict];
+    return placedR(r) ? `<span class="ck-chip ck-${v ? r.check.verdict : 'none'}" title="${v ? 'Faculty: ' + v[0] : 'Not checked yet'}">${v ? v[0] : 'To check'}</span>` : ''; }
+  function checkBox(r){ const c = r.check || {}, who = c.by ? ` by ${esc(c.by)}${c.at ? ', ' + when(c.at) : ''}` : '';
+    if (!ED()) return `<div class="ck-box"><b>Faculty check</b><p class="note">${c.verdict ? esc(VERD[c.verdict][0]) + who : 'Not checked yet.'}${c.note ? ': ' + esc(c.note) : ''}</p>
+      <p class="note">Your account can read but not save. Ask Caleb to make you an Editor to answer.</p></div>`;
+    return `<div class="ck-box"><b>Is this structure labeled and outlined correctly?</b>
+      <p class="note">Check the name, the tissue it sits on and whether the outline follows its edge. ${c.verdict ? `Last answer: ${esc(VERD[c.verdict][0])}${who}.` : ''}</p>
+      <div class="ck-acts">${Object.entries(VERD).map(([k, [t, ic]]) => `<button class="btn sm${c.verdict === k ? ' primary' : ''}" data-ck="${k}"><i data-lucide="${ic}"></i>${t}</button>`).join('')}</div>
+      <textarea id="ckNote" rows="2" placeholder="Optional note: what is wrong, or where a better example is">${esc(c.note || '')}</textarea>
+      <p class="note">Saving moves you to the next structure that has not been checked. To fix an outline yourself, use Edit placement in zoom editor.</p></div>`;
+  }
+  function wireCheck(r){
+    $('sDetail').querySelectorAll('[data-ck]').forEach(b => b.onclick = () => saveCheck(r, b.dataset.ck, b));
+  }
+  async function saveCheck(r, verdict, btn){
+    const note = ($('ckNote') && $('ckNote').value.trim()) || '';
+    if (note.includes('\u2014')) { say('Please use a comma or period instead of a long dash in the note.', 'warn'); return; }
+    $('sDetail').querySelectorAll('[data-ck]').forEach(x => { x.disabled = true; });
+    const by = G.profile.display_name || G.profile.username || 'faculty';
+    const out = JSON.parse(JSON.stringify(doc)); (out.regions || []).forEach(x => { delete x.ai_drafts; });
+    const t = out.regions.find(x => x.id === r.id); t.check = { verdict, note, by, at: new Date().toISOString() };
+    try {
+      await Atlas.saveSlide(out, `Faculty check: ${r.label || r.id}, ${VERD[verdict][0].toLowerCase()}`);
+      say(`Saved: ${r.label || r.id}, ${VERD[verdict][0].toLowerCase()}.`, 'ok');
+      const rs = regions(), next = rs.findIndex((x, i) => i > cur && placedR(x) && !(x.check && x.check.verdict) && x.id !== r.id);
+      const any = next >= 0 ? next : rs.findIndex(x => placedR(x) && !(x.check && x.check.verdict) && x.id !== r.id);
+      if (any >= 0) cur = any;
+      await load();
+    } catch (e) { $('sDetail').querySelectorAll('[data-ck]').forEach(x => { x.disabled = false; }); say('Could not save the answer: ' + e.message, 'err'); }
   }
   // ---- write-ups: the reading text in the serif students see ----
   function writeups(){

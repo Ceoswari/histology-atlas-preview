@@ -15,7 +15,14 @@ Admin.home = (() => {
     // each card in its section's color: a tinted plate with an icon tile (atlas-ui.css [data-sec])
     const card = (href, sec, icon, n, k, d) => `<a href="${href}" data-sec="${sec}"${n ? '' : ' class="zero"'}><span class="itile" aria-hidden="true"><i data-lucide="${icon}"></i></span>
       <span class="n">${n}</span><span class="k">${k}</span><span class="d">${d}</span></a>`;
-    $('attn').innerHTML = card('slides.html?status=open', 'slides', 'pencil-line', open, 'Slides still in draft', 'Stub or draft: still being written or checked.')
+    // structures with a spot that faculty have not answered yet (region key "check", saved from the slide page)
+    const todo = []; slides.forEach(s => (s.regions || []).forEach(r => {
+      const placed = (r.shapes || []).some(x => x.status === 'accepted'), ck = r.extra && r.extra.check && r.extra.check.verdict;
+      if (placed && !ck) todo.push([s.id, r.key]); }));
+    const first = todo[0], checkHref = first ? `slide.html?id=${encodeURIComponent(first[0])}&region=${encodeURIComponent(first[1])}` : 'slides.html';
+    $('attn').innerHTML = card(checkHref, 'drafts', 'list-checks', todo.length, 'Structures to check',
+        todo.length ? `Faculty: confirm each label and outline. Opens the first one; each answer moves to the next.` : 'Every placed structure has a faculty answer.')
+      + card('slides.html?status=open', 'slides', 'pencil-line', open, 'Slides still in draft', 'Stub or draft: still being written or checked.')
       + card('slides.html?status=reviewed', 'quizzes', 'badge-check', reviewed, 'Reviewed, not released', 'Checked by a person, waiting to go out.')
       + card('drafts.html', 'drafts', 'sparkles', ai, 'AI outlines to review', ai ? 'Proposed by the model. Accept or reject each one.' : 'Nothing waiting. The model has not sent any yet.')
       + card('slides.html?shown=off', 'modules', 'eye-off', hidden, 'Slides hidden from students', hidMods ? `Plus ${plural(hidMods, 'hidden module')}.` : 'Every module is shown.');
@@ -39,7 +46,7 @@ Admin.home = (() => {
   async function load(){
     const [sys, slides, mods, revs] = await Promise.all([
       G.c.from('atlas_systems').select('id, title, year, sort, visible').order('sort').then(ok),
-      G.c.from('atlas_slides').select('id, system_id, status, visible, regions:atlas_regions(id, shapes:atlas_shapes(status))').order('id').then(ok),
+      G.c.from('atlas_slides').select('id, system_id, status, visible, regions:atlas_regions(id, key, extra, shapes:atlas_shapes(status))').order('id').then(ok),
       G.c.from('atlas_modules').select('id, visible').then(r => r.error ? [] : r.data || []),
       Admin.loadRevs(G.c), Admin.loadNames(G.c)]);
     attention(slides || [], mods || []); systems(sys || [], slides || []); mine(revs || []);
