@@ -262,6 +262,12 @@ window.Admin = (() => {
   // where to go after signing in or choosing a password: an admin page in this folder, never another site
   const nextPage = () => { const n = new URLSearchParams(location.search).get('next') || '';
     return /^[a-z]+\.html(\?[^#]*)?$/.test(n) && !/^(login|password)\.html/.test(n) ? n : 'index.html'; };
+  // right after signing in: the page asked for, else Tasks when you have open tasks, else the Dashboard
+  async function landing(){
+    if (nextPage() !== 'index.html') return nextPage();   // a specific page was asked for (the Dashboard counts as no preference)
+    try { const n = ok(await (await Atlas.client()).rpc('atlas_task_counts', { p_today: today() })) || {};
+      return +n.open > 0 ? 'tasks.html' : 'index.html'; } catch (e) { return 'index.html'; }
+  }
   const here = () => (location.pathname.split('/').pop() || 'index.html') + location.search;
   const MIN_PW = 10, MAX_PW = 72;
   // show or hide a password field (the button sits inside .pw next to the input)
@@ -289,7 +295,7 @@ window.Admin = (() => {
       const btn = $('send'); btn.disabled = true; say('Signing in...');
       try {
         await Atlas.signIn(login, pw);
-        location.href = nextPage();
+        location.href = await landing();
       } catch (x) {
         const m = String(x.message || x);
         say(/invalid login credentials|invalid.*(password|credentials)/i.test(m)
@@ -328,7 +334,7 @@ window.Admin = (() => {
       try {
         await Atlas.changePassword(a);
         say('Your password is saved. Taking you on...', 'ok');
-        setTimeout(() => { location.href = nextPage(); }, 700);
+        const to = await landing(); setTimeout(() => { location.href = to; }, 700);
       } catch (x) {
         const m = String(x.message || x);
         say(/different from the old/i.test(m) ? 'Pick a password that is different from the temporary one.'
