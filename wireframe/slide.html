@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="shell.css">
 <script src="site-nav.js"></script>
 <script src="atlas-config.js"></script><script src="atlas-data.js"></script><script src="slide-db.js"></script><script src="slide-check.js"></script>
+<script src="slide-nested.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/openseadragon/4.1.0/openseadragon.min.js"></script>
 <script>OpenSeadragon.setImageFormatsSupported({ webp: true });</script>
 <!-- Faculty edit mode draws with Annotorious for OpenSeadragon 3.10.0 + plugin-tools 1.6.0 (BSD-3; #58 local trial). &engine=classic keeps the home-made editor. -->
@@ -496,7 +497,7 @@ function detailHTML(r){
   const up = R.find(p => p.id === r.parent), n = exs(r).length;
   const nav = n > 1 ? `<div class="exnav"><button data-ex="-1" title="Previous example on this slide (Shift+V)">&lsaquo;</button><span>Example ${selEx+1} of ${n}</span><button data-ex="1" title="Next example on this slide (V)">&rsaquo;</button></div>` : '';
   if (editMode) return nav + editFormHTML(r);
-  return nav + `<dl class="detail"><dt>Part of</dt><dd>${text(r.part_of, up ? up.label + ' (from the nesting). Write-up goes here.' : 'Write-up goes here.')}</dd>
+  return nav + (window.Nested ? Nested.upHTML(r) : '') + `<dl class="detail"><dt>Part of</dt><dd>${text(r.part_of, up ? up.label + ' (from the nesting). Write-up goes here.' : 'Write-up goes here.')}</dd>
     <dt>How to recognize it</dt><dd>${text(r.identify, 'Write-up goes here.')}</dd>
     <dt>What it does</dt><dd>${text(r.function, 'Write-up goes here.')}</dd>
     ${osd && spotSize(exs(r)[selEx]) ? `<dt>Size on this slide</dt><dd>${spotSize(exs(r)[selEx])}</dd>` : ''}
@@ -993,6 +994,7 @@ document.addEventListener('keydown', e => { if (editMode && (e.metaKey || e.ctrl
   e.preventDefault(); if (sel != null) saveSection(); else if (SDB.active()) SDB.saveNow('saved from the editor'); else setSt('Nothing open to save'); } });
 
 function nearestSpot(i){
+  if (window.Nested) return Nested.spotFor(i);   // #51: the copy inside the parent copy you are on (slide-nested.js)
   const E = exs(R[i]); if (E.length < 2 || !osd) return 0;
   const cur = sel != null && sel !== i ? exs(R[sel])[selEx] : null, ctr = b => [b[0] + b[2]/2, b[1] + b[3]/2];
   const inside = (p, b) => p[0] >= b[0] && p[0] <= b[0] + b[2] && p[1] >= b[1] && p[1] <= b[1] + b[3];
