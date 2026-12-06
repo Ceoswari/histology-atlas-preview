@@ -65,7 +65,7 @@ const aeAnno = (i, j, ex) => ({ id: AID(i, j), bodies: [], target: { annotation:
 // colors: each structure's own color; the open one is a little bolder
 function aeStyle(a, st){
   const p = parseAID(a.id), c = p && R[p[0]] ? scol(p[0]) : '#111', on = st && st.selected;
-  return { stroke: c, strokeWidth: on ? 3 : 2, fill: c, fillOpacity: on ? 0.16 : 0.06 };
+  return Object.assign({ stroke: c, strokeWidth: on ? 3 : 2, fill: c, fillOpacity: on ? 0.16 : 0.06 }, p && window.Style ? Style.anno(p[0], on) : {});   // #37 faculty style
 }
 function aeRestyle(){ if (AE.anno) AE.anno.setStyle(aeStyle); }
 // show the shapes of structures whose marker is on, plus the open one (same rule as the student overlay)

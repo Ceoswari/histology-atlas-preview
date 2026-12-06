@@ -9,6 +9,7 @@
 <script src="atlas-config.js"></script><script src="atlas-data.js"></script><script src="slide-db.js"></script><script src="slide-check.js"></script>
 <script src="slide-nested.js"></script>
 <script src="slide-photo.js"></script><link rel="stylesheet" href="slide-photo.css">
+<script src="slide-style.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/openseadragon/4.1.0/openseadragon.min.js"></script>
 <script>OpenSeadragon.setImageFormatsSupported({ webp: true });</script>
 <!-- Faculty edit mode draws with Annotorious for OpenSeadragon 3.10.0 + plugin-tools 1.6.0 (BSD-3; #58 local trial). &engine=classic keeps the home-made editor. -->
@@ -470,9 +471,9 @@ function drawOutline(){
   if (tracing && osd) { drawTrace(g); return; }
   if (!osd) return; let h = rubberSVG(); const own = ex => !ANNO() || ex.marker === 'arrow' || ex.marker === 'line';   // with Annotorious, only arrows and lines are ours
   if (ANNO()) aeFilter();
-  R.forEach((r, i) => { if (markersOn.has(r.id)) exs(r).forEach((ex, j) => { if (!(i === sel && j === selEx) && own(ex)) h += markerSVG(ex, scol(i), false); }); });
-  if (hoverI != null && hoverI !== sel && R[hoverI] && !markersOn.has(R[hoverI].id)) exs(R[hoverI]).forEach(ex => h += markerSVG(ex, scol(hoverI), true));
-  if (sel != null && R[sel] && markersOn.has(R[sel].id)) { const ex = exs(R[sel])[selEx]; if (ex && own(ex)) h += markerSVG(ex, scol(sel), false); }
+  R.forEach((r, i) => { if (markersOn.has(r.id)) exs(r).forEach((ex, j) => { if (!(i === sel && j === selEx) && own(ex)) h += Style.mk(i, ex, false); }); });
+  if (hoverI != null && hoverI !== sel && R[hoverI] && !markersOn.has(R[hoverI].id)) exs(R[hoverI]).forEach(ex => h += Style.mk(hoverI, ex, true));
+  if (sel != null && R[sel] && markersOn.has(R[sel].id)) { const ex = exs(R[sel])[selEx]; if (ex && own(ex)) h += Style.mk(sel, ex, false); }
   if (SDB.active()) h += SDB.svg();                                   // AI drafts, dashed (edit mode, database only)
   g.innerHTML = h;
 }
@@ -741,7 +742,7 @@ function buildViews(){ const v = $('viewSel'), keep = v.value; v.innerHTML = '';
 function buildTags(){ const T = $('tags'); T.innerHTML = '';
   R.forEach((r,i) => { const E = exs(r); E.forEach((ex, j) => { const t = document.createElement('div'); t.className = 'tag'; t.style.setProperty('--tc', scol(i));
     t.textContent = E.length > 1 ? `${r.label} ${j+1}` : r.label; t.dataset.i = i; t.dataset.j = j;
-    t.onclick = e => { e.stopPropagation(); pick(i, j); }; T.append(t); }); });
+    t.onclick = e => { e.stopPropagation(); pick(i, j); }; Style.tag(t, i); T.append(t); }); });
   if (osd) update(); }
 function refreshAll(){ buildViews(); buildTags(); renderPage(); if (ANNO()) aeSync(); }
 
@@ -843,6 +844,7 @@ function editFormHTML(r){
       ${n ? `<span class="mk" role="group" aria-label="Marker">${[['circle','circle','Circle'],['rect','square','Box'],['outline','pen-tool','Outline'],['line','spline','Line'],['arrow','arrow-up-left','Arrow']].map(([m,ic,t]) =>
         `<button data-mk="${m}" class="${mk === m ? 'on' : ''}" title="Mark this example with ${t === 'Outline' ? 'a drawn outline' : t === 'Box' ? 'a rectangle' : 'a ' + t.toLowerCase()}"><i data-lucide="${ic}"></i>${t}</button>`).join('')}</span>` : ''}</div>
     ${n && mk === 'arrow' ? `<label>Arrow direction<input type="range" min="0" max="355" step="5" data-angle value="${spot(r, selEx).angle == null ? 225 : spot(r, selEx).angle}"></label>` : ''}
+    ${window.Style ? Style.formHTML(r) : ''}
     <label>Part of (nesting)<select data-f="parent"><option value="">(top level)</option>${parents}</select></label>
     <div class="row2"><button class="btn" data-op="drawNew" title="${n ? 'Draw another place this structure appears on the slide' : 'Draw this structure on the slide'}"><i data-lucide="pen-line"></i>${n ? 'Add another example' : 'Draw it on the slide'}</button>
       ${n ? `<button class="btn" data-op="trace" title="Redraw the outline of this example"><i data-lucide="spline"></i>Redraw outline</button>` : ''}<button class="btn" data-op="addSpot" title="Drop a box in the middle of the current view, then drag it into place"><i data-lucide="plus"></i>Box in view</button>
@@ -870,6 +872,7 @@ function wireEditForm(b){
   const ops = { save: saveSection, addSpot, removeSpot, deleteStructure, trace: () => startTrace(false), drawNew: () => startTrace(true),
     clearOutline: () => { spot(R[sel], selEx).outline = null; markDirty(); update(); if (ANNO()) aeSync(); } };
   b.querySelectorAll('.eform [data-op]').forEach(el => el.onclick = () => ops[el.dataset.op]());
+  if (window.Style) Style.wireForm(b);   // #37 Style section (slide-style.js)
 }
 function renameInline(el, i){
   // swap the name for a text box while renaming (Enter keeps, Esc cancels, clicking away keeps)

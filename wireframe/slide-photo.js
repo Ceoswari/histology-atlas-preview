@@ -25,12 +25,12 @@ window.Photo = (() => {
 
   // outlines and shading for the chosen structures, drawn from the same SVG the viewer uses
   function shapesSVG(){ const cw = $('osd').clientWidth, ch = $('osd').clientHeight; let h = '';
-    R.forEach((r, i) => { if (!pickO.has(r.id)) return; exs(r).forEach(ex => { const m = markerSVG(ex, scol(i), false);
+    R.forEach((r, i) => { if (!pickO.has(r.id)) return; exs(r).forEach(ex => { const m = Style.mk(i, ex, false, { fill: false }), st = Style.of(i) || {};   // #37: the faculty style
       if (opt.fill) { const g = new DOMParser().parseFromString(`<svg xmlns="http://www.w3.org/2000/svg">${m}</svg>`, 'image/svg+xml').querySelector('g');
         const f = g && g.firstElementChild;   // first shape = the closed outline (arrows and open lines are never shaded)
         if (f && /^(ellipse|rect)$/.test(f.tagName) || f && f.tagName === 'path' && f.getAttribute('fill-rule')) {
-          const c = f.cloneNode(); c.setAttribute('fill', scol(i)); c.setAttribute('fill-opacity', '0.3'); c.setAttribute('stroke', 'none'); h += c.outerHTML; } }
-      if (opt.outlines) h += m; }); });
+          const c = f.cloneNode(); c.setAttribute('fill', st.fill || scol(i)); c.setAttribute('fill-opacity', st.fill ? (st.fill_opacity == null ? 0.25 : st.fill_opacity) : 0.3); c.setAttribute('stroke', 'none'); h += c.outerHTML; } }
+      if (opt.outlines) h += opt.fill ? m : Style.mk(i, ex, false); }); });   // shading off: outlines as the viewer draws them, faculty fill included
     return h && `<svg xmlns="http://www.w3.org/2000/svg" width="${cw}" height="${ch}" viewBox="0 0 ${cw} ${ch}"><g fill="none" stroke="#000" stroke-width="2.5">${h}</g></svg>`; }
 
   async function render(){
@@ -47,8 +47,9 @@ window.Photo = (() => {
     x.font = `${12*k}px system-ui`;
     if (opt.labels && pickL.size) withTags(pickL, T => T.forEach(t => {
       const b = t.getBoundingClientRect(), o = $('osd').getBoundingClientRect(), bx = (b.left - o.left)*k, by = (b.top - o.top)*k, bw = b.width*k, bh = b.height*k;
-      x.fillStyle = '#fff'; x.fillRect(bx, by, bw, bh); x.fillStyle = t.style.getPropertyValue('--tc') || '#222'; x.fillRect(bx, by, 4*k, bh);
-      x.fillStyle = '#000'; x.fillText(t.textContent, bx + 9*k, by + bh*0.72); }));
+      const lc = Style.label(+t.dataset.i);   // #37: faculty label colors (white and black by default)
+      x.fillStyle = lc.bg; x.fillRect(bx, by, bw, bh); x.fillStyle = t.style.getPropertyValue('--tc') || '#222'; x.fillRect(bx, by, 4*k, bh);
+      x.fillStyle = lc.text; x.fillText(t.textContent, bx + 9*k, by + bh*0.72); }));
     if (opt.ruler && rA) { const a = osd.viewport.imageToViewerElementCoordinates(rA), b = osd.viewport.imageToViewerElementCoordinates(rB), t = ruleTxt(Math.hypot(rB.x-rA.x, rB.y-rA.y) * mpp);
       [['#fff', 5], ['#000', 2]].forEach(([s, w]) => { x.strokeStyle = s; x.lineWidth = w*k; x.beginPath(); x.moveTo(a.x*k, a.y*k); x.lineTo(b.x*k, b.y*k); x.stroke(); });
       x.font = `bold ${12*k}px system-ui`; const tw = x.measureText(t).width, mx = ((a.x+b.x)/2 + 10)*k, my2 = ((a.y+b.y)/2 - 10)*k;
