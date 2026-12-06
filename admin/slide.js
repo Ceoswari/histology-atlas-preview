@@ -59,15 +59,17 @@ Admin.slide = (() => {
         <dl>${dd('Part of', r.part_of)}${dd('How to identify', r.identify)}${dd('What it does', r.function)}
           <dt>Inside</dt><dd>${par ? esc(par.label || par.id) : '<span class="empty">Top level</span>'}</dd>
           <dt>Id</dt><dd><span class="mono">${esc(r.id)}</span></dd></dl>
-        <div>${placedR(r) ? `<a class="peek" href="${editorUrl(ID, r.id)}" title="Open in the zoom editor">${tissue(doc.image, r.box, r.outline, color(r, cur), r.label || r.id)}</a>
-          <p class="note" style="margin:6px 0 0">${r.outline && r.outline.length ? 'The outline on the slide.' : 'Only a rough box so far, no outline.'} Click to zoom in.</p>`
+        <div>${placedR(r) ? `<a class="peek" href="${editorUrl(ID, r.id)}" title="Open in the zoom editor">${tissue(doc.image, spotOf(r).box, spotOf(r).outline, color(r, cur), r.label || r.id)}</a>
+          <p class="note" style="margin:6px 0 0">${spotOf(r).outline && spotOf(r).outline.length ? 'The outline on the slide.' : 'Only a rough box so far, no outline.'}${spotOf(r) !== r ? ' This is a proposed example; the structure has no main spot yet.' : ''} Click to zoom in.</p>`
           : `${mini(r.box, r.outline, color(r, cur))}<p class="note" style="margin:6px 0 0">Not placed yet.</p>`}</div></div>
       ${placedR(r) ? checkBox(r) : ''}`;
     wireCheck(r);
     icons();
   }
   // ---- faculty check: one answer per structure, saved on the structure (region key "check") ----
-  const placedR = r => !!(r.box || (r.outline && r.outline.length));
+  const placedR = r => !!(r.box || (r.outline && r.outline.length) || (r.examples || []).some(e => e.box || (e.outline && e.outline.length)));
+  // the spot to show: the main one, else the first example
+  const spotOf = r => r.box || (r.outline && r.outline.length) ? r : (r.examples || []).find(e => e.box || (e.outline && e.outline.length)) || r;
   const VERD = { ok: ['Looks right', 'check'], fix: ['Needs a fix', 'wrench'], unsure: ['Not sure', 'help-circle'] };
   function checkChip(r){ const v = r.check && VERD[r.check.verdict];
     return placedR(r) ? `<span class="ck-chip ck-${v ? r.check.verdict : 'none'}" title="${v ? 'Faculty: ' + v[0] : 'Not checked yet'}">${v ? v[0] : 'To check'}</span>` : ''; }
