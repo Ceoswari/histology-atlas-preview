@@ -78,7 +78,7 @@ function aeFilter(){
 // rebuild every annotation from the slide data (after add, delete, reorder, marker change, discard ...)
 function aeSync(){
   const a = AE.anno; if (!a) return; aeFlush();
-  const L = []; R.forEach((r, i) => exs(r).forEach((ex, j) => L.push(aeAnno(i, j, ex))));
+  const L = []; R.forEach((r, i) => exs(r).forEach((ex, j) => { if (ex.marker !== 'line') L.push(aeAnno(i, j, ex)); }));   // open lines are drawn by the page itself
   a.setAnnotations(L, true); AE.filterKey = ''; aeFilter(); aeSelect();
 }
 function aeSelect(){

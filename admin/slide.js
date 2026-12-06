@@ -42,7 +42,7 @@ Admin.slide = (() => {
       : '<li class="empty">No structures on this slide yet. Add them in the zoom editor.</li>';
     const placed = rs.filter(placedR), done = placed.filter(r => r.check && r.check.verdict);
     $('sProg').innerHTML = placed.length ? `<b>${done.length} of ${placed.length}</b> structures checked by faculty`
-      + (done.length < placed.length ? '' : '. All done, thank you.') : '';
+      + (done.length < placed.length ? `. <a class="btn" href="../wireframe/slide.html?slide=${encodeURIComponent(ID)}&task=check&backend=supabase">Start the guided check</a>` : '. All done, thank you.') : '';
     if ($('sDots')) $('sDots').innerHTML = rs.slice(0, 8).map((r, i) => `<i style="background:${color(r, i)}"></i>`).join('');
     $('sList').querySelectorAll('li[data-i]').forEach(li => {
       const go = () => { cur = +li.dataset.i; structures(); };

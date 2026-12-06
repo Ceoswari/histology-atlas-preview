@@ -25,7 +25,7 @@ window.AtlasEdit = (() => {
   };
   const PEN = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.2 6.8a2.8 2.8 0 0 0-4-4L3.8 16.2 3 21l4.8-.8z"/><path d="m15 5 4 4"/></svg>';
   let profile = null, off = false;
-  try { off = sessionStorage.getItem('atlas-pencils') === 'off'; } catch (x) { /* storage blocked */ }
+  try { sessionStorage.removeItem('atlas-pencils'); } catch (x) { /* storage blocked */ }   // no toggle any more, so nobody stays stuck with them hidden
   // !important on the box: page rules such as ".mods a" or ".finds a" must not restyle the pencil
   const css = `.atlas-pencil{display:inline-flex !important;align-items:center;gap:5px;height:26px !important;padding:0 9px !important;margin:0 0 0 8px !important;
       border-radius:13px !important;background:#fff !important;color:#31488C !important;border:1.5px solid #A9B9EE !important;
@@ -37,9 +37,6 @@ window.AtlasEdit = (() => {
     .atlas-editwrap>.atlas-pencil,.atlas-corner>.atlas-pencil{position:absolute !important;top:8px;right:8px;margin:0 !important}
     .atlas-hidden-tag{display:inline-flex;align-items:center;height:20px;padding:0 8px;margin:0 6px;border-radius:10px;background:#FBF4EC;
       color:#923A20;border:1px dashed #A8462A;font:600 11.5px/1 system-ui,-apple-system,sans-serif;vertical-align:middle;white-space:nowrap}
-    .atlas-staffbar{position:fixed;left:14px;bottom:14px;z-index:9999;display:flex;gap:8px;align-items:center;padding:7px 8px 7px 12px;border-radius:18px;
-      background:#1F2B33;color:#E8EEF0;font:500 12.5px/1.2 system-ui,-apple-system,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25)}
-    .atlas-staffbar button{font:inherit;font-weight:600;background:#fff;color:#1F2B33;border:none;border-radius:12px;padding:4px 10px;cursor:pointer}
     html.atlas-pencils-off .atlas-pencil{display:none !important}`;
   const pencil = (kind, ref, corner) => {
     const m = MAP[kind]; if (!m) return null;
@@ -87,15 +84,7 @@ window.AtlasEdit = (() => {
       const t = tag(); (el.querySelector('b, h2, h3') || el).append(t);
     });
   }
-  function bar(){
-    const b = document.createElement('div'); b.className = 'atlas-staffbar'; b.setAttribute('role', 'status');
-    const who = profile.username || Atlas.shownName(profile.email);
-    b.innerHTML = `<span>Faculty view (${Atlas.esc(who)}): hidden items show here, labeled.</span><button type="button" aria-pressed="${!off}">${off ? 'Show' : 'Hide'} edit buttons</button>`;
-    b.querySelector('button').onclick = ev => { off = !off; document.documentElement.classList.toggle('atlas-pencils-off', off);
-      ev.target.textContent = (off ? 'Show' : 'Hide') + ' edit buttons'; ev.target.setAttribute('aria-pressed', String(!off));
-      try { sessionStorage.setItem('atlas-pencils', off ? 'off' : 'on'); } catch (x) { /* fine */ } };
-    document.body.append(b);
-  }
+  // (Dec 5, 2026) the floating "Faculty view ... Hide edit buttons" pill covered slide labels; removed at Caleb's ask
   async function start(){
     profile = await Atlas.staff(); if (!profile) return;
     const st = document.createElement('style'); st.textContent = css; document.head.append(st);
@@ -103,7 +92,7 @@ window.AtlasEdit = (() => {
     let queued = false;
     new MutationObserver(() => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; scan(); }); })
       .observe(document.body, { childList: true, subtree: true });
-    scan(); bar();
+    scan();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
   return { MAP, scan };
