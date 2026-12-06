@@ -13,7 +13,7 @@
 <!-- DOMPurify 3.5.1 (Apache-2.0 / MPL-2.0); the rich editor (TipTap 3, MIT) loads itself from esm.sh: rich-editor.js -->
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.1/dist/purify.min.js" integrity="sha384-0wW2WsM7JTc/TTsxe+kNSzU+dvZH64ADzDeTAofsegjyZ0zHFqR13c2PNlRYidAV" crossorigin="anonymous"></script>
 <script src="../wireframe/rich-html.js"></script>
-<script src="admin.js"></script>
+<script src="admin.js"></script><script src="tasks-core.js"></script>
 <script src="rich-editor.js"></script>
 <script src="module-steps.js"></script>
 <script src="module-preview.js"></script>
@@ -43,7 +43,7 @@
           <div class="edhead"><button class="btn sm icon" id="listBtn" type="button" title="Hide the module list" aria-pressed="false"><i data-lucide="panel-left-close"></i><span class="sr">Hide the module list</span></button>
             <h2 id="edTitle">Module</h2><span id="fVisWrap"></span>
             <button class="btn sm" id="mediaBtn" type="button"><i data-lucide="images"></i>Media</button>
-            <a class="btn sm" id="preview" target="_blank" rel="noopener"><i data-lucide="external-link"></i>Open student page</a></div>
+            <a class="btn sm" id="preview" target="_blank" rel="noopener"><i data-lucide="external-link"></i>Open student page</a><span id="mAssign"></span></div>
           <div class="banner hidden" id="hidBanner"><i data-lucide="eye-off"></i><span></span></div>
           <div class="two">
             <label class="f"><span>Title</span><input type="text" id="fTitle" maxlength="200"></label>

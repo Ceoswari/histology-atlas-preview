@@ -119,6 +119,7 @@ Admin.modules = (() => {
     $('fLecture').innerHTML = lectureOpts(doc.lecture_id);
     $('steps').innerHTML = (doc.steps || []).map(st => S.row({ ...st, kind: st.kind || 'slide' }, CTX)).join('');
     $('preview').classList.toggle('hidden', !doc.id); if (doc.id) $('preview').href = Admin.stu(studentUrl(doc));
+    $('mAssign').innerHTML = doc.id && window.Tasks ? Tasks.button(G.profile, { link_kind: 'module', link_module: doc.id, link_label: doc.title }, `Review the module ${doc.title}`) : '';
     $('delMod').classList.toggle('hidden', !doc.id || !ED);
     if (doc.id) Admin.showsOn(basics() ? [['Basics', 'basics.html'], ['this topic', studentUrl(doc)]] : [['Module page', studentUrl(doc)], ['System page, Modules tab', `system.html?system=${sys}`]], studentUrl(doc));
     inline($('saveMsg'), ''); [...$('steps').children].forEach(wireStep); afterSteps(); renderList(); headState();
@@ -135,6 +136,11 @@ Admin.modules = (() => {
     if (sl) sl.onchange = () => { li.querySelector('select[data-k="region"]').innerHTML = regionOpts(sl.value, ''); changed(); };
     li.querySelector('[data-act="rmStep"]').onclick = () => { li.remove(); afterSteps(); changed(); };
     li.querySelector('[data-act="ins"]').onclick = () => choose(li);
+    const as = li.querySelector('[data-act="assignStep"]');   // #86: a task about this step (its number as saved)
+    if (as) as.onclick = () => { if (!cur || !cur.id || !window.Tasks) { say('Save the module first, then assign a task about one of its steps.', 'warn'); return; }
+      const n = [...$('steps').children].indexOf(li) + 1;
+      if (kit.dirty) say('This module has unsaved changes. The task points at step ' + n + ' as it is saved now.', 'warn');
+      Tasks.create({ link_kind: 'module', link_module: cur.id, link_step: n, link_label: `Step ${n}, ${cur.title}` }, { title: `Review step ${n} of ${cur.title}` }); };
     li.querySelector('[data-act="move"]').onchange = e => {
       const m = e.target; if (m.value === '') return;
       const L = [...$('steps').children], to = +m.value, from = L.indexOf(li);
@@ -311,9 +317,15 @@ Admin.modules = (() => {
       };
       mode();
       if (basics() || sys) await loadList(); else $('mods').innerHTML = '<li class="empty">No systems yet.</li>';
-      if (opened) fill(opened);
+      if (opened) { fill(opened); focusStep(+Q.get('step') || 0); }
     } catch (e) { say('Could not load modules: ' + e.message, 'err'); }
     icons();
+  }
+  // #86: modules.html?id=<module>&step=<n> (a task's link) selects that step and brings it into view
+  function focusStep(n){
+    if (!n) return; const li = $('steps').children[n - 1];
+    if (!li) { say(`This module has no step ${n} any more.`, 'warn'); return; }
+    select(n); li.classList.add('flash'); li.scrollIntoView({ block: 'center' });
   }
   return { start };
 })();

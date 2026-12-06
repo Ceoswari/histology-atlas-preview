@@ -497,3 +497,71 @@ dialog#chooser .tile > span:last-child{font-size:13.5px;color:var(--ink-muted)}
 .sdetail .peek .tissue-cv,.sdetail .peek .mini{width:100%;height:auto;display:block;border-radius:6px}
 /* #105: the system open in the Home page editor is marked in the nav (its own "System page" item is gone) */
 nav.pages details.sys.cur > summary{background:rgba(255,255,255,.1);color:#fff;box-shadow:inset 3px 0 0 var(--band)}
+
+/* ---- tasks (#86): the sidebar badge, "Assign a task" buttons, the quick-create dialog and the dashboard card.
+   The board itself is tasks.css. Overdue is the danger red, never color alone: the badge's title and the words say so. ---- */
+nav.pages #taskCount{background:var(--sec-tasks)}
+nav.pages #taskCount.late{background:#B42318;box-shadow:0 0 0 2px rgba(255,255,255,.85)}
+.btn.assign{color:var(--sec-tasks-ink)}
+.btn.assign:hover{border-color:var(--sec-tasks);background:var(--sec-tasks-wash);color:var(--sec-tasks-ink)}
+dialog.taskdlg{width:600px;max-width:94vw;background:var(--paper-raised)}
+.taskdlg header{background:var(--sec-tasks-wash)}
+.taskdlg .ttile{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:8px;background:var(--sec-tasks);color:#fff}
+.taskdlg .ttile svg{width:17px;height:17px}
+.tdbody{padding:16px 18px 6px}
+.tdbody .f{display:block;margin:0 0 14px;border:0;padding:0}
+.tdbody .f > span,.tdbody .f > label,.tdbody legend{display:block;font:600 13px var(--sans);color:var(--ink);margin-bottom:6px;padding:0}
+.tdbody .f small{font-weight:400;color:var(--ink-muted)}
+.tdbody input[type=text],.tdbody select,.tdbody textarea,.tdbody input[type=date]{width:100%;box-sizing:border-box}
+.tdbody #tdName{font:600 16px/1.35 var(--sans)}
+.tdrow{display:grid;grid-template-columns:1fr 1.2fr;gap:16px}
+.tdbody .quick{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.tdbody .qd{border:1px solid var(--rule);background:var(--paper);border-radius:12px;padding:3px 9px;font:500 12.5px var(--sans);color:var(--ink-muted);cursor:pointer}
+.tdbody .qd:hover{border-color:var(--sec-tasks);color:var(--sec-tasks-ink)}
+.tdbody .seg{display:flex;gap:0;flex-wrap:wrap}
+.tdbody .seg legend{width:100%}
+.tdbody .seg label{position:relative;cursor:pointer}
+.tdbody .seg input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.tdbody .seg span{display:inline-flex;align-items:center;height:34px;padding:0 16px;border:1px solid var(--rule-strong);margin-left:-1px;font:500 14px var(--sans);background:var(--paper-raised)}
+.tdbody .seg label:first-of-type span{border-radius:var(--r) 0 0 var(--r);margin-left:0}
+.tdbody .seg label:last-of-type span{border-radius:0 var(--r) var(--r) 0}
+.tdbody .seg input:checked + span{background:var(--sec-tasks-tint);border-color:var(--sec-tasks);color:var(--sec-tasks-ink);font-weight:600;position:relative;z-index:1}
+.tdbody .seg input:focus-visible + span{outline:2px solid var(--accent);outline-offset:1px}
+.tdlink{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 12px;margin:0 0 14px;background:var(--paper);border:1px solid var(--rule);border-radius:var(--r)}
+.tdlink .kind{display:inline-flex;align-items:center;gap:5px;font:600 12px var(--sans);color:var(--sec-tasks-ink);background:var(--sec-tasks-tint);border-radius:11px;padding:3px 9px}
+.tdlink .kind svg{width:14px;height:14px}
+.tdlink .btn{margin-left:auto}
+.taskdlg footer{display:flex;justify-content:flex-end;gap:8px;padding:12px 18px;border-top:1px solid var(--rule);background:var(--paper)}
+/* the dashboard's "Your tasks" card */
+.taskcard .cardhead{gap:12px}
+.taskcard .cardhead .itile{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:8px;background:var(--c);color:#fff}
+.taskcard .cardhead .itile svg{width:18px;height:18px}
+.taskcard .cardhead h3{flex:0 0 auto}
+.taskcard .cardhead .note{flex:1}
+.taskcard b.late,.taskcard .tdue.late{color:var(--danger)}
+.dtasks{list-style:none;margin:0;padding:0}
+.dtasks li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding:12px 18px;border-top:1px solid var(--rule)}
+.dtasks li:first-child{border-top:0}
+.dtasks li.late{box-shadow:inset 3px 0 0 var(--danger)}
+.dtasks .tt{font:600 15.5px/1.35 var(--sans);color:var(--ink);text-decoration:none}
+.dtasks .tt:hover{text-decoration:underline}
+.dtasks .meta{grid-column:1;display:flex;gap:12px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--ink-muted)}
+.dtasks .tlink{grid-column:2;grid-row:1 / span 2}
+.dnone{margin:0;padding:14px 18px;color:var(--ink-muted)}
+.tdue,.tprio,.tcom,.from{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.tdue svg,.tprio svg,.tcom svg{width:14px;height:14px}
+.tdue.late{color:var(--danger);font-weight:600}
+.tdue.soon{color:var(--reviewed);font-weight:600}
+.tprio.p-high{color:var(--danger)}
+.tchip{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 9px;border-radius:11px;font:600 12px/1 var(--sans);white-space:nowrap;
+  background:var(--paper-sunk);color:var(--ink-muted);box-shadow:inset 0 0 0 1px var(--rule)}
+.tchip svg{width:13px;height:13px}
+.tchip.s-in_progress{background:var(--sec-modules-tint);color:var(--sec-modules-ink);box-shadow:none}
+.tchip.s-waiting{background:var(--sec-quizzes-tint);color:var(--sec-quizzes-ink);box-shadow:none}
+.tchip.s-done{background:var(--sec-tasks-tint);color:var(--sec-tasks-ink);box-shadow:none}
+.tchip.late{background:var(--danger-bg);color:var(--danger);box-shadow:none}
+.tlink .what{font-weight:500;color:var(--ink-muted)}
+/* a task's link lands here: the item it names, marked for a moment (#86) */
+.flash{animation:taskflash 2.4s ease-out 1;box-shadow:0 0 0 3px var(--sec-tasks)}
+@keyframes taskflash{0%,40%{background-color:var(--sec-tasks-tint)}100%{background-color:transparent}}
+@media (prefers-reduced-motion:reduce){.flash{animation:none}}

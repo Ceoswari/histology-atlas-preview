@@ -5,6 +5,9 @@ Admin.slide = (() => {
   const { $, esc, icons, when, ok, say, STATUSES, chip, visSwitch, thumb, color, mini, tissue } = Admin;
   let G = null, ID = '', doc = null, row = null, sysTitle = '', cur = 0, tab = 'structures', changeStatus = null, wantRegion = '';
   const ED = () => Admin.canEdit(G.profile);
+  // #86: "Assign a task" about this slide, one structure, a quiz question (editors; Tasks.button prints nothing for others)
+  const sName = () => doc.title || ID, rName = r => r.label || r.id;
+  const assign = (link, title, o) => window.Tasks ? Tasks.button(G.profile, Object.assign({ link_slide: ID }, link), title, o) : '';
   const editorUrl = (id, region) => `../wireframe/slide.html?slide=${encodeURIComponent(id)}&mode=edit&backend=supabase${region ? '#s=' + encodeURIComponent(region) : ''}`;
   const regions = () => (doc.regions || []).filter(r => r && r.id);
   const nDrafts = () => regions().reduce((n, r) => n + (r.ai_drafts || []).filter(d => d.status === 'ai_draft').length, 0);
@@ -22,6 +25,7 @@ Admin.slide = (() => {
     $('dStatus').onchange = changeStatus;
     $('dVis').innerHTML = visSwitch(row ? row.visible : false, { disabled: !ED(), id: 'dVisible' });
     $('dEdit').href = editorUrl(ID); $('dEdit').classList.toggle('hidden', !ED());
+    $('dAssign').innerHTML = assign({ link_kind: 'slide', link_label: sName() }, `Review ${sName()}`, { small: false });
     $('dPreview').href = `../wireframe/slide.html?slide=${encodeURIComponent(ID)}&backend=supabase`;
     $('qEdit').href = 'quizzes.html?slide=' + encodeURIComponent(ID);
     const n = nDrafts();
@@ -54,7 +58,8 @@ Admin.slide = (() => {
     const dd = (k, v) => `<dt>${k}</dt><dd>${v ? esc(v) : '<span class="empty">Not written yet</span>'}</dd>`;
     $('sDetail').style.setProperty('--sw', color(r, cur));
     $('sDetail').innerHTML = `<div class="edhead" style="border:none;padding:0;margin-bottom:14px">${Admin.swatch(color(r, cur), cur + 1)}
-        <h2>${esc(r.label || r.id)}</h2>${ED() ? `<a class="btn sm" href="${editorUrl(ID, r.id)}"><i data-lucide="crosshair"></i>Edit placement in zoom editor</a>` : ''}</div>
+        <h2>${esc(r.label || r.id)}</h2>${ED() ? `<a class="btn sm" href="${editorUrl(ID, r.id)}"><i data-lucide="crosshair"></i>Edit placement in zoom editor</a>` : ''}
+        ${assign({ link_kind: 'structure', link_region: r.id, link_label: `${rName(r)}, ${sName()}` }, `Check ${rName(r)} on ${sName()}`)}</div>
       <div style="display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start">
         <dl>${dd('Part of', r.part_of)}${dd('How to identify', r.identify)}${dd('What it does', r.function)}
           <dt>Inside</dt><dd>${par ? esc(par.label || par.id) : '<span class="empty">Top level</span>'}</dd>
@@ -80,7 +85,9 @@ Admin.slide = (() => {
       <p class="note">Check the name, the tissue it sits on and whether the outline follows its edge. ${c.verdict ? `Last answer: ${esc(VERD[c.verdict][0])}${who}.` : ''}</p>
       <div class="ck-acts">${Object.entries(VERD).map(([k, [t, ic]]) => `<button class="btn sm${c.verdict === k ? ' primary' : ''}" data-ck="${k}"><i data-lucide="${ic}"></i>${t}</button>`).join('')}</div>
       <textarea id="ckNote" rows="2" placeholder="Optional note: what is wrong, or where a better example is">${esc(c.note || '')}</textarea>
-      <p class="note">Saving moves you to the next structure that has not been checked. To fix an outline yourself, use Edit placement in zoom editor.</p></div>`;
+      <p class="note">Saving moves you to the next structure that has not been checked. To fix an outline yourself, use Edit placement in zoom editor.</p>
+      <p class="ck-assign note">Someone else should fix it? ${assign({ link_kind: 'structure', link_region: r.id, link_label: `${rName(r)}, ${sName()}` },
+        `Fix ${rName(r)} on ${sName()}`, { label: 'Assign the fix', details: c.verdict === 'fix' || c.verdict === 'unsure' ? c.note || '' : '' })}</p></div>`;
   }
   function wireCheck(r){
     $('sDetail').querySelectorAll('[data-ck]').forEach(b => b.onclick = () => saveCheck(r, b.dataset.ck, b));
@@ -114,10 +121,11 @@ Admin.slide = (() => {
     const q = doc.quiz || [], T = { identify: 'Identify', mcq: 'Multiple choice', function: 'Function' };
     const label = id => { const rs = regions(), i = rs.findIndex(x => x.id === id), r = rs[i];
       return r ? `<span class="swlabel">${Admin.swatch(color(r, i), i + 1)}${esc(r.label || r.id)}</span>` : esc(id); };
-    $('qBody').innerHTML = q.length ? `<table class="tbl"><thead><tr><th>#</th><th>Type</th><th>Question</th><th>Answer</th><th>Structure</th><th>Students</th></tr></thead><tbody>
+    $('qBody').innerHTML = q.length ? `<table class="tbl"><thead><tr><th>#</th><th>Type</th><th>Question</th><th>Answer</th><th>Structure</th><th>Students</th>${ED() ? '<th><span class="sr">Tasks</span></th>' : ''}</tr></thead><tbody>
       ${q.map((x, i) => `<tr><td>${i + 1}</td><td>${esc(T[x.type] || x.type)}</td><td>${esc(x.prompt || '')}</td><td>${esc(x.answer || '')}</td>
         <td>${x.region ? label(x.region) : '<span class="empty">None</span>'}</td>
-        <td>${x.visible === false ? '<span class="st-chip hidden-chip">Hidden</span>' : 'Shown'}</td></tr>`).join('')}</tbody></table>`
+        <td>${x.visible === false ? '<span class="st-chip hidden-chip">Hidden</span>' : 'Shown'}</td>
+        ${ED() ? `<td>${assign({ link_kind: 'quiz_item', link_item: i + 1, link_label: `Question ${i + 1}, ${sName()}` }, `Review quiz question ${i + 1} on ${sName()}`, { icon: true, label: `Assign a task about question ${i + 1}` })}</td>` : ''}</tr>`).join('')}</tbody></table>`
       : `<div class="empty-state"><b>No quiz items on this slide</b><p>Questions written here are tied to this slide and its structures.</p>
         <a class="btn primary" href="quizzes.html?slide=${encodeURIComponent(ID)}">Write the first question</a></div>`;
   }

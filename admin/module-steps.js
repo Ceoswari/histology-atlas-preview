@@ -53,6 +53,7 @@ Admin.steps = (() => {
     return `<li data-kind="${k}">${GRIP.replace('class="handle"', `class="handle"${ctx.ed ? '' : ' hidden'}`)}
       <span class="kchip" data-kind="${k}"><i data-lucide="${K[1]}"></i>${K[0]}</span>
       <div class="stepacts"><select class="moveto" data-act="move" data-edit aria-label="Move this step to another position"></select>
+        <button class="btn sm icon assign" data-act="assignStep" data-edit type="button" title="Assign a task about this step"><i data-lucide="clipboard-plus"></i><span class="sr">Assign a task about this step</span></button>
         <button class="btn sm icon danger" data-act="rmStep" data-edit title="Remove this step"><i data-lucide="x"></i><span class="sr">Remove this step</span></button></div>
       <div class="sbody">${body({ ...st, kind: k }, ctx)}<p class="msg err stepmsg" hidden></p><p class="msg warn stepwarn" hidden></p></div>
       <button class="ins" type="button" data-act="ins" data-edit title="Add a step here"><i data-lucide="plus"></i><span class="sr">Add a step after this one</span></button></li>`;

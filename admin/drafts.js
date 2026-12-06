@@ -6,6 +6,7 @@
 Admin.drafts = (() => {
   const { $, esc, icons, ok, say, thumb, color, tissue } = Admin;
   let G = null, all = [], queue = [], cur = '', doc = null, model = new URLSearchParams(location.search).get('model') || '';
+  let wantDraft = new URLSearchParams(location.search).get('draft') || '';   // #86: a task's link opens one draft
   const ED = () => Admin.canEdit(G.profile);
   const waiting = s => (s.regions || []).flatMap(r => (r.shapes || []).filter(x => x.status === 'ai_draft'));
   const fits = x => !model || (x.source || '') === model;
@@ -59,7 +60,9 @@ Admin.drafts = (() => {
           <span class="note">Is the outline on that structure, and does it follow its edge? ${spotNote(r)}</span>
           <a class="note" href="${editorUrl(cur, r.id, d.id)}">Open just this draft in the zoom editor</a></div>
         <div class="acts">${ED() ? `${main ? bM + bE : bE + bM}
-          <button class="btn sm danger" data-act="reject"><i data-lucide="x"></i>Reject</button>` : '<span class="note">Editors decide on drafts.</span>'}</div></div>`; };
+          <button class="btn sm danger" data-act="reject"><i data-lucide="x"></i>Reject</button>` : '<span class="note">Editors decide on drafts.</span>'}
+          ${window.Tasks ? Tasks.button(G.profile, { link_kind: 'ai_draft', link_slide: cur, link_region: r.id, link_shape: d.id, link_label: `${r.label || r.id}, ${doc.title || cur}` },
+            `Review the AI outline of ${r.label || r.id} on ${doc.title || cur}`, { label: 'Assign a task' }) : ''}</div></div>`; };
     $('pBody').innerHTML = items.length ? [...groups].map(([m, l]) => `<div class="mgroup" data-model="${esc(m)}"><div class="mhead">
         <span class="model-chip">${esc(m)}</span><span class="note">${plural(l.length, 'draft')} on this slide</span>
         ${ED() && l.length > 1 ? `<button class="btn sm" data-all="${esc(m)}"><i data-lucide="check-check"></i>Accept all from this model</button>` : ''}</div>
@@ -68,6 +71,10 @@ Admin.drafts = (() => {
     $('pBody').querySelectorAll('[data-act]').forEach(b => b.onclick = () => decide(b.closest('[data-shape]').dataset.shape, b.dataset.act, b));
     $('pBody').querySelectorAll('[data-all]').forEach(b => b.onclick = () => acceptAll(b.dataset.all, groups.get(b.dataset.all), b));
     icons();
+    if (wantDraft) { const el = $('pBody').querySelector(`[data-shape="${CSS.escape(wantDraft)}"]`);
+      if (el) { el.classList.add('flash'); el.scrollIntoView({ block: 'center' }); el.setAttribute('tabindex', '-1'); el.focus({ preventScroll: true }); }
+      else say('That AI draft is not waiting any more: someone accepted or rejected it.', 'warn');
+      wantDraft = ''; }
   }
   async function decide(shape, act, btn){
     const box = btn.closest('.draft'); box.querySelectorAll('button').forEach(x => { x.disabled = true; });

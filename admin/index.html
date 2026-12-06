@@ -8,7 +8,7 @@
 <script src="../wireframe/atlas-config.js"></script><script src="../wireframe/atlas-data.js"></script>
 <!-- Lucide icons (ISC) -->
 <script src="https://cdn.jsdelivr.net/npm/lucide@1.87.0/dist/umd/lucide.min.js"></script>
-<script src="admin.js"></script><script src="home.js"></script>
+<script src="admin.js"></script><script src="tasks-core.js"></script><script src="home.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -21,6 +21,7 @@
     <div class="acts"><a class="btn primary" href="slides.html"><i data-lucide="layers"></i>Open the slide library</a></div></div>
   <div class="msg" id="msg"></div>
   <div id="dash" class="hidden">
+    <section class="card flush taskcard hidden" data-sec="tasks" id="myTasks" aria-label="Your tasks"></section>
     <h2 class="sec" style="margin-top:0">Needs your attention</h2>
     <div class="attn" id="attn"></div>
     <div class="homecols">

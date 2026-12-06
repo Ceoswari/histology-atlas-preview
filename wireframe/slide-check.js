@@ -151,7 +151,14 @@ window.CHECK = (() => {
       <p class="note" style="margin:0 0 6px">Drag around the structure like a marker and let go. A line (for a thin layer or membrane) stays open; double-click to finish it.${C.redrawn ? ' <b>Your drawing is in.</b>' : ''}</p>
       <label><b>Or tell us in words</b>${r.check && r.check.note ? '' : ' (for example: "this is the mantle zone, the paracortex is lower left")'}
         <textarea data-note>${E(noteDraft != null ? noteDraft : r.check && r.check.verdict === 'fix' ? r.check.note : '')}</textarea></label>
-      <button class="big" data-save="fix" style="margin-top:8px">Save and go to the next structure</button></div>`;
+      <button class="big" data-save="fix" style="margin-top:8px">Save and go to the next structure</button>${assignLink(r)}</div>`;
+  }
+  // #86: editors can hand the fix to someone on the task board (opens the quick-create dialog there, in a new tab)
+  function assignLink(r){
+    const p = SDB.state.profile; if (!p || !['admin', 'editor'].includes(p.role)) return '';
+    const q = new URLSearchParams({ new: '1', link_kind: 'structure', link_slide: SID, link_region: r.id, link_label: `${r.label}, ${D.title}`,
+      title: `Fix ${r.label} on ${D.title}`, details: clean(noteDraft || '') });
+    return `<p class="note" style="margin:8px 0 0"><a href="../admin/tasks.html?${E(q.toString())}" target="_blank" rel="noopener" data-assign-fix>Assign this fix to someone</a> (opens the task board)</p>`;
   }
   function where(){
     const s = C.slides, k = s ? s.findIndex(x => x.id === SID) : -1, total = s ? s.reduce((a, x) => a + x.left, 0) : null;
@@ -182,6 +189,9 @@ window.CHECK = (() => {
     b.querySelectorAll('[data-v]').forEach(x => x.onclick = () => { const v = x.dataset.v;
       if (v === 'fix') { C.fix = !C.fix; render(); return; } save(v); });
     b.querySelectorAll('[data-iss]').forEach(x => x.onchange = () => { x.checked ? C.issues.add(x.dataset.iss) : C.issues.delete(x.dataset.iss); });
+    // #86: the note typed so far goes along as the task's details
+    b.querySelectorAll('a[data-assign-fix]').forEach(a => a.onclick = () => { const t = b.querySelector('[data-note]'), u = new URL(a.href);
+      u.searchParams.set('details', clean(t ? t.value : '')); a.href = u.toString(); });
     b.querySelectorAll('[data-t]').forEach(x => x.onclick = () => { keepNote(b); const t = x.dataset.t;
       if (t === 'redo') startTrace(false, false); else if (t === 'line') startTrace(false, true); else startTrace(true, t === 'addline');
       C.msg = /line/.test(t) ? 'Draw the line on the slide now.' : 'Draw on the slide now.'; render(); });

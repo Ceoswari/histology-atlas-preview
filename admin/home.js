@@ -55,6 +55,7 @@ Admin.home = (() => {
       G.c.from('atlas_modules').select('id, visible').then(r => r.error ? [] : r.data || []),
       Admin.loadRevs(G.c), Admin.loadNames(G.c)]);
     attention(slides || [], mods || []); systems(sys || [], slides || []); mine(revs || []);
+    if (window.Tasks) await Tasks.dash(G.c, G.profile, $('myTasks'));   // #86: your next three tasks
     Admin.renderRevs(G.c, $('revs'), revs || [], { editor: isEditor(), done: load });
     icons();
   }

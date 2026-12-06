@@ -21,6 +21,7 @@
   --sec-content:#5C6A1A; --sec-content-ink:#4B5714; --sec-content-tint:#E8ECD2; --sec-content-wash:#F6F8EC; --sec-content-glow:#C7D47C;
   --sec-drafts:#A8462A; --sec-drafts-ink:#923A20; --sec-drafts-tint:#F6E3D3; --sec-drafts-wash:#FBF4EC; --sec-drafts-glow:#F4A88E;
   --sec-people:#56616D; --sec-people-ink:#47515C; --sec-people-tint:#E4E7EA; --sec-people-wash:#F4F5F6; --sec-people-glow:#BCC6D0;
+  --sec-tasks:#2E6B45; --sec-tasks-ink:#275C3B; --sec-tasks-tint:#DCEEE1; --sec-tasks-wash:#F1F7F3; --sec-tasks-glow:#93D6A6;
   --side:#173A42; --side-ink:#E6EEEF; --side-muted:#A9BEC1;
   /* status chips: filled, a step stronger than the message tints */
   --chip-draft:#4F4F4C; --chip-draft-bg:#E4E4E0; --chip-reviewed:#6E4700; --chip-reviewed-bg:#F3E2BC;
@@ -111,3 +112,4 @@ html.ui[data-sec=lectures],html.ui [data-sec=lectures]{--c:var(--sec-lectures);-
 html.ui[data-sec=content],html.ui [data-sec=content]{--c:var(--sec-content);--c-ink:var(--sec-content-ink);--c-tint:var(--sec-content-tint);--c-wash:var(--sec-content-wash);--c-glow:var(--sec-content-glow)}
 html.ui[data-sec=drafts],html.ui [data-sec=drafts]{--c:var(--sec-drafts);--c-ink:var(--sec-drafts-ink);--c-tint:var(--sec-drafts-tint);--c-wash:var(--sec-drafts-wash);--c-glow:var(--sec-drafts-glow)}
 html.ui[data-sec=people],html.ui [data-sec=people]{--c:var(--sec-people);--c-ink:var(--sec-people-ink);--c-tint:var(--sec-people-tint);--c-wash:var(--sec-people-wash);--c-glow:var(--sec-people-glow)}
+html.ui[data-sec=tasks],html.ui [data-sec=tasks]{--c:var(--sec-tasks);--c-ink:var(--sec-tasks-ink);--c-tint:var(--sec-tasks-tint);--c-wash:var(--sec-tasks-wash);--c-glow:var(--sec-tasks-glow)}

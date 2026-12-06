@@ -140,7 +140,10 @@ Admin.quizzes = (() => {
       $('slide').disabled = false;
       $('slide').onchange = () => open($('slide').value);
       const want = new URLSearchParams(location.search).get('slide');
-      if (want) { $('slide').value = want; await open(want); const s = slides.find(x => x.id === want); if (s) Admin.setSystem(s.system_id); }
+      const item = +new URLSearchParams(location.search).get('item') || 0;   // #86: a task's link names one question (1 = first)
+      if (want) { $('slide').value = want; await open(want); const s = slides.find(x => x.id === want); if (s) Admin.setSystem(s.system_id);
+        if (item) { const el = $('items').querySelectorAll('.qitem')[item - 1];
+          if (el) { el.classList.add('flash'); el.scrollIntoView({ block: 'center' }); } else say(`This slide has no question ${item} any more.`, 'warn'); } }
     } catch (e) { say('Could not load the slides: ' + e.message, 'err'); }
     icons();
   }

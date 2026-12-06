@@ -111,7 +111,7 @@ window.Admin = (() => {
   const Q = new URLSearchParams(location.search), FILE = location.pathname.split('/').pop() || 'index.html';
   const SITE = [['home-page.html', 'Home page', 'house', 'content'], 'systems', ['modules.html?collection=basics', 'Basics', 'book-open', 'content'],
     ['body-map.html', 'Body map', 'person-standing', 'content']];
-  const TOOLS = [['index.html', 'Dashboard', 'layout-dashboard', 'home'], ['drafts.html', 'AI drafts', 'sparkles', 'drafts'],
+  const TOOLS = [['index.html', 'Dashboard', 'layout-dashboard', 'home'], ['tasks.html', 'Tasks', 'list-todo', 'tasks'], ['drafts.html', 'AI drafts', 'sparkles', 'drafts'],
     ['slides.html', 'Slide library', 'layers', 'slides'], ['people.html', 'People', 'users', 'people', 'admin'], ['settings.html', 'Site settings', 'settings', 'people']];
   // A system's own page (title, intro, shown) is edited in Home page (home-page.html?system=<id>), so the group has no item for it (#105)
   const SYS_ITEMS = [['modules.html?system=', 'Lectures and modules', 'list-ordered', 'modules'],
@@ -120,7 +120,7 @@ window.Admin = (() => {
   const SEC = { 'index.html': ['home', 'layout-dashboard'], 'slides.html': ['slides', 'layers'], 'slide.html': ['slides', 'microscope'],
     'modules.html': ['modules', 'list-ordered'], 'quizzes.html': ['quizzes', 'list-checks'], 'lectures.html': ['lectures', 'calendar-days'],
     'home-page.html': ['content', 'house'], 'body-map.html': ['content', 'person-standing'], 'settings.html': ['people', 'settings'],
-    'drafts.html': ['drafts', 'sparkles'], 'people.html': ['people', 'users'] };
+    'drafts.html': ['drafts', 'sparkles'], 'people.html': ['people', 'users'], 'tasks.html': ['tasks', 'list-todo'] };
   let pageBasics = null;   // modules.js says so once it knows (a module opened by ?id= may be a Basics topic)
   const basicsPage = () => FILE === 'modules.html' && (pageBasics !== null ? pageBasics : Q.get('collection') === 'basics');
   function section(){
@@ -160,7 +160,8 @@ window.Admin = (() => {
     const tools = TOOLS.filter(x => !x[4] || (profile && profile.role === x[4]));
     side.innerHTML = '<nav class="pages" aria-label="Admin pages"><div class="grp">Student site</div>'
       + SITE.map(x => x === 'systems' ? systemsHtml() : navLink(x)).join('')
-      + '<hr><div class="grp">Workspace</div>' + tools.map(x => navLink(x, x[0] === 'drafts.html' ? '<span class="count hidden" id="draftCount"></span>' : '')).join('')
+      + '<hr><div class="grp">Workspace</div>' + tools.map(x => navLink(x, x[0] === 'drafts.html' ? '<span class="count hidden" id="draftCount"></span>'
+        : x[0] === 'tasks.html' ? '<span class="count hidden" id="taskCount"></span>' : '')).join('')
       + '</nav><div class="foot">Private: CMSRU faculty and the students building the atlas.</div>';
     side.querySelectorAll('details.sys').forEach(d => d.addEventListener('toggle', () => {
       try { const o = JSON.parse(sessionStorage.getItem('atlas-nav-open') || '{}'); o[d.dataset.sys] = d.open; sessionStorage.setItem('atlas-nav-open', JSON.stringify(o)); } catch (e) { /* fine */ }
@@ -179,9 +180,9 @@ window.Admin = (() => {
   }
   function setSystem(id){ if (!id || id === pageSystem) return; pageSystem = id; if (SYSTEMS.length) navSystems.redraw(); }
   function setBasics(on){ if (pageBasics === !!on) return; pageBasics = !!on; navSystems.redraw(); }
-  // redraw the nav, keeping the AI drafts badge as it was (shown only when something waits)
-  navSystems.redraw = () => { const b = $('draftCount'), d = b ? b.textContent : '', show = b && !b.classList.contains('hidden');
-    renderNav(lastProfile); if (show && d && $('draftCount')) { $('draftCount').textContent = d; $('draftCount').classList.remove('hidden'); } };
+  // redraw the nav, keeping the AI drafts and Tasks badges as they were (shown only when something waits)
+  navSystems.redraw = () => { const keep = ['draftCount', 'taskCount'].map(id => [id, $(id) && $(id).cloneNode(true)]);
+    renderNav(lastProfile); keep.forEach(([id, old]) => { if (old && $(id)) $(id).replaceWith(old); }); };
 
   // ---- "Shows on": the student page(s) this admin page feeds, and a Preview button that opens one ----
   // links: [[label, student url (relative to wireframe/)]]; preview: one of those urls (database mode: staff see hidden rows, labeled)
@@ -207,6 +208,7 @@ window.Admin = (() => {
     'settings.html': [[['Every page', 'home.html']], 'home.html'],
     'drafts.html': [[], null, 'AI drafts never reach students. An accepted one shows on its slide page.'],
     'people.html': [[], null, 'Not on the student site. Students do not sign in.'],
+    'tasks.html': [[], null, 'Not on the student site. Tasks are for the people building the atlas.'],
     'slides.html': [[['System page, All slides tab', 'system.html'], ['each slide page', 'slide.html']], 'system.html'],
     'lectures.html': [[['System page, By lecture tab', 'system.html']], 'system.html'],
     'quizzes.html': [[['Quiz page', 'quiz.html?system=heme-onc']], 'quiz.html?system=heme-onc'],
@@ -244,6 +246,18 @@ window.Admin = (() => {
       const b = $('draftCount'); if (b) { b.textContent = n; b.classList.toggle('hidden', !n); }
       return n;
     } catch (e) { return 0; }
+  }
+  // your open tasks, for the Tasks badge: the count, red when any is overdue (quietly skipped before the #86 migration)
+  const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  async function taskBadge(c){
+    try {
+      const n = ok(await c.rpc('atlas_task_counts', { p_today: today() })) || {}, b = $('taskCount'); if (!b) return n;
+      const open = +n.open || 0, late = +n.overdue || 0;
+      b.textContent = open; b.classList.toggle('hidden', !open); b.classList.toggle('late', late > 0);
+      b.title = open ? `${open} open ${open === 1 ? 'task' : 'tasks'} for you${late ? `, ${late} overdue` : ''}` : '';
+      b.setAttribute('aria-label', b.title);
+      return n;
+    } catch (e) { return {}; }
   }
   // where to go after signing in or choosing a password: an admin page in this folder, never another site
   const nextPage = () => { const n = new URLSearchParams(location.search).get('next') || '';
@@ -344,7 +358,7 @@ window.Admin = (() => {
     const c = await Atlas.client();
     defaultShows();
     await navSystems(c);
-    draftBadge(c);
+    draftBadge(c); taskBadge(c);
     return { session, profile, c };
   }
 
@@ -454,6 +468,6 @@ window.Admin = (() => {
   const dialog = () => { const b = $('dlgClose'); if (b) b.onclick = () => $('dlg').close(); };
 
   return { $, esc, icons, when, ok, say, ROLES, STATUSES, STATUS_WORD, ROLE_WORD, chip, statusSelect, visSwitch, thumb, color, swatch, mini, tissue, PAL,
-    systemColor, header, nav, frame, showsOn, setSystem, setBasics, stu, login, password, gate, canEdit, editKit, readOnly, inline, ROLE_NOTE, draftBadge,
+    systemColor, header, nav, frame, showsOn, setSystem, setBasics, stu, login, password, gate, canEdit, editKit, readOnly, inline, ROLE_NOTE, draftBadge, taskBadge, today,
     stripDrafts, slideVisible, slideStatus, loadNames, who, revName, loadRevs, renderRevs, dialog };
 })();
