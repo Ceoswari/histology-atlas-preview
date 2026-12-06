@@ -415,9 +415,14 @@ function labelPos(ex){
 }
 // zoom onto a box, never past 40x (the scan's top magnification; more only blurs)
 function fitCapped(x, y, w, h, pad){
-  osd.viewport.fitBounds(osd.viewport.imageToViewportRectangle((x - w*pad)*W, (y - h*pad)*H, w*(1+2*pad)*W, h*(1+2*pad)*H));
-  const cap = osd.viewport.imageToViewportZoom(40 * mpp / 10);
-  if (osd.viewport.getZoom() > cap) osd.viewport.zoomTo(cap, osd.viewport.imageToViewportCoordinates((x + w/2)*W, (y + h/2)*H)); }
+  // grow a tiny box around its own centre until it fits at 40x, then fit once (zoomTo with a reference point
+  // after an animated fitBounds used the mid-animation view and could land on blank glass)
+  let r = osd.viewport.imageToViewportRectangle((x - w*pad)*W, (y - h*pad)*H, w*(1+2*pad)*W, h*(1+2*pad)*H);
+  const cap = osd.viewport.imageToViewportZoom(40 * mpp / 10), ar = osd.viewport.getAspectRatio ? osd.viewport.getAspectRatio() : 1.5;
+  const minW = 1 / cap, minH = minW / ar;
+  const s = Math.max(1, Math.min(minW / r.width, minH / r.height));
+  if (s > 1) { const cx = r.x + r.width/2, cy = r.y + r.height/2; r = new OpenSeadragon.Rect(cx - r.width*s/2, cy - r.height*s/2, r.width*s, r.height*s); }
+  osd.viewport.fitBounds(r); }
 function zoomToMag(mag){ const iz = mag * mpp / 10; osd.viewport.zoomTo(osd.viewport.imageToViewportZoom(iz)); }
 function pick(i, j = 0){
   if (i !== sel) detailOpen = true;
