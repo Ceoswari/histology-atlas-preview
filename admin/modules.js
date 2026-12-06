@@ -3,12 +3,15 @@
 // title, an intro, a lecture (lecture modules) or a short id (Basics), and steps of four kinds (module-steps.js): reading,
 // slide, picture and quick check, added with the "Add step" chooser, reordered by drag or "Move to". Saving goes through
 // atlas_save_module, which checks every step by its kind and keeps a revision. Reviewers see everything read-only.
+// #105: the intro, readings and check explanations use the rich editor (rich-editor.js); pictures upload to the atlas-media
+// bucket (downscaled to 2400 px wide first) and the Media drawer lists them; a live student preview sits on the right
+// (module-preview.js). Pictures without a credit warn on save and block "Shown to students".
 Admin.modules = (() => {
   const { $, esc, icons, ok, say, inline, visSwitch } = Admin, S = Admin.steps;
   const GRIP = '<span class="handle" title="Drag to reorder"><i data-lucide="grip-vertical"></i></span>';
   const Q = new URLSearchParams(location.search);
   let G = null, ED = false, kit = null, sys = '', coll = Q.get('collection') === 'basics' ? 'basics' : 'lecture';
-  let mods = [], slides = [], lectures = [], systems = [], cur = null, sortMods = null, sortSteps = null;
+  let mods = [], slides = [], lectures = [], systems = [], cur = null, sortMods = null, sortSteps = null, introEd = null, introPending = null, sel = 0;
   const basics = () => coll === 'basics';
   const studentUrl = d => basics() ? `module.html?basics=${encodeURIComponent(d.slug || '')}` : `module.html?system=${encodeURIComponent(sys)}&module=${encodeURIComponent(d.id)}`;
 
@@ -44,7 +47,7 @@ Admin.modules = (() => {
     const lec = id => { const l = lectures.find(x => x.id === id); return l ? 'Lecture ' + l.number : 'No lecture'; };
     $('mods').innerHTML = mods.length ? mods.map(m => { const n = m.steps && m.steps[0] ? m.steps[0].count : 0;
       return `<li data-id="${esc(m.id)}"${cur && cur.id === m.id ? ' class="on" aria-current="true"' : ''}>
-      ${ED ? GRIP : ''}<span class="grow"><b>${esc(m.title)}</b><span class="note">${basics() ? esc(m.slug || '') : esc(lec(m.lecture_id))}, ${n} ${n === 1 ? 'step' : 'steps'}</span></span>
+      ${ED ? GRIP : ''}<span class="grow" title="${esc(m.title)}"><b>${esc(m.title)}</b><span class="note">${basics() ? esc(m.slug || '') : esc(lec(m.lecture_id))}, ${n} ${n === 1 ? 'step' : 'steps'}</span></span>
       ${visSwitch(m.visible, { disabled: !ED, short: true })}</li>`; }).join('')
       : `<li class="empty">${basics() ? 'No Basics topics yet.' : 'No modules in this system yet.'}</li>`;
     $('mods').querySelectorAll('li[data-id]').forEach(li => li.onclick = e => { if (!e.target.closest('label, .handle')) open(li.dataset.id); });
@@ -55,6 +58,11 @@ Admin.modules = (() => {
   }
   async function setVisible(id, on, el){
     try {
+      if (on) {   // a credit on every picture before students see it (#105)
+        const d = cur && cur.id === id ? readForm() : ok(await G.c.rpc('atlas_get_module', { p_id: id }));
+        const n = d ? missing(d) : 0;
+        if (n) throw new Error(`${n === 1 ? 'a picture still needs' : n + ' pictures still need'} a credit. Add ${n === 1 ? 'it' : 'them'} first (click the picture in the text).`);
+      }
       const rows = ok(await G.c.from('atlas_modules').update({ visible: on }).eq('id', id).select('id, visible'));
       if (!rows || !rows.length) throw new Error('nothing changed (editors only)');
       mods.find(m => m.id === id).visible = on; renderList(); headState();
@@ -83,7 +91,7 @@ Admin.modules = (() => {
     const missing = sel && !rs.some(r => r.key === sel) ? `<option value="${esc(sel)}" selected>${esc(sel)} (not on this slide)</option>` : '';
     return '<option value="">(no structure)</option>' + missing + rs.map(r => `<option value="${esc(r.key)}"${r.key === sel ? ' selected' : ''}>${esc(r.label || r.key)}</option>`).join('');
   };
-  const CTX = { slideOpts, regionOpts, get ed(){ return ED; } };
+  const CTX = { slideOpts, regionOpts, get ed(){ return ED; }, upload: file => upload(file), media: () => media(), onRich: () => { Admin.preview.update(); clearTimeout(credits.t); credits.t = setTimeout(() => cur && credits(), 200); } };
   const blank = kind => ({ kind, data: kind === 'check' ? { type: 'mcq', choices: [] } : {} });
   // "Move to" for keyboard users (WCAG dragging alternative): one menu per step, rebuilt whenever the order changes
   function moves(){
@@ -98,25 +106,29 @@ Admin.modules = (() => {
     $('edTitle').textContent = cur.id ? (cur.title || 'Module') : basics() ? 'New Basics topic' : 'New module';
     $('fVisWrap').innerHTML = m ? visSwitch(on, { disabled: !ED, id: 'fVis' }) : '';
     if ($('fVis')) $('fVis').onchange = e => setVisible(cur.id, e.target.checked, e.target);
-    $('hidBanner').classList.toggle('hidden', on);
+    $('hidBanner').classList.toggle('hidden', on); Admin.preview.update();
     $('hidBanner').querySelector('span').textContent = m ? 'Hidden: students cannot see any step until this module is shown.'
       : 'New modules start hidden. Show this one when it is ready.';
   }
   function fill(doc){
     cur = doc; $('pickHint').classList.add('hidden'); $('fields').classList.remove('hidden');
-    $('fTitle').value = doc.title || ''; $('fIntro').value = doc.intro || ''; $('fSlug').value = doc.slug || '';
+    $('fTitle').value = doc.title || ''; $('fSlug').value = doc.slug || '';
+    const ih = doc.intro_html || (doc.intro ? Atlas.paragraphs(doc.intro) : '');
+    if (introEd) introEd.setHTML(ih); else introPending = ih;
     $('fSlug').readOnly = !!doc.id; $('fSlug').title = doc.id ? 'The short id is in links students may have saved; make a new topic to change it.' : '';
     $('fLecture').innerHTML = lectureOpts(doc.lecture_id);
     $('steps').innerHTML = (doc.steps || []).map(st => S.row({ ...st, kind: st.kind || 'slide' }, CTX)).join('');
     $('preview').classList.toggle('hidden', !doc.id); if (doc.id) $('preview').href = Admin.stu(studentUrl(doc));
     $('delMod').classList.toggle('hidden', !doc.id || !ED);
     if (doc.id) Admin.showsOn(basics() ? [['Basics', 'basics.html'], ['this topic', studentUrl(doc)]] : [['Module page', studentUrl(doc)], ['System page, Modules tab', `system.html?system=${sys}`]], studentUrl(doc));
-    inline($('saveMsg'), ''); introPreview(); [...$('steps').children].forEach(wireStep); afterSteps(); renderList(); headState();
+    inline($('saveMsg'), ''); [...$('steps').children].forEach(wireStep); afterSteps(); renderList(); headState();
+    $('mediaBtn').disabled = !doc.id; $('mediaBtn').title = doc.id ? 'Pictures uploaded for this module' : 'Save the module once to upload pictures';
+    select(0, true); credits();
     if (!ED) Admin.readOnly($('form'));
     kit.set(!doc.id && ED);
   }
-  const introPreview = () => { $('introPrev').innerHTML = Atlas.paragraphs($('fIntro').value) || '<p class="empty">Nothing yet. Students then see the standard intro.</p>'; };
-  const changed = () => kit.set(true);
+  const changed = () => { kit.set(true); Admin.preview.update(); };
+  const introHtml = () => introEd ? introEd.getHTML() : introPending || '';
   // one row's own controls (they stay with the row when it moves)
   function wireStep(li){
     const sl = li.querySelector('select[data-k="slide"]');
@@ -129,10 +141,10 @@ Admin.modules = (() => {
       li.remove(); const after = [...$('steps').children]; $('steps').insertBefore(li, after[to] || null);
       afterSteps(); changed(); li.querySelector('[data-act="move"]').focus();
       say(`Step moved from position ${from + 1} to ${to + 1}.`, 'ok'); };
-    S.wire(li, changed);
+    S.wire(li, changed, CTX);
   }
   function afterSteps(){
-    moves();
+    moves(); Admin.preview.update();
     if (sortSteps) sortSteps.destroy();
     sortSteps = ED && window.Sortable ? new Sortable($('steps'), { handle: '.handle', animation: 120, onEnd: () => { moves(); changed(); } }) : null;
     icons();
@@ -151,7 +163,58 @@ Admin.modules = (() => {
   }
   const readForm = () => ({ id: cur && cur.id || null, collection: coll, slug: basics() ? $('fSlug').value.trim().toLowerCase() : null,
     system: basics() ? null : sys, lecture_id: basics() ? null : $('fLecture').value || null,
-    title: $('fTitle').value.trim(), intro: $('fIntro').value, steps: [...$('steps').children].map(S.read) });
+    title: $('fTitle').value.trim(), intro: AtlasRich.toParagraphs(introHtml()), intro_html: AtlasRich.isEmpty(introHtml()) ? null : introHtml(),
+    steps: [...$('steps').children].map(S.read) });
+
+  // pictures in rich text without a credit, in a module document (steps as atlas_get_module or readForm give them)
+  const missing = d => AtlasRich.missingCredits(d.intro_html).length
+    + (d.steps || []).reduce((n, st) => n + AtlasRich.missingCredits((st.data || {}).html).length + AtlasRich.missingCredits((st.data || {}).why_html).length, 0);
+  // each step's warning (a missing credit) on its row
+  function credits(doc){
+    doc = doc || readForm();
+    [...$('steps').children].forEach((li, i) => { const w = doc.steps[i] && doc.steps[i].kind !== 'slide' ? S.warning(doc.steps[i]) : null, m = li.querySelector('.stepwarn');
+      if (m) { m.hidden = !w; m.textContent = w || ''; } });
+  }
+  // the step being edited (0 = the intro), marked in the list and shown in the preview
+  function select(i, quiet){
+    sel = i; [...$('steps').children].forEach((li, k) => li.classList.toggle('sel', k + 1 === i));
+    if (!quiet) Admin.preview.update(true); else Admin.preview.update();
+  }
+  // what the preview renders: the module as it is in the form now, in the shape Atlas.getModule gives students
+  function pvDoc(){
+    if (!cur) return null;
+    const d = readForm(), lec = lectures.find(l => l.id === d.lecture_id), m = cur.id ? mods.find(x => x.id === cur.id) : null;
+    return { doc: { id: d.id, collection: coll, slug: d.slug, title: d.title || 'Untitled module', intro: d.intro, intro_html: d.intro_html,
+      lecture: lec ? lec.number : null, lecture_title: lec ? lec.title : null, visible: !!(m && m.visible),
+      steps: d.steps.map((st, i) => ({ sort: i + 1, kind: st.kind, slide_id: st.slide || null, region_key: st.region || null, note: st.note || null, data: st.data || null })) },
+      step: sel };
+  }
+  // a picture for this module: big ones shrink to 2400 px wide (WebP, or JPEG where WebP cannot be made), then atlas-media
+  async function shrink(file){
+    if (!/^image\/(png|jpeg|webp|avif)$/.test(file.type)) return file;
+    let bm; try { bm = await createImageBitmap(file); } catch (e) { return file; }
+    if (bm.width <= 2400) { bm.close(); return file; }
+    const c = document.createElement('canvas'); c.width = 2400; c.height = Math.round(bm.height * 2400 / bm.width);
+    c.getContext('2d').drawImage(bm, 0, 0, c.width, c.height); bm.close();
+    const blob = await new Promise(res => c.toBlob(b => res(b && b.type === 'image/webp' ? b : null), 'image/webp', 0.88))
+      || await new Promise(res => c.toBlob(res, 'image/jpeg', 0.88));
+    return new File([blob], file.name.replace(/\.[a-z0-9]+$/i, '') + (blob.type === 'image/webp' ? '.webp' : '.jpg'), { type: blob.type });
+  }
+  async function upload(file){
+    if (!cur || !cur.id) throw new Error('Save this module once before uploading pictures.');
+    if (!/^image\//.test(file.type || '')) throw new Error('That file is not a picture.');
+    const f = await shrink(file), base = f.name.toLowerCase().replace(/\.[a-z0-9]+$/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'picture';
+    return Atlas.uploadMedia(f, `modules/${cur.id}/${Date.now().toString(36)}-${base}.${(f.type.split('/')[1] || 'png').replace('jpeg', 'jpg')}`);
+  }
+  // the Media drawer: insert into the rich text last written in, else into the picture address being edited
+  let lastUrl = null;
+  function media(){
+    Admin.media.open({ prefix: cur && cur.id ? `modules/${cur.id}` : null, ed: ED, upload,
+      insert: url => { const r = RichEditor.active;
+        if (r && document.body.contains(r.host)) { r.insertImage({ src: url }); return; }
+        if (lastUrl && document.body.contains(lastUrl)) { lastUrl.value = url; lastUrl.dispatchEvent(new Event('input', { bubbles: true })); lastUrl.dispatchEvent(new Event('change', { bubbles: true })); return; }
+        say('Click into a reading (or a picture address) first, then pick the picture.', 'warn'); } });
+  }
 
   async function open(id){
     if (cur && cur.id === id) return;
@@ -167,6 +230,7 @@ Admin.modules = (() => {
       li.classList.toggle('bad', !!p); m.hidden = !p; m.textContent = p || '';
       if (p && !first) first = `Step ${i + 1}: ${p}`;
     });
+    credits(doc);
     if (!doc.title) return 'A module needs a title.';
     if (basics() && !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(doc.slug)) return 'The short id must be lowercase letters, numbers and hyphens, like reading-he.';
     return first;
@@ -178,7 +242,8 @@ Admin.modules = (() => {
     try {
       const d = ok(await G.c.rpc('atlas_save_module', { p_doc: doc, p_note: doc.id ? 'edit in admin' : 'new module' }));
       kit.set(false); cur = null; await loadList(); fill(d);
-      inline($('saveMsg'), `Saved ${d.title}.`, 'ok');
+      const n = missing(d);
+      inline($('saveMsg'), `Saved ${d.title}.` + (n ? ` ${n === 1 ? 'One picture needs' : n + ' pictures need'} a credit before this module can be shown to students.` : ''), n ? 'warn' : 'ok');
     } catch (e) {   // the database's own message (bad structure, em dash, ...); "Step n:" also marks that row
       inline($('saveMsg'), e.message);
       const n = /^Step (\d+):\s*(.*)$/.exec(e.message), li = n && $('steps').children[+n[1] - 1];
@@ -201,9 +266,25 @@ Admin.modules = (() => {
     $('app').classList.remove('hidden');
     if (!ED) say(Admin.ROLE_NOTE.reviewer, 'warn');
     kit = Admin.editKit({ save, button: $('save'), editable: ED });
-    ['fTitle', 'fIntro', 'fLecture', 'fSlug'].forEach(id => $(id).addEventListener('input', changed));
+    ['fTitle', 'fLecture', 'fSlug'].forEach(id => $(id).addEventListener('input', changed));
     $('fLecture').addEventListener('change', changed);
-    $('fIntro').addEventListener('input', introPreview);
+    RichEditor.mount($('fIntro'), { tools: 'full', label: 'Module intro', readOnly: !ED, onChange: changed, upload, media,
+      placeholder: 'What this module covers and what to look for.' })
+      .then(api => { introEd = $('fIntro')._rt = api; if (introPending != null) api.setHTML(introPending); introPending = null; Admin.preview.update(); })
+      .catch(e => { $('fIntro').innerHTML = `<p class="msg err">${esc(e.message)}</p>`; });
+    // the step being edited follows the focus; the preview follows it
+    $('form').addEventListener('focusin', e => { const li = e.target.closest('#steps > li');
+      if (li) select([...$('steps').children].indexOf(li) + 1); else if (e.target.closest('#fTitle, #fIntro, #fLecture, #fSlug')) select(0);
+      if (e.target.matches('[data-k$="url"]')) lastUrl = e.target; });
+    $('mediaBtn').onclick = media;
+    // more room to write: the module list folds away (remembered in this browser)
+    const listOff = on => { $('ed').classList.toggle('list-off', on); $('listBtn').setAttribute('aria-pressed', String(on));
+      $('listBtn').title = on ? 'Show the module list' : 'Hide the module list'; $('listBtn').querySelector('.sr').textContent = $('listBtn').title;
+      try { localStorage.setItem('atlas-builder-list', on ? 'off' : 'on'); } catch (e) { /* fine */ } };
+    $('listBtn').onclick = () => listOff(!$('ed').classList.contains('list-off'));
+    try { if (localStorage.getItem('atlas-builder-list') === 'off') listOff(true); } catch (e) { /* fine */ }
+    Admin.preview.init({ get: pvDoc, onStep: (i, mine) => { sel = i; [...$('steps').children].forEach((li, k) => li.classList.toggle('sel', k + 1 === i));
+      if (!mine) { const li = $('steps').children[i - 1]; if (li && !li.contains(document.activeElement)) li.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } } });
     $('fTitle').addEventListener('input', () => { if (cur && cur.id) $('edTitle').textContent = $('fTitle').value || 'Module'; });
     $('steps').addEventListener('input', changed); $('steps').addEventListener('change', changed);
     S.chooser($('chooser'), add);

@@ -4,13 +4,19 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Modules, Histology Atlas admin</title>
 <link rel="stylesheet" href="../wireframe/atlas-ui.css"><link rel="stylesheet" href="admin.css">
+<link rel="stylesheet" href="../wireframe/rich-content.css"><link rel="stylesheet" href="builder.css">
 <script>window.ATLAS_FORCE_BACKEND = 'supabase';</script>
 <script src="../wireframe/atlas-config.js"></script><script src="../wireframe/atlas-data.js"></script>
 <!-- Lucide icons (ISC), SortableJS drag-and-drop (MIT) -->
 <script src="https://cdn.jsdelivr.net/npm/lucide@1.87.0/dist/umd/lucide.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.7/Sortable.min.js"></script>
+<!-- DOMPurify 3.5.1 (Apache-2.0 / MPL-2.0); the rich editor (TipTap 3, MIT) loads itself from esm.sh: rich-editor.js -->
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.1/dist/purify.min.js" integrity="sha384-0wW2WsM7JTc/TTsxe+kNSzU+dvZH64ADzDeTAofsegjyZ0zHFqR13c2PNlRYidAV" crossorigin="anonymous"></script>
+<script src="../wireframe/rich-html.js"></script>
 <script src="admin.js"></script>
+<script src="rich-editor.js"></script>
 <script src="module-steps.js"></script>
+<script src="module-preview.js"></script>
 <script src="modules.js"></script>
 </head>
 <body>
@@ -29,23 +35,23 @@
   <div id="app" class="hidden">
     <div class="bar" id="sysBar"><label>System <select id="sys" aria-label="System"></select></label>
       <span class="count-line">Drag a module by its handle to change the order students see.</span></div>
-    <div class="ed">
+    <div class="ed split" id="ed">
       <ul class="list" id="mods" aria-label="Modules"><li class="empty">Loading...</li></ul>
       <section class="form" id="form">
         <div class="empty-state" id="pickHint"><b>Pick a module</b><p>Choose one on the left to edit its steps, or make a new one.</p></div>
         <div id="fields" class="hidden">
-          <div class="edhead"><h2 id="edTitle">Module</h2><span id="fVisWrap"></span>
-            <a class="btn sm" id="preview" target="_blank" rel="noopener"><i data-lucide="eye"></i>Preview as student</a></div>
+          <div class="edhead"><button class="btn sm icon" id="listBtn" type="button" title="Hide the module list" aria-pressed="false"><i data-lucide="panel-left-close"></i><span class="sr">Hide the module list</span></button>
+            <h2 id="edTitle">Module</h2><span id="fVisWrap"></span>
+            <button class="btn sm" id="mediaBtn" type="button"><i data-lucide="images"></i>Media</button>
+            <a class="btn sm" id="preview" target="_blank" rel="noopener"><i data-lucide="external-link"></i>Open student page</a></div>
           <div class="banner hidden" id="hidBanner"><i data-lucide="eye-off"></i><span></span></div>
           <div class="two">
             <label class="f"><span>Title</span><input type="text" id="fTitle" maxlength="200"></label>
             <label class="f" id="fLecWrap"><span>Lecture</span><select id="fLecture"></select></label>
             <label class="f hidden" id="fSlugWrap"><span>Short id <small>(in the address: module.html?basics=...)</small></span><input type="text" id="fSlug" maxlength="60"></label>
           </div>
-          <div class="two">
-            <label class="f"><span>Intro <small>(plain text; a blank line starts a new paragraph)</small></span><textarea id="fIntro" rows="6"></textarea></label>
-            <div class="f"><span class="lbl">What students read</span><div class="preview" id="introPrev"></div></div>
-          </div>
+          <div class="f"><span class="lbl">Intro <small>(the first thing students read; left empty, they see the standard intro)</small></span>
+            <div class="rtmount" id="fIntro" data-label="Module intro"><p class="note">Loading the editor...</p></div></div>
           <h3 style="margin-top:8px">Steps</h3>
           <p class="note" style="margin:-4px 0 12px">A step is a reading, a slide, a picture or a quick check. Students go through them in order with Next and Back.
             Drag a step by its handle, or use Move to.</p>
@@ -58,8 +64,29 @@
           </div>
         </div>
       </section>
+      <div class="pvsplit" id="pvDiv" role="separator" aria-orientation="vertical" aria-label="Resize the preview (arrow keys)" tabindex="0" aria-valuemin="320" aria-valuemax="900"></div>
+      <aside class="pvpane" id="pv" aria-label="Student preview">
+        <header class="pvbar"><span class="pvtitle"><i data-lucide="monitor-smartphone"></i>Student view</span>
+          <span class="pvnav"><button type="button" class="btn sm icon" id="pvPrev" title="Previous step"><i data-lucide="chevron-left"></i><span class="sr">Previous step</span></button>
+            <span class="pvstep" id="pvStep" aria-live="polite">Step 1 of 1</span>
+            <button type="button" class="btn sm icon" id="pvNext" title="Next step"><i data-lucide="chevron-right"></i><span class="sr">Next step</span></button></span>
+          <span class="pvseg" role="group" aria-label="Preview width"><button type="button" id="pvDesk" aria-pressed="true" title="Desktop width"><i data-lucide="monitor"></i><span class="sr">Desktop</span></button>
+            <button type="button" id="pvNarrow" aria-pressed="false" title="Phone width"><i data-lucide="smartphone"></i><span class="sr">Phone</span></button></span>
+          <button type="button" class="btn sm icon" id="pvHide" title="Hide the preview"><i data-lucide="panel-right-close"></i><span class="sr">Hide the preview</span></button></header>
+        <div class="pvhidden hidden" id="pvHidden"><i data-lucide="eye-off"></i><span>Hidden from students</span></div>
+        <div class="pvstage" id="pvStage"><div class="pvframe" id="pvBox"><iframe id="pvFrame" title="What a student sees" tabindex="0"></iframe></div>
+          <p class="pvempty" id="pvEmpty">Open a module to see it as a student will.</p></div>
+      </aside>
+      <button type="button" class="btn sm pvshow hidden" id="pvShow"><i data-lucide="panel-right-open"></i>Show preview</button>
     </div>
   </div>
+  <dialog id="media" class="drawer" aria-labelledby="mediaTitle">
+    <header><b id="mediaTitle">Pictures in this module</b><button class="btn sm" type="button" data-act="close">Close</button></header>
+    <p class="note" id="mediaNote">Click a picture to put it where the cursor is in the text you were writing.</p>
+    <div class="row"><button class="btn sm primary" type="button" id="mediaUp" data-edit><i data-lucide="upload"></i>Upload</button><input type="file" id="mediaFile" accept="image/png,image/jpeg,image/webp,image/gif,image/avif" multiple hidden>
+      <span class="msg" id="mediaMsg"></span></div>
+    <ul class="mgrid" id="mediaList"></ul>
+  </dialog>
   <dialog id="chooser" aria-labelledby="chooserTitle">
     <header><b id="chooserTitle">Add a step</b><button class="btn sm" data-act="cancel" type="button">Cancel</button></header>
     <div class="tiles"></div>

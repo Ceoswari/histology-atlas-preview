@@ -1,0 +1,146 @@
+// The module walk-through as students see it (#24, #82, #105): the step list, progress, and one step at a time (intro,
+// slide, reading, picture, quick check, quiz). Used by module.html for students and, through module.html?preview=1 in an
+// iframe, by the live preview in the module builder (admin/modules.html), so the two can never drift.
+// ModuleRender.create(root, o) -> { steps, go(i), step }. o: { M (module or null), byId (slide docs), L (lecture row),
+//   LEC, SUPA, pkey (progress key), persist (keep progress in localStorage), preview (keep steps whose slide is missing),
+//   onStep(i, count) }. Needs atlas-data.js (Atlas), rich-html.js (AtlasRich) and DOMPurify for rich text.
+window.ModuleRender = (() => {
+  const KEY = 'histo-modules', E = v => Atlas.esc(v), kindOf = st => st.kind || 'slide';
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  // one short check per slide: a written quiz item if there is one, else "which structure matches this description"
+  function makeCheck(s){
+    const labels = s.regions.map(r => r.label);
+    const q = (s.quiz || []).filter(x => x.visible !== false)[0];
+    if (q) { const r = s.regions.find(x => x.id === q.region) || {}; const ans = r.label || q.answer;
+      return { prompt: q.prompt, answer: ans, choices: shuffle([ans, ...shuffle(labels.filter(l => l !== ans)).slice(0, 3)]), why: q.why, region: q.region }; }
+    const r = s.regions.find(x => x.identify);
+    if (r) return { prompt: `Which structure looks like this: ${r.identify.charAt(0).toLowerCase() + r.identify.slice(1)}`, answer: r.label,
+      choices: shuffle([r.label, ...shuffle(labels.filter(l => l !== r.label)).slice(0, 3)]), why: r.function ? `What it does: ${r.function}` : '', region: r.id };
+    return null;
+  }
+  const rich = (html, text) => window.AtlasRich ? AtlasRich.render(html, text) : Atlas.richText(text);
+  const inner = (html, text) => window.AtlasRich ? AtlasRich.body(html, text) : Atlas.richText(text);
+  const unwritten = st => st.kind === 'reading' && !String(st.d.text || '').trim() && !(st.d.html && window.AtlasRich && !AtlasRich.isEmpty(st.d.html));
+  const imgSrc = u => /^https:\/\//.test(u) ? u : '../' + u;
+  // a picture (picture steps and a reading's picture). With a placement or width it uses the rich text figure (rich-content.css)
+  const placed = im => !!(im && (im.place || im.width));
+  const figure = (im, cls) => {
+    if (!im || !im.url) return '';
+    if (placed(im)) { const w = String(im.width || 'm'), pct = /^\d+$/.test(w), place = im.place || 'center';
+      return `<figure class="rt-fig rt-place-${E(place)} rt-w-${pct ? 'pct' : E(w)}"${pct && place !== 'full' ? ` style="width:${+w}%"` : ''}><img src="${E(imgSrc(im.url))}" alt="${E(im.alt || im.caption || '')}">
+        ${im.caption || im.credit ? `<figcaption>${im.caption ? `<span class="rt-caption">${E(im.caption)}</span>` : ''}${im.credit ? `<span class="rt-credit">${E(im.credit)}</span>` : ''}</figcaption>` : ''}</figure>`; }
+    return `<figure class="fig${cls ? ' ' + cls : ''}"><img src="${E(imgSrc(im.url))}" alt="${E(im.alt || im.caption || '')}">
+    ${im.caption || im.credit ? `<figcaption>${im.caption ? E(im.caption) : ''}${im.credit ? ` <span class="credit">${E(im.credit)}</span>` : ''}</figcaption>` : ''}</figure>`;
+  };
+  const TBW = '<div class="tbw" role="note"><span class="tbw-mark" aria-hidden="true"></span><div><b>To be written by faculty</b><p>A faculty member will write this reading. It is here so you can see where the topic goes; skip ahead any time.</p></div></div>';
+  // a reading: the rich text, or the older plain text; a picture placed left or right goes first so the text wraps beside it
+  function reading(d, st){
+    if (unwritten(st)) return TBW + figure(d.image);
+    if (placed(d.image) && d.image.place !== 'full' && d.image.place !== 'center')
+      return `<div class="prose"><div class="rt">${figure(d.image)}${inner(d.html, d.text)}</div></div>`;
+    return `<div class="prose">${rich(d.html, d.text)}</div>${placed(d.image) ? `<div class="rt">${figure(d.image)}</div>` : figure(d.image)}`;
+  }
+  const intro = M => M.intro_html && window.AtlasRich && !AtlasRich.isEmpty(M.intro_html) ? AtlasRich.render(M.intro_html) : M.intro ? Atlas.paragraphs(M.intro) : '';
+  const whyHtml = c => c.why_html && window.AtlasRich && !AtlasRich.isEmpty(c.why_html) ? AtlasRich.render(c.why_html) : Atlas.paragraphs(c.why);
+
+  function create(root, o){
+    const M = o.M, byId = o.byId || {}, L = o.L || [0, o.LEC, o.LEC], SUPA = !!o.SUPA, LEC = o.LEC, PKEY = o.pkey;
+    const isBasics = () => !!(M && M.collection === 'basics');
+    const store = () => { if (!o.persist) return store.mem || (store.mem = {}); try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return {}; } };
+    const save = s => { if (!o.persist) { store.mem = s; return; } try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {} };
+    const ms = M ? M.steps.filter(st => kindOf(st) !== 'slide' || byId[st.slide_id] || o.preview) : [];
+    const slides = ms.filter(st => kindOf(st) === 'slide' && byId[st.slide_id]).map(st => byId[st.slide_id]);
+    const steps = [{ kind: 'intro' }, ...ms.map(st => kindOf(st) !== 'slide' ? { kind: kindOf(st), st, d: st.data || {} }
+      : byId[st.slide_id] ? { kind: 'slide', s: byId[st.slide_id], st, check: makeCheck(byId[st.slide_id]) } : { kind: 'missing', st }), ...(isBasics() ? [] : [{ kind: 'quiz' }])];
+    let step = 0, osd = null; const answers = {};
+    const q = s => root.querySelector(s);
+    // the name of a step in the list on the left
+    const stepName = st => st.kind === 'intro' ? (isBasics() ? 'Start' : 'What this covers') : st.kind === 'quiz' ? 'Quiz' : st.kind === 'slide' ? st.s.title
+      : st.kind === 'missing' ? 'Slide (not picked yet)' : st.kind === 'reading' ? E(st.d.title || 'Reading') : st.kind === 'image' ? E(st.d.caption || 'Picture') : 'Quick check';
+
+    function render(){
+      if (osd) { osd.destroy(); osd = null; }
+      const done = store()[PKEY] || [];
+      const pct = Math.round((step + 1) / steps.length * 100);
+      const nav = `<nav class="steps">${steps.map((st, i) => `<button class="${i === step ? 'on' : ''}" data-i="${i}"><span class="ck">${done.includes(i) ? '✓' : (i + 1) + '.'}</span>
+    ${stepName(st)}${unwritten(st) ? '<span class="todo" title="To be written by faculty"></span>' : ''}</button>`).join('')}<div class="prog" role="progressbar" aria-label="Progress" aria-valuemin="1" aria-valuemax="${steps.length}" aria-valuenow="${step + 1}"
+    aria-valuetext="Step ${step + 1} of ${steps.length}" data-label="Step ${step + 1} of ${steps.length}"><i style="width:${pct}%"></i></div></nav>`;
+      const st = steps[step]; let body = '';
+      const title = M ? (M.lecture ? `${M.lecture}: ${M.title}` : M.title) : `${L[1]}: ${L[2]}`;
+      if (st.kind === 'intro' && isBasics()) {
+        const todo = steps.filter(unwritten).length, rest = steps.slice(1);
+        body = `<div class="box"><span class="kindtag">Basics</span><h2 style="margin-top:0">${E(M.title)}</h2>${intro(M)}
+      ${rest.length ? `<p><b>${rest.length} ${rest.length === 1 ? 'step' : 'steps'}:</b></p><ol class="outline">${rest.map(x => `<li>${stepName(x)}${unwritten(x) ? ' <span class="note">(to be written)</span>' : ''}</li>`).join('')}</ol>`
+        : '<p class="empty">The steps of this topic are on the way.</p>'}
+      ${todo && todo === rest.length ? '<p class="note">Faculty are still writing this topic. The outline above shows what it will cover.</p>' : ''}</div>`;
+      } else if (st.kind === 'intro') body = `<div class="box"><h2 style="margin-top:0">${SUPA ? Atlas.esc(title) : title}</h2>
+    ${M && (M.intro || M.intro_html) ? intro(M) : `<p>After this lecture, walk its slides in order. Each slide has a few structures to find and one short check. A quiz closes it out.</p>
+    <p class="note">Module intro written for this lecture goes here (what the lecture taught, what to look for).</p>`}
+    ${slides.length ? `<p><b>${slides.length} ${slides.length === 1 ? 'slide' : 'slides'}:</b> ${slides.map(s => s.title).join(', ')}</p>` : '<p class="empty">No slides are tagged with this lecture yet.</p>'}</div>`;
+      if (st.kind === 'quiz') body = `<div class="box"><h2 style="margin-top:0">Quiz</h2><p>Every quiz item from this lecture's slides, with the why after each answer and a score at the end.</p>
+    <a class="btn" href="${SUPA && M ? 'quiz.html?module=' + encodeURIComponent(M.id || '') : 'quiz.html?lecture=' + encodeURIComponent((M && M.lecture) || LEC)}">Start the quiz</a></div>`;
+      if (st.kind === 'reading') body = `<article class="box reading"><span class="kindtag">Reading</span><h2 style="margin-top:0">${E(st.d.title || 'Reading')}</h2>
+    ${reading(st.d, st)}</article>`;
+      if (st.kind === 'image') body = `<div class="box"><span class="kindtag">Picture</span>${placed(st.d) ? `<div class="rt">${figure(st.d)}</div>` : figure(st.d, 'big') || '<p class="empty">The picture for this step is on the way.</p>'}</div>`;
+      if (st.kind === 'missing') body = '<div class="box"><span class="kindtag">Slide</span><p class="empty">Pick a slide for this step. Students never see a step whose slide is missing or hidden.</p></div>';
+      if (st.kind === 'check') { const c = st.d, typed = !(c.choices || []).length;
+        body = `<div class="box"><span class="kindtag">Quick check</span><div class="check" style="margin-top:6px"><p class="qprompt">${E(c.prompt)}</p>
+      ${typed ? `<form id="typed" class="typed"><input id="typedIn" autocomplete="off" aria-label="Your answer" placeholder="Type your answer"><button class="btn" type="submit">Check</button></form>`
+        : (c.choices || []).map(x => `<button class="c" data-c="${E(x)}">${E(x)}</button>`).join('')}<div id="cAfter" aria-live="polite"></div></div></div>`; }
+      if (st.kind === 'slide') {
+        const s = st.s, c = st.check;
+        body = `<div class="stepbody"><div><div class="stage">${s.image && s.image.file ? '<div id="osd"></div>' : `<div class="ph">${s.stain || ''} image of ${s.title} (placeholder)</div>`}</div>
+        <p class="note"><a href="slide.html?slide=${s.id}">Open the full viewer</a></p></div>
+      <div><h2 style="margin-top:0">${s.title}</h2>${focus(st)}<p>${s.summary || '<span class="empty">Summary goes here.</span>'}</p>
+        <b>Find these on the slide</b><div class="finds">${s.regions.map(r => `<a href="slide.html?slide=${s.id}#s=${r.id}" target="_blank">${r.label}</a>`).join('')}</div>
+        ${(s.pathology || []).length ? `<p class="note">Pathology on this slide: ${s.pathology.map(p => p.title).join(', ')}</p>` : ''}
+        ${c ? `<div class="check"><b>Quick check</b><p>${c.prompt}</p>${c.choices.map(x => `<button class="c" data-c="${x.replace(/"/g, '&quot;')}">${x}</button>`).join('')}<div id="cAfter"></div></div>`
+            : '<div class="check empty">Quick check goes here once this slide has write-ups or quiz items.</div>'}</div></div>`;
+      }
+      const last = step === steps.length - 1;
+      root.innerHTML = `<div class="layout">${nav}<div>${body}<div class="navrow">${step ? '<button class="btn" id="prev">&larr; Back</button>' : '<span></span>'}
+    ${!last ? '<button class="btn" id="nxt">Next &rarr;</button>' : isBasics() ? '<a class="btn" id="finish" href="basics.html">Done: back to Basics</a>' : ''}</div></div></div>`;
+      root.querySelectorAll('.steps button').forEach(b => b.onclick = () => go(+b.dataset.i));
+      if (q('#prev')) q('#prev').onclick = () => go(step - 1);
+      if (q('#nxt')) q('#nxt').onclick = () => { markDone(step); go(step + 1); };
+      if (q('#finish')) q('#finish').onclick = e => { markDone(step); if (o.preview) e.preventDefault(); };
+      if (st.kind === 'check') wireCheck(st.d);
+      if (st.kind === 'slide') {
+        if (st.check) { const c = st.check;
+          const paint = () => { const p = answers[step]; if (p == null) return;
+            root.querySelectorAll('.check button.c').forEach(b => { if (b.dataset.c === c.answer) b.classList.add('right'); else if (b.dataset.c === p) b.classList.add('wrong'); });
+            q('#cAfter').innerHTML = `<p><b>${p === c.answer ? 'Correct.' : 'Not quite. It is ' + c.answer + '.'}</b></p>${c.why ? `<div class="why">${c.why}</div>` : ''}`; markDone(step); };
+          root.querySelectorAll('.check button.c').forEach(b => b.onclick = () => { if (answers[step] == null) { answers[step] = b.dataset.c; paint(); } });
+          paint(); }
+        if (st.s.image && st.s.image.file && window.OpenSeadragon) osd = OpenSeadragon({ element: q('#osd'), tileSources: `../images/${st.s.image.file}`,
+          showNavigationControl: false, maxZoomPixelRatio: 2.2 });
+      }
+    }
+    // a quick-check step: pick a choice (or type the answer when there are no choices), then right or wrong and the why
+    function wireCheck(c){
+      const norm = v => String(v || '').trim().toLowerCase().replace(/\s+/g, ' ');
+      const paint = () => { const p = answers[step]; if (p == null) return;
+        const right = norm(p) === norm(c.answer);
+        root.querySelectorAll('.check button.c').forEach(b => { b.disabled = true; if (b.dataset.c === c.answer) b.classList.add('right'); else if (b.dataset.c === p) b.classList.add('wrong'); });
+        const f = q('#typed'), ti = q('#typedIn'); if (f) { ti.value = p; ti.disabled = true; f.querySelector('button').disabled = true; ti.classList.add(right ? 'right' : 'wrong'); }
+        q('#cAfter').innerHTML = `<p class="verdict ${right ? 'ok' : 'no'}"><b>${right ? 'Correct.' : 'Not quite. It is ' + E(c.answer) + '.'}</b></p>${c.why || c.why_html ? `<div class="why">${whyHtml(c)}</div>` : ''}`;
+        markDone(step); };
+      root.querySelectorAll('.check button.c').forEach(b => b.onclick = () => { if (answers[step] == null) { answers[step] = b.dataset.c; paint(); } });
+      const f = q('#typed');
+      if (f) f.onsubmit = e => { e.preventDefault(); const ti = q('#typedIn'); if (answers[step] == null && ti.value.trim()) { answers[step] = ti.value.trim(); paint(); } };
+      paint();
+    }
+    // what an editor added to this step (database modules only): a structure to start on and a note
+    function focus(st){
+      const x = st.st || {}, r = x.region_key ? (st.s.regions || []).find(g => g.id === x.region_key) : null;
+      return (r ? `<p><b>Start with:</b> <a href="slide.html?slide=${st.s.id}#s=${r.id}" target="_blank">${Atlas.esc(r.label || r.id)}</a></p>` : '')
+        + (x.note ? `<div class="why">${Atlas.paragraphs(x.note)}</div>` : '');
+    }
+    function markDone(i){ const s = store(); s[PKEY] = [...new Set([...(s[PKEY] || []), i])]; save(s);
+      const b = root.querySelector(`.steps button[data-i="${i}"] .ck`); if (b) b.textContent = '✓'; }
+    function go(i){ step = Math.max(0, Math.min(steps.length - 1, i | 0)); render(); if (o.onStep) o.onStep(step, steps.length); }
+    render();
+    return { steps, slides, go, get step(){ return step; }, isBasics };
+  }
+  return { create, makeCheck };
+})();

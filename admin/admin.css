@@ -495,3 +495,5 @@ dialog#chooser .tile > span:last-child{font-size:13.5px;color:var(--ink-muted)}
 .ck-box textarea{width:100%;margin:10px 0 4px;font:inherit;padding:8px;border-radius:6px;border:1px solid #ccc;box-sizing:border-box}
 .ck-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .sdetail .peek .tissue-cv,.sdetail .peek .mini{width:100%;height:auto;display:block;border-radius:6px}
+/* #105: the system open in the Home page editor is marked in the nav (its own "System page" item is gone) */
+nav.pages details.sys.cur > summary{background:rgba(255,255,255,.1);color:#fff;box-shadow:inset 3px 0 0 var(--band)}

@@ -17,10 +17,12 @@
   const cache = {};
   const once = path => cache[path] || (cache[path] = json(path).catch(e => { delete cache[path]; throw e; }));
   const CONTENT = { basics_topic: ['content/site/basics-topics.json', 'topics'], body_spot: ['content/site/body-spots.json', 'spots'] };
-  // a basics topic ({ id, title, lede, types }) as a module: the lede is the intro, each type an empty reading step
+  // a basics topic ({ id, title, lede, types }) as a module: the lede is the intro, each type an empty reading step.
+  // A topic may also carry written steps ({ steps: [{ kind, data, ... }] }, the database shape, #105); those win over types.
   const basicsFromTopic = (t, i) => ({ id: 'basics:' + t.id, slug: t.id, collection: 'basics', system_id: null, lecture: null, title: t.title,
-    intro: t.lede || null, sort: i + 1, visible: t.visible !== false,
-    steps: (t.types || []).map((x, k) => ({ sort: k + 1, kind: 'reading', slide_id: null, region_key: null, note: null, data: { title: x, text: '' } })) });
+    intro: t.lede || null, intro_html: t.intro_html || null, sort: i + 1, visible: t.visible !== false,
+    steps: Array.isArray(t.steps) ? t.steps.map((x, k) => step({ sort: k + 1, ...x }))
+      : (t.types || []).map((x, k) => ({ sort: k + 1, kind: 'reading', slide_id: null, region_key: null, note: null, data: { title: x, text: '' } })) });
   // one step from either backend, the same shape everywhere: { sort, kind, slide_id, region_key, note, data }
   const step = st => ({ sort: st.sort, kind: st.kind || 'slide', slide_id: st.slide_id !== undefined ? st.slide_id : st.slide || null,
     region_key: st.region_key !== undefined ? st.region_key : st.region || null, note: st.note || null, data: st.data || null });
@@ -60,6 +62,8 @@
     changePassword: () => Promise.reject(new Error('Passwords live in the database. Open the page with ?backend=supabase.')),
     manageUsers: () => Promise.reject(new Error('People live in the database. Open the page with ?backend=supabase.')),
     signOut: () => Promise.resolve(),
+    uploadMedia: () => Promise.reject(new Error('Uploading pictures needs the database. Open the page with ?backend=supabase and sign in, or paste a picture address.')),
+    listMedia: () => Promise.resolve([]),
   };
 
   // supabase-js v2 (UMD build, global `supabase`), loaded only when this backend is used
@@ -74,7 +78,7 @@
   }));
   const ok = ({ data, error }) => { if (error) throw new Error(error.message || String(error)); return data; };
   const db = async (fn) => fn(await client());
-  const USER_DOMAIN = 'users.atlas.invalid';
+  const USER_DOMAIN = 'users.atlas.invalid', MEDIA = 'atlas-media';
   const loginEmail = login => { const v = String(login || '').trim().toLowerCase(); return v.includes('@') ? v : `${v}@${USER_DOMAIN}`; };
 
   const supa = {
@@ -93,24 +97,27 @@
     },
     // step kinds and Basics need migration 20261209120000_atlas_module_kinds.sql; before it, the older columns are read
     listModules: system => db(async c => {
-      const sel = steps => c.from('atlas_modules').select(`id, system_id, title, intro, sort, visible, lecture:atlas_lectures(number, title), steps:atlas_module_steps(${steps})`)
+      let ih = 'intro_html, ';   // #105's migration; dropped again if the database does not have it yet
+      const sel = steps => c.from('atlas_modules').select(`id, system_id, title, intro, ${ih}sort, visible, lecture:atlas_lectures(number, title), steps:atlas_module_steps(${steps})`)
         .eq('system_id', system).order('sort');
       let r = await sel('sort, kind, slide_id, region_key, note, data');
+      if (r.error && /intro_html/.test(r.error.message || '')) { ih = ''; r = await sel('sort, kind, slide_id, region_key, note, data'); }
       if (r.error && /kind|data/.test(r.error.message || '')) r = await sel('sort, slide_id, region_key, note');
       return ok(r).map(m => ({ ...m, collection: 'lecture', lecture: m.lecture ? m.lecture.number : null, lecture_title: m.lecture ? m.lecture.title : null,
         steps: (m.steps || []).map(step).sort(bySort) }));
     }),
     // Basics modules (collection 'basics'); before the migration, built from the basics topics as in files mode
     listBasics: () => db(async c => {
-      const r = await c.from('atlas_modules').select('id, slug, collection, title, intro, sort, visible, steps:atlas_module_steps(sort, kind, slide_id, region_key, note, data)')
-        .eq('collection', 'basics').order('sort');
+      const cols = 'id, slug, collection, title, intro, sort, visible, steps:atlas_module_steps(sort, kind, slide_id, region_key, note, data)';
+      let r = await c.from('atlas_modules').select(cols.replace('intro,', 'intro, intro_html,')).eq('collection', 'basics').order('sort');
+      if (r.error && /intro_html/.test(r.error.message || '')) r = await c.from('atlas_modules').select(cols).eq('collection', 'basics').order('sort');   // before #105's migration
       if (r.error && /collection|slug|kind|data/.test(r.error.message || '')) return (await supa.getContent('basics_topic')).map(basicsFromTopic);
       return ok(r).map(m => ({ ...m, system_id: null, lecture: null, steps: (m.steps || []).map(step).sort(bySort) }));
     }),
     // one module (atlas_get_module), same shape as listModules; null if it does not exist or is hidden from you
     getModule: id => db(c => c.rpc('atlas_get_module', { p_id: id })).then(ok).then(m => m && ({ id: m.id, system_id: m.system,
       collection: m.collection || 'lecture', slug: m.slug || null,
-      lecture: m.lecture, lecture_title: m.lecture_title, title: m.title, intro: m.intro, sort: m.sort, visible: m.visible,
+      lecture: m.lecture, lecture_title: m.lecture_title, title: m.title, intro: m.intro, intro_html: m.intro_html || null, sort: m.sort, visible: m.visible,
       steps: (m.steps || []).map(step) })),
     getSystem: id => db(c => c.from('atlas_systems').select('id, title, year, sort, intro, visible').eq('id', id).maybeSingle()).then(ok),
     getContent: kind => db(c => c.from('atlas_content').select('data, visible').eq('kind', kind).order('sort')).then(ok)
@@ -150,6 +157,18 @@
       throw new Error(msg);
     }),
     signOut: () => db(c => c.auth.signOut()).then(r => { if (r && r.error) throw new Error(r.error.message); }),
+    // pictures for module text (#105): bucket atlas-media, path modules/<module id>/<file>; editors only. Returns the public address.
+    uploadMedia: (file, path) => db(async c => {
+      if (!file || !/^image\/(png|jpeg|webp|gif|avif)$/.test(file.type || '')) throw new Error('Only pictures can be uploaded (PNG, JPEG, WebP, GIF or AVIF).');
+      if (file.size > 10 * 1024 * 1024) throw new Error('That picture is over 10 MB. Make it smaller first.');
+      if (!/^modules\/[^/]+\/[^/]+$/.test(path || '')) throw new Error('A picture goes under modules/<module id>/<file name>.');
+      ok(await c.storage.from(MEDIA).upload(path, file, { contentType: file.type, upsert: false, cacheControl: '31536000' }));
+      return c.storage.from(MEDIA).getPublicUrl(path).data.publicUrl;
+    }),
+    // the pictures already uploaded under a folder (newest first): [{ name, path, url, size, at }]
+    listMedia: prefix => db(async c => (ok(await c.storage.from(MEDIA).list(prefix, { limit: 200, sortBy: { column: 'created_at', order: 'desc' } })) || [])
+      .filter(f => f.id && f.name !== '.emptyFolderPlaceholder').map(f => ({ name: f.name, path: `${prefix}/${f.name}`, size: (f.metadata || {}).size || null,
+        at: f.created_at || null, url: c.storage.from(MEDIA).getPublicUrl(`${prefix}/${f.name}`).data.publicUrl }))),
   };
 
   let backend = CFG.backend === 'supabase' ? 'supabase' : 'files';

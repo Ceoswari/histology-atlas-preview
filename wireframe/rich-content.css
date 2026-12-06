@@ -1,0 +1,59 @@
+/* Rich module text (#105): readings, module intros and check explanations, as students read them (module.html) and as
+   faculty write them (the TipTap editor in admin/modules.html wears the same .rt class). HTML is sanitized by rich-html.js,
+   which keeps only the classes below. Pictures float with text wrapping beside them and stack on narrow widths
+   (a container query, so the narrow preview in the builder behaves like a phone). */
+.rt{display:flow-root;container-type:inline-size;overflow-wrap:break-word}
+.rt > :first-child{margin-top:0}
+.rt p{margin:0 0 .8em}
+.rt h2{font-size:1.35em;line-height:1.25;margin:1.1em 0 .45em}
+.rt h3{font-size:1.12em;line-height:1.3;margin:1em 0 .4em}
+.rt .rt-size-sm{font-size:.86em}.rt .rt-size-lg{font-size:1.22em}.rt .rt-size-xl{font-size:1.55em;line-height:1.3}
+.rt mark{padding:.04em .18em;border-radius:2px;color:inherit}
+.rt a{text-decoration:underline;text-underline-offset:2px}
+.rt ul,.rt ol{margin:0 0 .8em;padding-left:1.4em}
+.rt li{margin:.2em 0}.rt li > p{margin:0}
+.rt ul[data-type="taskList"]{list-style:none;padding-left:0}
+.rt ul[data-type="taskList"] li{display:flex;gap:.55em;align-items:flex-start}
+.rt ul[data-type="taskList"] li > div{flex:1;min-width:0}
+.rt:not(.ProseMirror) ul[data-type="taskList"] li::before{content:"";flex:none;width:.95em;height:.95em;margin-top:.3em;border:1.5px solid #857D70;border-radius:3px;background:#fff}
+.rt:not(.ProseMirror) ul[data-type="taskList"] li[data-checked="true"]::before{background:#1F4E5F linear-gradient(transparent,transparent);border-color:#1F4E5F;
+  box-shadow:inset 0 0 0 2px #fff}
+.rt.ProseMirror ul[data-type="taskList"] label{flex:none;margin-top:.15em}
+.rt hr{border:none;border-top:1px solid #DDD7CB;margin:1.4em 0;clear:both}
+.rt blockquote{margin:1em 0;padding:.1em 0 .1em 1em;border-left:3px solid #B9B1A2;color:#5E584F;font-style:italic}
+.rt blockquote p:last-child{margin-bottom:0}
+
+/* boxes, lists and columns sit beside a floated picture instead of running under it */
+.rt aside.rt-callout,.rt blockquote,.rt ul,.rt ol,.rt .rt-cols{display:flow-root}
+.rt .rt-cols{display:grid}
+/* callout boxes: Note (indigo), Key point (amber), Clinical tie-in (terracotta), Look-alike (teal); the label comes from CSS */
+.rt aside.rt-callout{margin:1em 0;padding:.75em 1em .3em;border-radius:6px;border:1px solid;border-left-width:4px;font-size:.95em}
+.rt aside.rt-callout::before{display:block;margin-bottom:.35em;font:700 11.5px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.rt aside.rt-callout[data-kind="note"]{background:#F3F5FC;border-color:#C9D2F0;border-left-color:#3A54A0}
+.rt aside.rt-callout[data-kind="note"]::before{content:"Note";color:#31488C}
+.rt aside.rt-callout[data-kind="key"]{background:#FCF6E9;border-color:#EBD6A6;border-left-color:#946000}
+.rt aside.rt-callout[data-kind="key"]::before{content:"Key point";color:#7A4F00}
+.rt aside.rt-callout[data-kind="clinical"]{background:#FBF4EC;border-color:#EDCDB8;border-left-color:#A8462A}
+.rt aside.rt-callout[data-kind="clinical"]::before{content:"Clinical tie-in";color:#923A20}
+.rt aside.rt-callout[data-kind="lookalike"]{background:#F0F7F6;border-color:#BFE0DB;border-left-color:#0D6B66}
+.rt aside.rt-callout[data-kind="lookalike"]::before{content:"Look-alike";color:#0B5C58}
+
+/* two columns, one column when narrow */
+.rt .rt-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.6em;margin:.4em 0 .8em}
+.rt .rt-col > :last-child{margin-bottom:0}
+
+/* pictures: placement (wrap left, wrap right, centered, full width) and width (S, M, L or a percent) */
+.rt figure.rt-fig{margin:.3em 0 1em;width:50%;max-width:100%}
+.rt figure.rt-fig img{display:block;width:100%;height:auto;border:1px solid #DDD7CB;border-radius:4px;background:#F1EEE6}
+.rt figure.rt-fig figcaption{margin-top:.4em;font-size:.84em;line-height:1.4;color:#5E584F}
+.rt figure.rt-fig .rt-credit{display:block;margin-top:.15em;font:12px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;color:#6F685D}
+.rt figure.rt-w-s{width:34%}.rt figure.rt-w-m{width:50%}.rt figure.rt-w-l{width:75%}
+.rt figure.rt-place-center{margin-left:auto;margin-right:auto;clear:both}
+.rt figure.rt-place-left{float:left;margin:.25em 1.4em .8em 0}
+.rt figure.rt-place-right{float:right;margin:.25em 0 .8em 1.4em}
+.rt figure.rt-place-full{width:100% !important;clear:both}
+@container (max-width: 360px){
+  .rt figure.rt-place-left,.rt figure.rt-place-right{float:none;width:100% !important;margin:.4em 0 1em}
+  .rt figure.rt-place-center{width:100% !important}
+  .rt .rt-cols{grid-template-columns:minmax(0,1fr);gap:0}
+}

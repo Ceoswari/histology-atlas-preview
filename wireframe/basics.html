@@ -63,7 +63,8 @@
 // the database reads the Basics modules editors made (admin/modules.html?collection=basics). Atlas.listBasics either way.
 const SUPA = Atlas.backend === 'supabase', E = Atlas.esc;
 const KIND = { reading: ['reading', 'readings'], image: ['picture', 'pictures'], slide: ['slide', 'slides'], check: ['quick check', 'quick checks'] };
-const written = st => st.kind !== 'reading' || String((st.data || {}).text || '').trim();
+const written = st => { const d = st.data || {}, h = String(d.html || '');   // rich readings (#105) count when they have words or a picture
+  return st.kind !== 'reading' || String(d.text || '').trim() || h.replace(/<[^>]*>/g, '').trim() || /<img\b/i.test(h); };
 function counts(m){
   const by = {}; m.steps.forEach(st => { by[st.kind] = (by[st.kind] || 0) + 1; });
   return Object.keys(KIND).filter(k => by[k]).map(k => `${by[k]} ${KIND[k][by[k] === 1 ? 0 : 1]}`).join(', ');

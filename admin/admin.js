@@ -113,7 +113,8 @@ window.Admin = (() => {
     ['body-map.html', 'Body map', 'person-standing', 'content']];
   const TOOLS = [['index.html', 'Dashboard', 'layout-dashboard', 'home'], ['drafts.html', 'AI drafts', 'sparkles', 'drafts'],
     ['slides.html', 'Slide library', 'layers', 'slides'], ['people.html', 'People', 'users', 'people', 'admin'], ['settings.html', 'Site settings', 'settings', 'people']];
-  const SYS_ITEMS = [['home-page.html?system=', 'System page', 'panels-top-left', 'content'], ['modules.html?system=', 'Lectures and modules', 'list-ordered', 'modules'],
+  // A system's own page (title, intro, shown) is edited in Home page (home-page.html?system=<id>), so the group has no item for it (#105)
+  const SYS_ITEMS = [['modules.html?system=', 'Lectures and modules', 'list-ordered', 'modules'],
     ['slides.html?system=', 'Slides', 'layers', 'slides'], ['quizzes.html?system=', 'Quizzes', 'list-checks', 'quizzes']];
   // each page's section color and icon (atlas-ui.css [data-sec]): the nav chip, the tile beside the page title, stat cards
   const SEC = { 'index.html': ['home', 'layout-dashboard'], 'slides.html': ['slides', 'layers'], 'slide.html': ['slides', 'microscope'],
@@ -137,7 +138,7 @@ window.Admin = (() => {
     if (f !== file) return false;
     if (f === 'modules.html') return basicsPage() ? us.get('collection') === 'basics' : us.get('system') === pageSystem && !!pageSystem;
     if (us.has('system')) return us.get('system') === pageSystem && !!pageSystem;
-    if (f === 'home-page.html') return !Q.get('system');
+    if (f === 'home-page.html') return true;   // with ?system=<id> too: that system's group opens and is marked (systemsHtml)
     if (f === 'slides.html') return !pageSystem;
     return true;
   }
@@ -148,7 +149,8 @@ window.Admin = (() => {
     let open = {}; try { open = JSON.parse(sessionStorage.getItem('atlas-nav-open') || '{}'); } catch (e) { /* fine */ }
     return '<div class="grp">Systems</div>' + SYSTEMS.map((y, i) => {
       const items = SYS_ITEMS.map(x => [x[0] + encodeURIComponent(y.id), x[1], x[2], x[3]]), here = items.some(x => isHere(x[0]));
-      return `<details class="sys" data-sys="${esc(y.id)}"${here || open[y.id] ? ' open' : ''} style="--band:${systemColor(y.id, SYSTEMS)}">
+      const edited = FILE === 'home-page.html' && pageSystem === y.id;   // this system is open in the Home page editor
+      return `<details class="sys${edited ? ' cur' : ''}" data-sys="${esc(y.id)}"${here || edited || open[y.id] ? ' open' : ''} style="--band:${systemColor(y.id, SYSTEMS)}">
         <summary><span class="band" aria-hidden="true"></span><span>${esc(y.title)}</span>${y.visible ? '' : '<span class="hid" title="Hidden from students">hidden</span>'}</summary>
         ${items.map(x => navLink(x)).join('')}</details>`; }).join('');
   }

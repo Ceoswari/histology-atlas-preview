@@ -1,0 +1,123 @@
+/* Module builder (admin/modules.html, #105): the split layout with the live student preview, the rich editor's chrome
+   (toolbar, popovers, picture toolbar) and the Media drawer. The text inside the editor is styled by
+   wireframe/rich-content.css, the same file students get, so what faculty write looks like what students read. */
+main:has(.ed.split){max-width:none;padding-right:20px}
+.ed.split{grid-template-columns:204px minmax(0,1fr) 12px var(--pvw,420px);column-gap:14px}
+.ed.split.pv-off{grid-template-columns:204px minmax(0,1fr)}
+.ed.split.list-off{grid-template-columns:minmax(0,1fr) 12px var(--pvw,420px)}
+.ed.split.list-off.pv-off{grid-template-columns:minmax(0,1fr)}
+.ed.split.list-off > .list{display:none}
+.ed.split > .list .vis > span:not(.onoff){position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.edhead #listBtn svg{width:16px;height:16px}
+.ed.split.pv-off > .pvsplit,.ed.split.pv-off > .pvpane{display:none}
+.ed.split > .list li .note{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+
+/* the divider and the preview pane */
+.pvsplit{position:sticky;top:72px;height:calc(100vh - 90px);cursor:col-resize;touch-action:none;border-radius:6px}
+.pvsplit::before{content:"";position:absolute;left:5px;top:0;bottom:0;width:2px;border-radius:1px;background:var(--rule)}
+.pvsplit::after{content:"";position:absolute;left:2px;top:calc(50% - 18px);width:8px;height:36px;border-radius:4px;background:var(--paper-raised);
+  border:1px solid var(--rule-strong)}
+.pvsplit:hover::before,.pvsplit:focus-visible::before,.ed.dragging .pvsplit::before{background:var(--c,var(--accent))}
+.pvsplit:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ed.dragging,.ed.dragging *{cursor:col-resize !important;user-select:none}
+.ed.dragging iframe{pointer-events:none}
+.pvpane{position:sticky;top:72px;height:calc(100vh - 90px);display:flex;flex-direction:column;min-width:0;border:1px solid var(--rule);
+  border-radius:var(--r-card);background:var(--paper-raised);overflow:hidden}
+.pvbar{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--rule);background:var(--paper)}
+.pvtitle{display:inline-flex;align-items:center;gap:7px;font:600 12px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--c-ink,var(--ink-muted));margin-right:auto}
+.pvtitle svg{width:15px;height:15px}
+.pvnav{display:inline-flex;align-items:center;gap:2px}
+.pvstep{font:500 13px var(--sans);color:var(--ink);min-width:86px;text-align:center;font-variant-numeric:tabular-nums}
+html.ui .pvbar .btn.icon{min-height:30px;width:30px;padding:0}
+.pvseg{display:inline-flex;border:1px solid var(--rule-strong);border-radius:var(--r);overflow:hidden}
+.pvseg button{display:inline-flex;align-items:center;justify-content:center;width:32px;height:28px;border:none;background:var(--paper-raised);color:var(--ink-muted);cursor:pointer}
+.pvseg button + button{border-left:1px solid var(--rule)}
+.pvseg button[aria-pressed="true"]{background:var(--c-tint,var(--accent-tint));color:var(--c-ink,var(--accent))}
+.pvseg svg,.pvbar .btn svg{width:16px;height:16px}
+.pvhidden{display:flex;align-items:center;gap:8px;padding:7px 12px;background:var(--sec-drafts-wash);color:var(--sec-drafts-ink);
+  border-bottom:1px solid var(--sec-drafts-tint);font:600 12.5px var(--sans)}
+.pvhidden svg{width:15px;height:15px}
+.pvstage{position:relative;flex:1;min-height:0;overflow:hidden;background:var(--paper);display:flex;justify-content:center}
+.pvframe{position:relative;overflow:hidden;background:var(--paper)}
+.pvframe iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;background:var(--paper)}
+.pvframe.narrow{margin-top:14px;border:1px solid var(--rule-strong);border-radius:16px;box-shadow:0 6px 22px rgba(31,29,26,.12)}
+.pvempty{position:absolute;inset:0;display:grid;place-items:center;margin:0;color:var(--ink-muted);font:15px var(--serif)}
+.pvshow{position:fixed;right:18px;bottom:18px;z-index:30;box-shadow:var(--shadow)}
+
+/* steps use the full width of the editor column */
+.ed.split .steplist li > .sbody{grid-column:1 / -1}
+.ed.split .steplist li{padding:12px}
+/* the step being edited, and the warning under a step */
+.steplist li.sel{border-color:var(--c-glow,var(--rule-strong));box-shadow:inset 3px 0 0 var(--c,var(--accent))}
+.steplist .stepwarn{margin:8px 0 0}
+
+/* the rich editor */
+.rt-wrap{position:relative;border:1px solid var(--rule-strong);border-radius:var(--r-card);background:var(--paper-raised)}
+.rt-wrap.is-focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-tint)}
+.rt-tools{position:sticky;top:56px;z-index:6;display:flex;flex-wrap:wrap;align-items:center;gap:2px;padding:5px 6px;border-bottom:1px solid var(--rule);
+  background:var(--paper);border-radius:var(--r-card) var(--r-card) 0 0}
+.rtb{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;padding:0;border:1px solid transparent;border-radius:4px;
+  background:transparent;color:var(--ink-muted);cursor:pointer}
+.rtb svg{width:16px;height:16px}
+.rtb:hover{background:var(--paper-sunk);color:var(--ink)}
+.rtb.on{background:var(--c-tint,var(--accent-tint));color:var(--c-ink,var(--accent));border-color:transparent}
+.rtb:disabled{opacity:.35;cursor:default;background:transparent}
+html.ui .rt-tools select.rtsel{height:30px;min-height:30px;padding:0 24px 0 8px;width:auto;border:1px solid transparent;border-radius:4px;background-color:transparent;font:500 13px var(--sans);color:var(--ink)}
+html.ui .rt-tools select.rtsel:hover{background-color:var(--paper-sunk)}
+.rtsep{width:1px;height:18px;background:var(--rule);margin:0 4px}
+.rtgrow{flex:1}
+.rt-area .ProseMirror{min-height:150px;padding:14px 18px 6px;font:17px/1.65 var(--serif);color:var(--ink);outline:none}
+.rt-wrap[data-tools="compact"] .rt-area .ProseMirror{min-height:64px;font-size:16px}
+.rt-wrap.rt-empty .ProseMirror > p:first-child::before{content:var(--ph,"");color:var(--ink-faint);float:left;height:0;pointer-events:none;font-style:italic}
+.rt-area .ProseMirror figure.rt-fig{cursor:pointer}
+.rt-area .ProseMirror figure.rt-fig.is-sel img,.rt-area .ProseMirror figure.ProseMirror-selectednode img{outline:3px solid var(--accent);outline-offset:2px}
+.rt-area .ProseMirror .rt-credit-missing{display:inline-block;margin-top:4px;padding:2px 7px;border-radius:3px;background:var(--danger-bg);color:var(--danger);font:600 11.5px var(--sans)}
+.rt-area .ProseMirror .rt-col{outline:1px dashed var(--rule-strong);outline-offset:4px;border-radius:2px}
+.rt-status{margin:0;padding:0 12px 8px;font:12.5px var(--sans);color:var(--ink-muted)}
+.rt-status:empty{display:none}.rt-status.err{color:var(--danger)}.rt-status.ok{color:var(--released)}
+.rtmount > .note{padding:14px;margin:0;border:1px dashed var(--rule-strong);border-radius:var(--r-card)}
+
+/* popovers under the toolbar (colors, link, picture) */
+.rt-pop{position:absolute;z-index:20;min-width:220px;padding:10px;background:var(--paper-raised);border:1px solid var(--rule);border-radius:8px;box-shadow:var(--shadow)}
+.rt-sw{display:grid;grid-template-columns:repeat(8,26px);gap:6px}
+.rt-swb{width:26px;height:26px;padding:3px;border:1px solid var(--rule);border-radius:5px;background:#fff;cursor:pointer}
+.rt-swb span{display:block;width:100%;height:100%;border-radius:3px}
+.rt-swb.none span{background:linear-gradient(135deg,#fff 45%,var(--danger) 45%,var(--danger) 55%,#fff 55%)}
+.rt-swb:hover,.rt-swb:focus-visible{border-color:var(--ink)}
+.rt-custom{display:flex;align-items:center;gap:8px;margin-top:10px;font:500 13px var(--sans);color:var(--ink-muted)}
+.rt-custom input{width:40px;height:26px;padding:0;border:1px solid var(--rule);border-radius:4px;background:none}
+.rt-form{display:grid;gap:8px;min-width:300px}
+.rt-form label{display:grid;gap:4px;font:500 13px var(--sans);color:var(--ink-muted)}
+.rt-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.rt-row input[type="text"]{flex:1;min-width:0}
+.rt-hint{margin:0;font:12.5px var(--sans);color:var(--ink-faint)}
+
+/* the picture toolbar */
+.rt-figbar{position:absolute;z-index:15;display:grid;gap:8px;width:min(580px,100%);padding:10px 12px;background:var(--paper-raised);border:1px solid var(--rule);
+  border-radius:8px;box-shadow:var(--shadow);font:13px var(--sans)}
+.rt-figbar[hidden]{display:none}
+.rt-figbar label{display:grid;gap:3px;flex:1;min-width:150px;font:500 12.5px var(--sans);color:var(--ink-muted)}
+.rt-figbar label.grow{flex-basis:100%}
+.rt-figbar .req{font:600 10.5px var(--sans);letter-spacing:.04em;text-transform:uppercase;color:var(--danger)}
+.rt-figbar input[type="text"].missing{border-color:var(--danger);background:var(--danger-bg)}
+.rt-figbar .seg{display:inline-flex;border:1px solid var(--rule-strong);border-radius:var(--r);overflow:hidden}
+.rt-figbar .seg button{height:28px;padding:0 9px;border:none;background:var(--paper-raised);font:500 12.5px var(--sans);color:var(--ink);cursor:pointer}
+.rt-figbar .seg button + button{border-left:1px solid var(--rule)}
+.rt-figbar .seg button.on{background:var(--c-tint,var(--accent-tint));color:var(--c-ink,var(--accent));font-weight:600}
+.rt-figbar .seg button:disabled{color:var(--ink-faint);cursor:default}
+.rt-figbar .rt-range{display:flex;flex-direction:row;align-items:center;gap:6px;flex:0 1 auto;min-width:0}
+.rt-figbar .rt-range input{width:110px}
+.rt-figbar output{min-width:36px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.rt-figbar .btn.icon{margin-left:auto}
+
+/* the Media drawer */
+dialog.drawer{margin:0 0 0 auto;height:100vh;max-height:100vh;width:400px;max-width:92vw;border-radius:0;border-width:0 0 0 1px}
+dialog.drawer .note,dialog.drawer .row{margin:12px 16px}
+dialog.drawer .row{display:flex;gap:10px;align-items:center}
+.mgrid{list-style:none;margin:0;padding:0 16px 16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.mgrid li.empty{grid-column:1/-1;color:var(--ink-muted);font-size:14px}
+.mgrid button{display:grid;gap:4px;width:100%;padding:4px;border:1px solid var(--rule);border-radius:var(--r);background:var(--paper-raised);cursor:pointer;text-align:left}
+.mgrid button:hover,.mgrid button:focus-visible{border-color:var(--accent)}
+.mgrid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:3px;background:var(--paper-sunk)}
+.mgrid span{font:11.5px var(--sans);color:var(--ink-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width: 1100px){ .ed.split{grid-template-columns:minmax(0,1fr)} .ed.split > .pvsplit{display:none} .pvpane{position:static;height:70vh} }
