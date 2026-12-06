@@ -34,7 +34,8 @@ starts with the system prefix (`heme-`). `tools/validate.py` enforces this file.
       "part_of": "The broader tissue or compartment it belongs to (e.g. granulocytes, myeloid series, white pulp).",
       "identify": "How to recognize it on this slide.",
       "function": "What it does, at lecture depth.",
-      "lookalikes": ["band neutrophil"]    // optional
+      "lookalikes": ["band neutrophil"],   // optional
+      "style": {"outline": "#2563c9", "line": "dashed", "width": 3, "fill": "#2563c9", "fill_opacity": 0.25}   // optional, see below
     }
   ],
   "pathology": [
@@ -61,6 +62,14 @@ starts with the system prefix (`heme-`). `tools/validate.py` enforces this file.
 ```
 
 JSON has no comments; the `//` notes above are for reading only.
+
+## Styling a region with `style`
+
+Optional, set by faculty in the editor (#37). Leave it out (or `null`) for the default look. Every key is optional:
+`outline`, `label_bg`, `label_text` and `fill` are hex colors (`#rrggbb`); `line` is `solid`, `dashed`, `dotted` or
+`dash-dot`; `width` is the outline width in screen pixels, 1 to 8; `fill_opacity` is above 0 and at most 1
+(default 0.25). `fill` shades inside closed outlines only (circles, boxes, traced outlines; never arrows or lines).
+The style applies to every example of the region. The validator checks keys, colors and ranges.
 
 ## Nesting regions with `parent`
 
