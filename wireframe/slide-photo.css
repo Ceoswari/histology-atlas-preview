@@ -1,0 +1,26 @@
+/* Photo mode panel (#41), opened from the slide page's Save button; built by slide-photo.js */
+dialog.photo{width:min(1100px,94vw);max-height:92vh;padding:0;border:1px solid #888;border-radius:8px;background:#fff;color:#222;box-shadow:0 12px 40px rgba(0,0,0,.35)}
+dialog.photo::backdrop{background:rgba(0,0,0,.45)}
+dialog.photo .ph-head{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-bottom:1px solid #ddd}
+dialog.photo h2{margin:0;font-size:18px}
+dialog.photo .ph-body{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(260px,1fr);gap:16px;padding:12px 16px;max-height:calc(92vh - 120px);overflow:auto}
+dialog.photo .ph-prev canvas{display:block;width:100%;height:auto;border:1px solid #ccc;background:#eee}
+dialog.photo .ph-size,dialog.photo .ph-hint{margin:4px 0;font-size:12px;color:#666}
+dialog.photo fieldset{border:1px solid #ddd;border-radius:6px;margin:0 0 10px;padding:6px 10px 10px}
+dialog.photo legend{font-weight:600;font-size:13px;padding:0 4px}
+dialog.photo .ph-row{display:flex;align-items:center;gap:6px;font-size:14px;padding:2px 0}
+dialog.photo #photoCap{width:100%;box-sizing:border-box;margin-top:4px;padding:4px 6px;font:inherit;font-size:13px}
+dialog.photo .ph-acts{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:12px;margin-bottom:6px}
+dialog.photo .ph-acts span{font-weight:600;margin-left:4px}
+dialog.photo .ph-acts .btn,dialog.photo .ph-foot .btn,dialog.photo .ph-head .btn{min-height:28px;padding:2px 10px;font-size:12.5px;margin:0}
+dialog.photo .ph-colh,dialog.photo .ph-s{display:grid;grid-template-columns:1fr 48px 52px;align-items:center;font-size:13px}
+dialog.photo .ph-colh{font-size:11px;font-weight:600;color:#666;text-align:center}
+dialog.photo .ph-s{padding:2px 0 2px calc(var(--d) * 14px)}
+dialog.photo .ph-s input{justify-self:center}
+dialog.photo .ph-n.off,dialog.photo .ph-na{color:#999}
+dialog.photo .ph-na{grid-column:span 2;font-size:11px;text-align:center}
+dialog.photo .ph-foot{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:10px 16px;border-top:1px solid #ddd}
+dialog.photo .ph-st{margin-right:auto;font-size:13px;color:#2e6b3a}
+dialog.photo .btn.primary{background:#222;color:#fff;border-color:#222}
+dialog.photo :focus-visible{outline:3px solid #2563c9;outline-offset:2px}
+@media (max-width:760px){dialog.photo .ph-body{grid-template-columns:1fr}}
