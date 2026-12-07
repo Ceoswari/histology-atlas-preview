@@ -8,12 +8,14 @@
 <script src="site-nav.js"></script>
 <script>if (/[?&]preview=1(&|$)/.test(location.search)) window.AtlasEdit = { preview: true };   /* builder preview: no Edit pencils */</script>
 <script src="atlas-config.js"></script><script src="atlas-data.js"></script>
-<link rel="stylesheet" href="rich-content.css">
+<link rel="stylesheet" href="rich-content.css"><link rel="stylesheet" href="guided.css">
 <!-- DOMPurify 3.5.1 (Apache-2.0 / MPL-2.0) cleans rich module text; rich-html.js holds the allowlist (#105) -->
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.1/dist/purify.min.js" integrity="sha384-0wW2WsM7JTc/TTsxe+kNSzU+dvZH64ADzDeTAofsegjyZ0zHFqR13c2PNlRYidAV" crossorigin="anonymous"></script>
 <script src="rich-html.js"></script><script src="module-render.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/openseadragon/4.1.0/openseadragon.min.js"></script>
 <script>OpenSeadragon.setImageFormatsSupported({ webp: true });</script>
+<!-- #116: guided slide sections and the review (docs/guided-slides.md) -->
+<script src="guided-slide.js"></script>
 <script src="heme-lectures.js"></script>
 <style>
   /* #24. The after-lecture activity: walk the lecture's slides in order with a short check on each, then the quiz.
@@ -111,7 +113,7 @@ const E = Atlas.esc;
 const modHref = m => m.collection === 'basics' ? `module.html?basics=${encodeURIComponent(m.slug)}` : SUPA ? `module.html?module=${encodeURIComponent(m.id)}` : `module.html?lecture=${m.lecture}`;
 const modName = m => m.lecture ? `${m.lecture} ${m.title}` : m.title;
 const isBasics = () => !!(M && M.collection === 'basics');
-const kindOf = st => st.kind || 'slide';
+const kindOf = st => st.kind || 'slide', needsSlide = st => kindOf(st) === 'slide' || kindOf(st) === 'guided';   // #116: guided sections sit on a slide too
 
 if (PREVIEW) startPreview();
 else (BASICS ? Promise.all([Promise.resolve([]), Atlas.listBasics().catch(() => [])])
@@ -140,7 +142,7 @@ else (BASICS ? Promise.all([Promise.resolve([]), Atlas.listBasics().catch(() => 
     return;
   }
   if (isBasics()) document.title = `${M.title}, Basics (wireframe)`;
-  const want = M ? M.steps.filter(st => kindOf(st) === 'slide').map(st => st.slide_id) : [];
+  const want = M ? [...new Set(M.steps.filter(needsSlide).map(st => st.slide_id).filter(Boolean))] : [];
   const byId = Object.fromEntries((want.length || !isBasics() ? await loadHemeSlides(want) : []).map(s => [s.id, s]));
   ModuleRender.create(mod, { M, byId, L, LEC, SUPA, pkey: PKEY, persist: true });
 });
@@ -156,7 +158,7 @@ function startPreview(){
     if (e.origin !== location.origin || !e.data || e.data.type !== 'atlas-preview') return;
     const m = e.data.module; M = m;
     if (!m) { mod.innerHTML = '<div class="box"><p class="empty">Pick a module to preview it.</p></div>'; return; }
-    const want = m.steps.filter(st => kindOf(st) === 'slide' && st.slide_id && !(st.slide_id in slideCache)).map(st => st.slide_id);
+    const want = [...new Set(m.steps.filter(st => needsSlide(st) && st.slide_id && !(st.slide_id in slideCache)).map(st => st.slide_id))];
     if (want.length) { const got = await loadHemeSlides(want).catch(() => []); want.forEach(id => { slideCache[id] = got.find(s => s.id === id) || null; }); }
     const byId = Object.fromEntries(Object.entries(slideCache).filter(([, s]) => s));
     const key = JSON.stringify(m), at = e.data.step == null ? (view ? view.step : 0) : e.data.step;

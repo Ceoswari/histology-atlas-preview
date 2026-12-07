@@ -1,12 +1,13 @@
-// Rich module text (#105): the one sanitizer for reading steps, module intros and check explanations, used by the student
+// Rich module text (#105): the one sanitizer for reading steps, module intros, check explanations and guided sections (#116), used by the student
 // renderer (module-render.js) and the module builder. Stored HTML comes from the TipTap editor (admin/rich-editor.js) and is
 // cleaned again on every render with DOMPurify (pinned in the page) against an allowlist of tags, classes and styles.
 // Without DOMPurify nothing is trusted: the text is shown escaped. Look: wireframe/rich-content.css. Docs: docs/backend.md.
 window.AtlasRich = (() => {
   const TAGS = ['p', 'br', 'h2', 'h3', 'strong', 'b', 'em', 'i', 'u', 's', 'span', 'mark', 'a', 'ul', 'ol', 'li', 'div',
     'blockquote', 'aside', 'hr', 'figure', 'img', 'figcaption', 'sub', 'sup'];
-  const ATTRS = ['href', 'target', 'rel', 'src', 'alt', 'class', 'style', 'data-type', 'data-checked', 'data-kind', 'data-place', 'data-w', 'data-color'];
-  const CLASS = /^(rt-(callout|cols|col|fig|credit|caption|size-(sm|lg|xl)|place-(left|right|center|full)|w-(s|m|l|pct)))$/;
+  const ATTRS = ['href', 'target', 'rel', 'src', 'alt', 'class', 'style', 'data-type', 'data-checked', 'data-kind', 'data-place', 'data-w', 'data-color', 'data-term'];
+  const CLASS = /^(rt-(callout|cols|col|fig|credit|caption|term|size-(sm|lg|xl)|place-(left|right|center|full)|w-(s|m|l|pct)))$/;
+  const TERM = /^[a-z0-9][a-z0-9-]{0,39}$/;   // a linked term in a guided slide section (#116): <span class="rt-term" data-term="<id>">
   const COLOR = /^(#[0-9a-f]{3,8}|rgba?\(\s*[\d.]+%?\s*,\s*[\d.]+%?\s*,\s*[\d.]+%?\s*(,\s*[\d.]+\s*)?\)|inherit)$/i;
   const STYLE = { color: v => COLOR.test(v), 'background-color': v => COLOR.test(v), 'text-align': v => /^(left|center|right|justify)$/.test(v),
     width: (v, el) => el.tagName === 'FIGURE' && /^(100|[1-9]?\d)%$/.test(v) };
@@ -29,6 +30,7 @@ window.AtlasRich = (() => {
       } else if (d.attrName === 'src') d.keepAttr = SRC.test(d.attrValue);
       else if (d.attrName === 'href') d.keepAttr = HREF.test(d.attrValue);
       else if (d.attrName === 'data-kind') d.keepAttr = !!KINDS[d.attrValue];
+      else if (d.attrName === 'data-term') d.keepAttr = el.tagName === 'SPAN' && TERM.test(d.attrValue);
     });
     P.addHook('afterSanitizeAttributes', el => {
       if (el.tagName === 'A' && /^https?:/i.test(el.getAttribute('href') || '')) { el.setAttribute('target', '_blank'); el.setAttribute('rel', 'noopener noreferrer'); }
@@ -72,5 +74,7 @@ window.AtlasRich = (() => {
   // what a student reads: sanitized HTML when there is any, else the older text, inside the .rt wrapper
   const body = (html, text) => String(html || '').trim() ? sanitize(html, { display: true }) : fromText(text);
   const render = (html, text) => { const b = body(html, text); return b ? `<div class="rt">${b}</div>` : ''; };
-  return { body, sanitize, toText, toParagraphs, isEmpty, hasImage, missingCredits, fromText, render, KINDS, MAX, SRC };
+  // the linked term ids in the HTML, in order of first appearance (guided slide sections, #116)
+  const termIds = html => [...new Set([...String(html || '').matchAll(/data-term\s*=\s*["']?([a-z0-9][a-z0-9-]{0,39})/g)].map(m => m[1]))];
+  return { body, sanitize, toText, toParagraphs, isEmpty, hasImage, missingCredits, fromText, render, termIds, KINDS, MAX, SRC, TERM };
 })();

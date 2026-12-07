@@ -13,6 +13,7 @@ window.AtlasEdit = (() => {
     structure: [r => { const [s, g] = r.split('/'); return `${A}slide.html?id=${e(s)}&tab=structures&region=${e(g)}`; }, null, 'this structure on the slide page'],
     module: [r => `${A}modules.html?id=${e(r)}`, 'Edit module', 'this module in the module builder'],
     basics: [r => `${A}modules.html?id=${e(r)}`, null, 'this Basics topic in the module builder'],
+    step: [r => { const i = r.lastIndexOf('/'); return `${A}modules.html?id=${e(r.slice(0, i))}&step=${e(r.slice(i + 1))}`; }, null, 'this step in the module builder'],   // #116: <module id>/<step number>
     basicslist: [() => `${A}modules.html?collection=basics`, 'Edit Basics', 'the Basics modules'],
     quiz: [r => `${A}quizzes.html?slide=${e(r)}`, 'Edit quiz', 'the quiz for this slide'],
     system: [r => `${A}home-page.html?system=${e(r)}`, 'Edit system', 'this system on the Home page editor'],

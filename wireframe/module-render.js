@@ -4,8 +4,12 @@
 // ModuleRender.create(root, o) -> { steps, go(i), step }. o: { M (module or null), byId (slide docs), L (lecture row),
 //   LEC, SUPA, pkey (progress key), persist (keep progress in localStorage), preview (keep steps whose slide is missing),
 //   onStep(i, count) }. Needs atlas-data.js (Atlas), rich-html.js (AtlasRich) and DOMPurify for rich text.
+// #116: guided slide sections and the review (kinds 'guided' and 'review') use their own layout: the slide big on the left,
+// the text on the right, Back and Next at the bottom, drawn by guided-slide.js (GuidedSlide). One viewer per root, kept
+// across guided steps and across re-renders (the builder preview), so the slide glides instead of reloading.
 window.ModuleRender = (() => {
   const KEY = 'histo-modules', E = v => Atlas.esc(v), kindOf = st => st.kind || 'slide';
+  const onSlide = k => k === 'slide' || k === 'guided', isGuided = st => st.kind === 'guided' || st.kind === 'review';
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   // one short check per slide: a written quiz item if there is one, else "which structure matches this description"
   function makeCheck(s){
@@ -48,15 +52,21 @@ window.ModuleRender = (() => {
     const isBasics = () => !!(M && M.collection === 'basics');
     const store = () => { if (!o.persist) return store.mem || (store.mem = {}); try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return {}; } };
     const save = s => { if (!o.persist) { store.mem = s; return; } try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {} };
-    const ms = M ? M.steps.filter(st => kindOf(st) !== 'slide' || byId[st.slide_id] || o.preview) : [];
-    const slides = ms.filter(st => kindOf(st) === 'slide' && byId[st.slide_id]).map(st => byId[st.slide_id]);
-    const steps = [{ kind: 'intro' }, ...ms.map(st => kindOf(st) !== 'slide' ? { kind: kindOf(st), st, d: st.data || {} }
-      : byId[st.slide_id] ? { kind: 'slide', s: byId[st.slide_id], st, check: makeCheck(byId[st.slide_id]) } : { kind: 'missing', st }), ...(isBasics() ? [] : [{ kind: 'quiz' }])];
+    // a slide students may see: in files mode a slide marked "visible": false is skipped (the database already leaves it out)
+    const shown = id => { const s = byId[id]; return s && (o.preview || SUPA || s.visible !== false) ? s : null; };
+    const ms = M ? M.steps.filter(st => !onSlide(kindOf(st)) || shown(st.slide_id) || o.preview) : [];
+    const slides = [...new Set(ms.filter(st => onSlide(kindOf(st)) && shown(st.slide_id)).map(st => shown(st.slide_id)))];
+    const steps = [{ kind: 'intro' }, ...ms.map(st => kindOf(st) === 'guided' ? (shown(st.slide_id) ? { kind: 'guided', s: shown(st.slide_id), st, d: st.data || {} } : { kind: 'missing', st, was: 'guided' })
+      : kindOf(st) !== 'slide' ? { kind: kindOf(st), st, d: st.data || {} }
+      : shown(st.slide_id) ? { kind: 'slide', s: shown(st.slide_id), st, check: makeCheck(shown(st.slide_id)) } : { kind: 'missing', st }), ...(isBasics() ? [] : [{ kind: 'quiz' }])];
     let step = 0, osd = null; const answers = {};
     const q = s => root.querySelector(s);
     // the name of a step in the list on the left
     const stepName = st => st.kind === 'intro' ? (isBasics() ? 'Start' : 'What this covers') : st.kind === 'quiz' ? 'Quiz' : st.kind === 'slide' ? st.s.title
-      : st.kind === 'missing' ? 'Slide (not picked yet)' : st.kind === 'reading' ? E(st.d.title || 'Reading') : st.kind === 'image' ? E(st.d.caption || 'Picture') : 'Quick check';
+      : st.kind === 'missing' ? (st.was === 'guided' ? 'Guided slide (no slide yet)' : 'Slide (not picked yet)') : st.kind === 'reading' ? E(st.d.title || 'Reading') : st.kind === 'image' ? E(st.d.caption || 'Picture')
+      : st.kind === 'guided' ? E(st.d.title || st.s.title) : st.kind === 'review' ? E(st.d.title || 'Review') : 'Quick check';
+    // the Edit pencil for one step (database mode, staff only: staff-edit.js), opening the builder on that step
+    const pencil = st => SUPA && M && M.id && !o.preview && st.st && st.st.sort ? ` data-edit="step:${E(M.id)}/${+st.st.sort}"` : '';
 
     function render(){
       if (osd) { osd.destroy(); osd = null; }
@@ -79,7 +89,7 @@ window.ModuleRender = (() => {
     ${slides.length ? `<p><b>${slides.length} ${slides.length === 1 ? 'slide' : 'slides'}:</b> ${slides.map(s => s.title).join(', ')}</p>` : '<p class="empty">No slides are tagged with this lecture yet.</p>'}</div>`;
       if (st.kind === 'quiz') body = `<div class="box"><h2 style="margin-top:0">Quiz</h2><p>Every quiz item from this lecture's slides, with the why after each answer and a score at the end.</p>
     <a class="btn" href="${SUPA && M ? 'quiz.html?module=' + encodeURIComponent(M.id || '') : 'quiz.html?lecture=' + encodeURIComponent((M && M.lecture) || LEC)}">Start the quiz</a></div>`;
-      if (st.kind === 'reading') body = `<article class="box reading"><span class="kindtag">Reading</span><h2 style="margin-top:0">${E(st.d.title || 'Reading')}</h2>
+      if (st.kind === 'reading') body = `<article class="box reading"><span class="kindtag">Reading</span><h2 style="margin-top:0"${pencil(st)}>${E(st.d.title || 'Reading')}</h2>
     ${reading(st.d, st)}</article>`;
       if (st.kind === 'image') body = `<div class="box"><span class="kindtag">Picture</span>${placed(st.d) ? `<div class="rt">${figure(st.d)}</div>` : figure(st.d, 'big') || '<p class="empty">The picture for this step is on the way.</p>'}</div>`;
       if (st.kind === 'missing') body = '<div class="box"><span class="kindtag">Slide</span><p class="empty">Pick a slide for this step. Students never see a step whose slide is missing or hidden.</p></div>';
@@ -91,20 +101,24 @@ window.ModuleRender = (() => {
         const s = st.s, c = st.check;
         body = `<div class="stepbody"><div><div class="stage">${s.image && s.image.file ? '<div id="osd"></div>' : `<div class="ph">${s.stain || ''} image of ${s.title} (placeholder)</div>`}</div>
         <p class="note"><a href="slide.html?slide=${s.id}">Open the full viewer</a></p></div>
-      <div><h2 style="margin-top:0">${s.title}</h2>${focus(st)}<p>${s.summary || '<span class="empty">Summary goes here.</span>'}</p>
+      <div><h2 style="margin-top:0"${pencil(st)}>${s.title}</h2>${focus(st)}<p>${s.summary || '<span class="empty">Summary goes here.</span>'}</p>
         <b>Find these on the slide</b><div class="finds">${s.regions.map(r => `<a href="slide.html?slide=${s.id}#s=${r.id}" target="_blank">${r.label}</a>`).join('')}</div>
         ${(s.pathology || []).length ? `<p class="note">Pathology on this slide: ${s.pathology.map(p => p.title).join(', ')}</p>` : ''}
         ${c ? `<div class="check"><b>Quick check</b><p>${c.prompt}</p>${c.choices.map(x => `<button class="c" data-c="${x.replace(/"/g, '&quot;')}">${x}</button>`).join('')}<div id="cAfter"></div></div>`
             : '<div class="check empty">Quick check goes here once this slide has write-ups or quiz items.</div>'}</div></div>`;
       }
       const last = step === steps.length - 1;
-      root.innerHTML = `<div class="layout">${nav}<div>${body}<div class="navrow">${step ? '<button class="btn" id="prev">&larr; Back</button>' : '<span></span>'}
-    ${!last ? '<button class="btn" id="nxt">Next &rarr;</button>' : isBasics() ? '<a class="btn" id="finish" href="basics.html">Done: back to Basics</a>' : ''}</div></div></div>`;
+      const back = step ? '<button class="btn" id="prev">&larr; Back</button>' : '<span></span>';
+      const next = !last ? '<button class="btn" id="nxt">Next &rarr;</button>' : isBasics() ? '<a class="btn" id="finish" href="basics.html">Done: back to Basics</a>' : '<span></span>';
+      if (isGuided(st)) root.innerHTML = guidedLayout(st, nav, back, next);
+      else root.innerHTML = `<div class="layout">${nav}<div>${body}<div class="navrow">${back}
+    ${next}</div></div></div>`;
       root.querySelectorAll('.steps button').forEach(b => b.onclick = () => go(+b.dataset.i));
       if (q('#prev')) q('#prev').onclick = () => go(step - 1);
       if (q('#nxt')) q('#nxt').onclick = () => { markDone(step); go(step + 1); };
       if (q('#finish')) q('#finish').onclick = e => { markDone(step); if (o.preview) e.preventDefault(); };
       if (st.kind === 'check') wireCheck(st.d);
+      if (isGuided(st)) wireGuided(st);
       if (st.kind === 'slide') {
         if (st.check) { const c = st.check;
           const paint = () => { const p = answers[step]; if (p == null) return;
@@ -115,6 +129,36 @@ window.ModuleRender = (() => {
         if (st.s.image && st.s.image.file && window.OpenSeadragon) osd = OpenSeadragon({ element: q('#osd'), tileSources: `../images/${st.s.image.file}`,
           showNavigationControl: false, maxZoomPixelRatio: 2.2 });
       }
+    }
+    // ---- guided slide sections and the review (#116) ----
+    // the step list folds into a menu above the slide, so the slide and the text get the whole width
+    function guidedLayout(st, nav, back, next){
+      const g = st.kind === 'guided', d = st.d, title = g ? (d.title || st.s.title) : (d.title || 'Review');
+      const text = d.html && window.AtlasRich && !AtlasRich.isEmpty(d.html) ? rich(d.html) : '';
+      return `<div class="gs-wrap"><header class="gs-head"><details class="gs-steps"><summary>Step ${step + 1} of ${steps.length}: ${stepName(st)}</summary>${nav.replace(/<div class="prog"[\s\S]*<\/div><\/nav>$/, '</nav>')}</details>
+        <div class="prog" role="progressbar" aria-label="Progress" aria-valuemin="1" aria-valuemax="${steps.length}" aria-valuenow="${step + 1}" aria-valuetext="Step ${step + 1} of ${steps.length}" data-label="Step ${step + 1} of ${steps.length}"><i style="width:${Math.round((step + 1) / steps.length * 100)}%"></i></div></header>
+        <div class="gs-main"><div class="gs-slot"></div><aside class="gs-col" aria-label="${g ? 'Section text' : 'Review'}"><span class="kindtag">${g ? 'Guided slide' : 'Review'}</span>
+          <h2${pencil(st)}>${E(title)}</h2>${g ? `<div class="gs-text">${text || '<p class="empty">The text for this section is on the way.</p>'}</div>
+          <p class="gs-hint">Hover over (or tab to) a highlighted term to see it on the slide; click it to keep it there. Drag and zoom the slide as you like.</p>` : text}</aside></div>
+        <footer class="gs-foot">${back}<span class="gs-where">${g ? E(st.s.title) : ''}</span>${next}</footer></div>`;
+    }
+    // the guided layout fills the window below the page header, so the slide and Back/Next are always on screen
+    function fitGuided(){
+      const w = document.querySelector('.gs-wrap'); if (!w || matchMedia('(max-width: 700px)').matches) { if (w) w.style.height = ''; return; }
+      w.style.height = Math.max(460, innerHeight - (w.getBoundingClientRect().top + scrollY) - 14) + 'px';
+    }
+    function wireGuided(st){
+      if (!window.GuidedSlide) return;
+      const v = root._gsv || (root._gsv = GuidedSlide.viewer());
+      v.mount(q('.gs-slot')); fitGuided();
+      if (!create.fitting) { create.fitting = true; addEventListener('resize', () => fitGuided()); }
+      if (st.kind === 'guided') { GuidedSlide.section(v, q('.gs-text'), st.s, st.d); return; }
+      const groups = steps.filter(x => x.kind === 'guided').map(x => ({ title: x.d.title || x.s.title, slide: x.s, view: x.d.view, terms: x.d.terms, html: x.d.html }));
+      const quiz = isBasics() ? [...new Set(groups.map(x => x.slide))].map(x => ({ href: 'quiz.html?slide=' + encodeURIComponent(x.id), label: 'Quiz: ' + x.title }))
+        : [{ href: SUPA && M && M.id ? 'quiz.html?module=' + encodeURIComponent(M.id) : 'quiz.html?lecture=' + encodeURIComponent((M && M.lecture) || LEC), label: 'Take the quiz' }];
+      GuidedSlide.review(v, q('.gs-col'), groups, st.d, quiz);
+      if (o.preview) root.querySelectorAll('.gs-quiz').forEach(a => a.onclick = e => e.preventDefault());
+      markDone(step);
     }
     // a quick-check step: pick a choice (or type the answer when there are no choices), then right or wrong and the why
     function wireCheck(c){
