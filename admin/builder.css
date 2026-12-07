@@ -121,3 +121,41 @@ dialog.drawer .row{display:flex;gap:10px;align-items:center}
 .mgrid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:3px;background:var(--paper-sunk)}
 .mgrid span{font:11.5px var(--sans);color:var(--ink-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (max-width: 1100px){ .ed.split{grid-template-columns:minmax(0,1fr)} .ed.split > .pvsplit{display:none} .pvpane{position:static;height:70vh} }
+
+/* #116: guided slide sections and the review in the builder (guided-editor.js); the slide itself is wireframe/guided.css */
+[data-kind=guided]{--k-tint:var(--sec-modules-tint);--k-ink:var(--sec-modules-ink)}
+[data-kind=review]{--k-tint:var(--sec-slides-tint);--k-ink:var(--sec-slides-ink)}
+.ge-find{width:100%;margin-bottom:6px}
+.ge-slide{position:relative;height:300px;border:1px solid var(--rule-strong);border-radius:var(--r);background:#1d1d1d;overflow:hidden}
+.ge-slot{position:absolute;inset:0}
+.ge-place{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:8;margin:0;padding:6px 10px;border-radius:6px;
+  background:rgba(255,255,255,.96);box-shadow:0 2px 8px rgba(0,0,0,.3);font-size:13px;white-space:nowrap}
+.ge-place[hidden]{display:none}
+.gs-stage.ge-placing{cursor:crosshair}
+.ge-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0 12px}
+.ge-bar .ge-viewtxt{font-weight:600;margin-right:auto}
+.rt-tools .rt-termbtn{width:auto;display:inline-flex;align-items:center;gap:5px;padding:0 9px;font:600 12.5px var(--sans);color:var(--sec-modules-ink)}
+.ge-pick{border:1px solid var(--sec-modules-glow);border-radius:var(--r-card);background:var(--paper-raised);padding:10px 12px;margin:8px 0;box-shadow:0 4px 16px rgba(31,29,26,.12)}
+.ge-pick header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.ge-pick .ge-x{border:none;background:none;font-size:20px;cursor:pointer;line-height:1}
+.ge-seg{display:inline-flex;border:1px solid var(--rule-strong);border-radius:var(--r);overflow:hidden;margin-bottom:8px}
+.ge-seg button{border:none;background:var(--paper-raised);padding:6px 10px;font:500 13px var(--sans);cursor:pointer}
+.ge-seg button[aria-pressed="true"]{background:var(--sec-modules-ink);color:#fff}
+.ge-pick [data-pm][hidden],.ge-pick .ge-ex[hidden],.ge-pick input[hidden]{display:none}
+.ge-rfind{width:100%;margin-bottom:6px}
+.ge-rlist{margin:0 0 8px;padding:0;max-height:180px;overflow:auto;border:1px solid var(--rule);border-radius:var(--r)}
+.ge-rlist button{display:flex;align-items:center;gap:8px;width:100%;border:none;background:none;text-align:left;padding:5px 8px;font:14px var(--sans);cursor:pointer}
+.ge-rlist button[hidden]{display:none}
+.ge-rlist button:hover,.ge-rlist button:focus-visible{background:var(--sec-modules-wash)}
+.ge-rlist button[aria-pressed="true"]{background:var(--sec-modules-tint);font-weight:600}
+.ge-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:6px 0;font-size:13.5px}
+.ge-row select{width:auto}.ge-row input[type=range]{width:160px}
+.ge-pick footer{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}
+.ge-termsbox{margin-top:10px}
+.ge-terms{margin:6px 0 0;padding:0}
+.ge-terms>div{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:5px 0;border-top:1px solid var(--rule);font-size:13.5px}
+.ge-terms .empty{color:var(--ink-muted);font-style:italic}
+.ge-terms .ge-to{margin-right:auto;color:var(--ink-muted)}.ge-terms .ge-to small{display:block}
+.ge-terms .bad .ge-to{color:var(--danger);font-weight:600}
+.ge-tools{border:1px solid var(--rule);border-radius:var(--r);padding:8px 12px;margin:8px 0}
+.ge-tools .chk{display:flex;gap:8px;align-items:center;margin:4px 0;font-size:14px}

@@ -3,7 +3,10 @@
 // Why TipTap and not Quill: docs/backend.md, "Rich module text". The HTML it writes is what wireframe/rich-html.js keeps after
 // sanitizing, and wireframe/rich-content.css styles both this editor and the student page (both wear .rt).
 // RichEditor.mount(el, opts) -> Promise<{ getHTML, setHTML, focus, insertImage, destroy, editor }>
-//   opts: { html, tools: 'full' | 'compact', label, placeholder, readOnly, onChange(html), upload(file) -> Promise<url>, media() }
+//   opts: { html, tools: 'full' | 'compact' | 'guided', label, placeholder, readOnly, onChange(html), upload(file) -> Promise<url>, media(),
+//           onLinkTerm({ text, id, from, to }), onTermClick(id, el) }
+// #116: 'guided' is the full set plus "Link to structure" for guided slide sections. A linked term is the mark 'term', stored as
+// <span class="rt-term" data-term="<id>">; what it points at lives in the step's data.terms (admin/guided-editor.js).
 window.RichEditor = (() => {
   const V = '3.35.1', PKGS = ['@tiptap/core', '@tiptap/starter-kit', '@tiptap/extension-text-style', '@tiptap/extension-highlight',
     '@tiptap/extension-text-align', '@tiptap/extension-list'];
@@ -39,10 +42,15 @@ window.RichEditor = (() => {
         { tag: 'img[src]', getAttrs: el => SRC.test(el.getAttribute('src') || '') ? figAttrs(el) : false }],
       renderHTML: ({ node }) => figSpec(node.attrs),
       addNodeView: () => ({ node }) => figView(node) });
+    // a linked term in a guided slide section (#116): only the id is in the text; its target is in the step's data.terms
+    const Term = Mark.create({ name: 'term', inclusive: false, priority: 1001,
+      addAttributes: () => ({ id: { default: null, parseHTML: el => el.getAttribute('data-term'), renderHTML: a => a.id ? { 'data-term': a.id, class: 'rt-term' } : {} } }),
+      parseHTML: () => [{ tag: 'span[data-term]', getAttrs: el => /^[a-z0-9][a-z0-9-]{0,39}$/.test(el.getAttribute('data-term') || '') ? {} : false, consuming: false }],
+      renderHTML: ({ HTMLAttributes }) => ['span', HTMLAttributes, 0] });
     return { core, Editor: core.Editor, exts: [kit.StarterKit.configure({ heading: { levels: [2, 3] }, code: false, codeBlock: false,
         link: { openOnClick: false, autolink: true, defaultProtocol: 'https' } }),
       ts.TextStyle, ts.Color, hl.Highlight.configure({ multicolor: true }), ta.TextAlign.configure({ types: ['heading', 'paragraph'] }),
-      li.TaskList, li.TaskItem.configure({ nested: false }), Size, Callout, Column, Columns, Figure] };
+      li.TaskList, li.TaskItem.configure({ nested: false }), Size, Callout, Column, Columns, Figure, Term] };
   }
   // a picture as stored: <figure class="rt-fig rt-place-left rt-w-m" data-place data-w [style=width:N%]><img><figcaption>
   function figSpec(a){
@@ -71,7 +79,7 @@ window.RichEditor = (() => {
   const BOXES = [['quote', 'Quote'], ['note', 'Note'], ['key', 'Key point'], ['clinical', 'Clinical tie-in'], ['lookalike', 'Look-alike']];
   const btn = (act, icon, title, extra = '') => `<button type="button" class="rtb" data-rt="${act}" title="${title}" aria-label="${title}"${extra}><i data-lucide="${icon}"></i></button>`;
   const sep = '<span class="rtsep" aria-hidden="true"></span>';
-  function toolbarHtml(full){
+  function toolbarHtml(full, guided){
     return `<div class="rt-tools" role="toolbar" aria-label="Text formatting">
       <select class="rtsel" data-rt="block" aria-label="Paragraph style" title="Paragraph style"><option value="p">Paragraph</option><option value="2">Heading</option><option value="3">Subheading</option></select>
       ${sep}${btn('bold', 'bold', 'Bold (Cmd+B)')}${btn('italic', 'italic', 'Italic (Cmd+I)')}${btn('underline', 'underline', 'Underline (Cmd+U)')}${btn('strike', 'strikethrough', 'Strikethrough')}
@@ -80,6 +88,7 @@ window.RichEditor = (() => {
       ${sep}${btn('bulletList', 'list', 'Bulleted list')}${btn('orderedList', 'list-ordered', 'Numbered list')}${btn('taskList', 'list-checks', 'Checklist')}
       ${full ? `${sep}${btn('left', 'align-left', 'Align left')}${btn('center', 'align-center', 'Center')}${btn('right', 'align-right', 'Align right')}` : ''}
       ${sep}${btn('link', 'link', 'Link (Cmd+K)', ' aria-haspopup="true"')}
+      ${guided ? `<button type="button" class="rtb rt-termbtn" data-rt="term" title="Link the selected words to a structure or an arrow on the slide" aria-haspopup="dialog"><i data-lucide="locate-fixed"></i><span>Link to structure</span></button>` : ''}
       ${full ? `<select class="rtsel" data-rt="box" aria-label="Box" title="Quote or callout box"><option value="">Box...</option>${BOXES.map(b => `<option value="${b[0]}">${b[1]}</option>`).join('')}<option value="none">No box</option></select>
         ${btn('columns', 'columns-2', 'Two columns')}${btn('hr', 'minus', 'Divider line')}${btn('image', 'image-plus', 'Insert a picture', ' aria-haspopup="true"')}` : ''}
       ${sep}${btn('clear', 'remove-formatting', 'Clear formatting')}${btn('undo', 'undo-2', 'Undo (Cmd+Z)')}${btn('redo', 'redo-2', 'Redo (Shift+Cmd+Z)')}</div>`;
@@ -106,7 +115,8 @@ window.RichEditor = (() => {
   // ---- one editor ----
   async function mount(host, opts = {}){
     const L = await load(), full = opts.tools !== 'compact';
-    host.classList.add('rt-wrap'); host.innerHTML = (opts.readOnly ? '' : toolbarHtml(full)) + '<div class="rt-area"></div><p class="rt-status" aria-live="polite"></p>';
+    const guided = opts.tools === 'guided';
+    host.classList.add('rt-wrap'); host.innerHTML = (opts.readOnly ? '' : toolbarHtml(full, guided)) + '<div class="rt-area"></div><p class="rt-status" aria-live="polite"></p>';
     if (opts.placeholder) host.style.setProperty('--ph', JSON.stringify(opts.placeholder));
     host.dataset.tools = full ? 'full' : 'compact';
     const area = host.querySelector('.rt-area'), status = host.querySelector('.rt-status');
@@ -148,6 +158,10 @@ window.RichEditor = (() => {
       left: () => C().setTextAlign('left').run(), center: () => C().setTextAlign('center').run(), right: () => C().setTextAlign('right').run(),
       hr: () => C().setHorizontalRule().run(), clear: () => C().unsetAllMarks().clearNodes().run(),
       undo: () => C().undo().run(), redo: () => C().redo().run(),
+      term: () => { const { from, to, empty } = ed.state.selection, id = termAt();
+        if (empty && !id) { say('Select the words to link first.', 'err'); return; } say('');
+        const r = id ? termRange(id) : { from, to };
+        if (opts.onLinkTerm) opts.onLinkTerm({ id, from: r.from, to: r.to, text: ed.state.doc.textBetween(r.from, r.to, ' ').trim() }); },
       columns: () => { if (ed.isActive('columns')) return unColumns();
         C().insertContent({ type: 'columns', content: [0, 1].map(() => ({ type: 'column', content: [{ type: 'paragraph' }] })) }).run(); },
       color: b => popover(host, b, swatches(INK, 'color'), p => colorWire(p, c => c ? C().setColor(c).run() : C().unsetColor().run())),
@@ -241,7 +255,16 @@ window.RichEditor = (() => {
     bar.addEventListener('keydown', e => { if (e.key === 'Escape') { bar.hidden = true; ed.commands.focus(); } });
     document.addEventListener('mousedown', e => { if (!bar.hidden && !host.contains(e.target)) { bar.hidden = true; bar._pos = null; } });
 
-    const api = { editor: ed, host, insertImage, say,
+    // ---- linked terms (#116) ----
+    function termAt(){ const m = ed.state.selection.$from.marks().concat(ed.state.selection.$to.marks()).find(x => x.type.name === 'term'); return m ? m.attrs.id : null; }
+    function termRange(id){ let from = null, to = null;
+      ed.state.doc.descendants((n, pos) => { if (n.isText && n.marks.some(m => m.type.name === 'term' && m.attrs.id === id)) { if (from == null) from = pos; to = pos + n.nodeSize; } });
+      return from == null ? null : { from, to }; }
+    function linkTerm(id, from, to){ ed.chain().focus().setTextSelection({ from, to }).setMark('term', { id }).run(); }
+    function unlinkTerm(id){ const r = termRange(id); if (r) ed.chain().focus().setTextSelection(r).unsetMark('term').run(); }
+    function termIds(){ const s = new Set(); ed.state.doc.descendants(n => { n.marks.forEach(m => { if (m.type.name === 'term' && m.attrs.id) s.add(m.attrs.id); }); }); return [...s]; }
+    area.addEventListener('click', e => { const t = e.target.closest('span.rt-term[data-term]'); if (t && opts.onTermClick && !opts.readOnly) opts.onTermClick(t.dataset.term, t); });
+    const api = { editor: ed, host, insertImage, say, linkTerm, unlinkTerm, termIds, termRange,
       getHTML: () => { const h = ed.getHTML().replace(/(<p><\/p>)+$/, ''); return h === '<p></p>' ? '' : h; },
       setHTML: html => { quiet = true; ed.chain().setMeta('addToHistory', false).setContent(html || '', { emitUpdate: false }).run(); quiet = false; empty(); },
       focus: () => ed.commands.focus(), destroy: () => { closePop(host); ed.destroy(); } };

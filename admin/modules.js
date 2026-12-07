@@ -6,6 +6,7 @@
 // #105: the intro, readings and check explanations use the rich editor (rich-editor.js); pictures upload to the atlas-media
 // bucket (downscaled to 2400 px wide first) and the Media drawer lists them; a live student preview sits on the right
 // (module-preview.js). Pictures without a credit warn on save and block "Shown to students".
+// #116: guided slide sections and the review (module-steps.js, guided-editor.js); a broken linked term holds the save.
 Admin.modules = (() => {
   const { $, esc, icons, ok, say, inline, visSwitch } = Admin, S = Admin.steps;
   const GRIP = '<span class="handle" title="Drag to reorder"><i data-lucide="grip-vertical"></i></span>';
@@ -91,8 +92,8 @@ Admin.modules = (() => {
     const missing = sel && !rs.some(r => r.key === sel) ? `<option value="${esc(sel)}" selected>${esc(sel)} (not on this slide)</option>` : '';
     return '<option value="">(no structure)</option>' + missing + rs.map(r => `<option value="${esc(r.key)}"${r.key === sel ? ' selected' : ''}>${esc(r.label || r.key)}</option>`).join('');
   };
-  const CTX = { slideOpts, regionOpts, get ed(){ return ED; }, upload: file => upload(file), media: () => media(), onRich: () => { Admin.preview.update(); clearTimeout(credits.t); credits.t = setTimeout(() => cur && credits(), 200); } };
-  const blank = kind => ({ kind, data: kind === 'check' ? { type: 'mcq', choices: [] } : {} });
+  const CTX = { slideOpts, regionOpts, get slides(){ return slides; }, get ed(){ return ED; }, upload: file => upload(file), media: () => media(), onRich: () => { Admin.preview.update(); clearTimeout(credits.t); credits.t = setTimeout(() => cur && credits(), 200); } };
+  const blank = kind => ({ kind, data: kind === 'check' ? { type: 'mcq', choices: [] } : kind === 'guided' ? { terms: [] } : kind === 'review' ? { highlight: true, selftest: true, quiz: true } : {} });
   // "Move to" for keyboard users (WCAG dragging alternative): one menu per step, rebuilt whenever the order changes
   function moves(){
     const L = [...$('steps').children];
@@ -133,7 +134,7 @@ Admin.modules = (() => {
   // one row's own controls (they stay with the row when it moves)
   function wireStep(li){
     const sl = li.querySelector('select[data-k="slide"]');
-    if (sl) sl.onchange = () => { li.querySelector('select[data-k="region"]').innerHTML = regionOpts(sl.value, ''); changed(); };
+    if (sl && li.dataset.kind === 'slide') sl.onchange = () => { li.querySelector('select[data-k="region"]').innerHTML = regionOpts(sl.value, ''); changed(); };   // guided steps: guided-editor.js
     li.querySelector('[data-act="rmStep"]').onclick = () => { li.remove(); afterSteps(); changed(); };
     li.querySelector('[data-act="ins"]').onclick = () => choose(li);
     const as = li.querySelector('[data-act="assignStep"]');   // #86: a task about this step (its number as saved)
@@ -232,7 +233,7 @@ Admin.modules = (() => {
   function check(doc){
     let first = null;
     [...$('steps').children].forEach((li, i) => {
-      const p = S.problem(doc.steps[i]), m = li.querySelector('.stepmsg');
+      const p = S.problem(doc.steps[i], CTX), m = li.querySelector('.stepmsg');
       li.classList.toggle('bad', !!p); m.hidden = !p; m.textContent = p || '';
       if (p && !first) first = `Step ${i + 1}: ${p}`;
     });

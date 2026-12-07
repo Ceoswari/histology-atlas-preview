@@ -2,6 +2,7 @@
 // step back from its row, and the same checks as atlas_save_module (supabase/migrations/20261209120000_atlas_module_kinds.sql and
 // 20261210120000_atlas_rich_media.sql) so most mistakes show on the step before anything is sent. Kinds: reading, slide, image,
 // check. Readings and check explanations use the rich editor (rich-editor.js); see docs/backend.md, "Rich module text".
+// #116: guided slide sections (text with linked terms beside a slide; editor in guided-editor.js) and the review section.
 Admin.steps = (() => {
   const { esc } = Admin;
   const KINDS = {
@@ -9,6 +10,8 @@ Admin.steps = (() => {
     slide: ['Slide', 'microscope', 'A slide from the library, a structure to start on, and a note.'],
     image: ['Picture', 'image', 'One picture with a caption and a credit.'],
     check: ['Quick check', 'circle-help', 'One question, multiple choice or identify, with the why.'],
+    guided: ['Guided slide', 'locate-fixed', 'A short text beside a zoomable slide. Hovering a linked term points at it on the slide.'],
+    review: ['Review', 'list-checks', 'Every linked term of the module, Highlight all, a hide-the-labels self-test and the quiz.'],
   };
   const EM = String.fromCharCode(8212), EM_ENT = /&(mdash|#8212|#x2014);/i;
   const GRIP = '<span class="handle" title="Drag to reorder"><i data-lucide="grip-vertical"></i></span>';
@@ -41,6 +44,12 @@ Admin.steps = (() => {
       <details class="imgopt"${(d.image && d.image.url) ? ' open' : ''}><summary>Picture beside or under the text <small>(optional; you can also put pictures inside the text)</small></summary>${imageFields(d.image || {}, 'img.')}</details>`;
     }
     if (st.kind === 'image') return `${imageFields(d, '')}<div class="thumbprev"></div>`;
+    if (st.kind === 'guided') return Admin.guided.body(st, ctx, { f, inp, richBox });
+    if (st.kind === 'review') return `${f('Heading', inp('title', d.title, 'Review'))}
+      <div class="f"><span class="lbl">Intro <small>(optional)</small></span>${richBox('html', d.html || '', 'compact', 'Review intro')}</div>
+      <fieldset class="ge-tools"><legend>Tools students get</legend>${[['highlight', 'Highlight all: every term on the slide at once, with its name'],
+        ['selftest', 'Hide labels self-test: click a numbered shape, name it, reveal'], ['quiz', 'Link to the quiz']]
+        .map(([k, l]) => `<label class="chk"><input type="checkbox" data-k="${k}"${d[k] === false ? '' : ' checked'}> ${l}</label>`).join('')}</fieldset>`;
     if (st.kind === 'check') return `<div class="two">${f('Type', `<select data-k="type"><option value="mcq"${d.type !== 'identify' ? ' selected' : ''}>Multiple choice</option>
         <option value="identify"${d.type === 'identify' ? ' selected' : ''}>Identify</option></select>`)}${f('Answer', inp('answer', d.answer))}</div>
       ${f('Question', `<textarea data-k="prompt" rows="2">${esc(d.prompt || '')}</textarea>`)}
@@ -70,12 +79,15 @@ Admin.steps = (() => {
     if (kind === 'reading') { const im = img('img.'), html = richOf(li, 'html');
       return { kind, data: { title: v('title') || null, ...(AtlasRich.isEmpty(html) ? { text: '' } : { html }), ...(im.url ? { image: im } : {}) } }; }
     if (kind === 'image') return { kind, data: img('') };
+    if (kind === 'guided') return Admin.guided.read(li, v, richOf(li, 'html'));
+    if (kind === 'review') { const html = richOf(li, 'html'), c = k => { const el = li.querySelector(`[data-k="${k}"]`); return !el || el.checked; };
+      return { kind, data: { title: v('title') || null, html: AtlasRich.isEmpty(html) ? null : html, highlight: c('highlight'), selftest: c('selftest'), quiz: c('quiz') } }; }
     const why = richOf(li, 'why_html'), hasWhy = !AtlasRich.isEmpty(why);
     return { kind, data: { type: v('type') || 'mcq', prompt: v('prompt'), answer: v('answer'), why: hasWhy ? AtlasRich.toParagraphs(why) || null : null,
       ...(hasWhy ? { why_html: why } : {}), choices: [...new Set(v('choices').split('\n').map(x => x.trim()).filter(Boolean))] } };
   }
   // the database's rules, as messages for one step (null when fine)
-  function problem(st){
+  function problem(st, ctx){
     const has = x => JSON.stringify(x == null ? '' : x).includes(EM);
     if (has(st) || EM_ENT.test(JSON.stringify(st))) return 'No em dashes: use a comma, colon, period or parentheses.';
     const big = h => h && h.length > AtlasRich.MAX ? 'This text is too long to save (at most 100000 characters of HTML). Split it into two readings.' : null;
@@ -84,6 +96,8 @@ Admin.steps = (() => {
     if (st.kind === 'slide') return st.slide ? null : 'Pick a slide, or remove the step.';
     if (st.kind === 'reading') return big(st.data.html) || (st.data.image ? imgOk(st.data.image) : null);
     if (st.kind === 'image') return imgOk(st.data);
+    if (st.kind === 'guided') return Admin.guided.problem(st, ctx) || big(st.data.html);
+    if (st.kind === 'review') return big(st.data.html);
     const d = st.data;
     if (!d.prompt) return 'Write the question.';
     if (!d.answer) return 'Give the answer.';
@@ -94,15 +108,17 @@ Admin.steps = (() => {
   }
   // what does not stop a save but must be fixed before students see it: pictures in the text without a credit
   function warning(st){
-    const n = st.kind === 'reading' ? AtlasRich.missingCredits(st.data.html).length : st.kind === 'check' ? AtlasRich.missingCredits(st.data.why_html).length : 0;
+    const n = st.kind === 'reading' || st.kind === 'guided' || st.kind === 'review' ? AtlasRich.missingCredits(st.data.html).length : st.kind === 'check' ? AtlasRich.missingCredits(st.data.why_html).length : 0;
     return n ? `${n === 1 ? 'A picture' : n + ' pictures'} in the text ${n === 1 ? 'needs' : 'need'} a credit before this module is shown to students. Click the picture to add it.` : null;
   }
   // live bits inside a row: the rich editors, the upload buttons, the picture preview
   function wire(li, changed, ctx = {}){
     li.querySelectorAll('[data-rich]').forEach(el => { if (el._rt || el._mounting) return; el._mounting = true;
+      const g = li.dataset.kind === 'guided' && el.dataset.rich === 'html';
       RichEditor.mount(el, { html: el.dataset.html, tools: el.dataset.tools, label: el.dataset.label, readOnly: !ctx.ed,
-        placeholder: el.dataset.rich === 'html' ? 'Write the reading. Paste or drop pictures straight into the text.' : 'Why this is the answer',
-        onChange: () => { changed(); if (ctx.onRich) ctx.onRich(li); }, upload: ctx.upload, media: ctx.media })
+        ...(g ? Admin.guided.editorHooks(li) : {}),
+        placeholder: g ? 'One or two short paragraphs. Select words, then Link to structure.' : li.dataset.kind === 'review' ? 'A short intro before the review (optional).' : el.dataset.rich === 'html' ? 'Write the reading. Paste or drop pictures straight into the text.' : 'Why this is the answer',
+        onChange: () => { changed(); if (li._gRefresh) li._gRefresh(); if (ctx.onRich) ctx.onRich(li); }, upload: ctx.upload, media: ctx.media })
         .then(api => { el._rt = api; if (ctx.onRich) ctx.onRich(li); })
         .catch(e => { el.innerHTML = `<p class="msg err">${esc(e.message)}</p>`; }); });
     li.querySelectorAll('[data-act="upload"]').forEach(b => { const fi = b.parentElement.querySelector('input[type="file"]'), u = li.querySelector(`[data-k="${fi.dataset.upload}"]`);
@@ -117,8 +133,9 @@ Admin.steps = (() => {
     const pic = () => { if (!tp) return; const x = u.value.trim();
       tp.innerHTML = /^(https:\/\/|images\/)\S+$/.test(x) ? `<img src="${esc(/^https/.test(x) ? x : '../' + x)}" alt="">` : ''; };
     if (tp && u) { u.addEventListener('change', pic); pic(); }
+    if (li.dataset.kind === 'guided') Admin.guided.wire(li, changed, ctx);
   }
-  // the Moodle-style chooser: a dialog of four tiles; pick(kind) is called with the chosen kind
+  // the Moodle-style chooser: a dialog of six tiles; pick(kind) is called with the chosen kind
   function chooser(dlg, pick){
     dlg.querySelector('.tiles').innerHTML = Object.entries(KINDS).map(([k, K]) => `<button type="button" class="tile" data-kind="${k}">
       <span class="tico" aria-hidden="true"><i data-lucide="${K[1]}"></i></span><b>${K[0]}</b><span>${K[2]}</span></button>`).join('');
