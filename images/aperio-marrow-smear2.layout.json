@@ -1,0 +1,231 @@
+{
+ "width": 16540,
+ "height": 10240,
+ "gutter": 60,
+ "fields": [
+  {
+   "file": "sources/aperio/2/blocks/a2_x0_y8000.jpg",
+   "crop": [
+    0,
+    0,
+    4000,
+    4000
+   ],
+   "x": 60,
+   "y": 60,
+   "w": 4000,
+   "h": 4000,
+   "src": "sources/aperio/2/blocks/a2_x0_y8000.jpg"
+  },
+  {
+   "file": "sources/aperio/2/blocks/a2_x16000_y16000.jpg",
+   "crop": [
+    0,
+    0,
+    4000,
+    4000
+   ],
+   "x": 4120,
+   "y": 60,
+   "w": 4000,
+   "h": 4000,
+   "src": "sources/aperio/2/blocks/a2_x16000_y16000.jpg"
+  },
+  {
+   "file": "sources/aperio/2/blocks/a2_x16000_y52000.jpg",
+   "crop": [
+    0,
+    0,
+    4000,
+    4000
+   ],
+   "x": 8180,
+   "y": 60,
+   "w": 4000,
+   "h": 4000,
+   "src": "sources/aperio/2/blocks/a2_x16000_y52000.jpg"
+  },
+  {
+   "file": "sources/aperio/2/blocks/a2_x16000_y60000.jpg",
+   "crop": [
+    0,
+    0,
+    4000,
+    4000
+   ],
+   "x": 12240,
+   "y": 60,
+   "w": 4000,
+   "h": 4000,
+   "src": "sources/aperio/2/blocks/a2_x16000_y60000.jpg"
+  },
+  {
+   "file": "sources/aperio/2/blocks/a2_x24000_y0.jpg",
+   "crop": [
+    0,
+    0,
+    4000,
+    4000
+   ],
+   "x": 60,
+   "y": 4120,
+   "w": 4000,
+   "h": 4000,
+   "src": "sources/aperio/2/blocks/a2_x24000_y0.jpg"
+  },
+  {
+   "file": "sources/aperio/2/blocks/a2_x40000_y24000.jpg",
+   "crop": [
+    0,
+    0,
+    4000,
+    4000
+   ],
+   "x": 4120,
+   "y": 4120,
+   "w": 4000,
+   "h": 4000,
+   "src": "sources/aperio/2/blocks/a2_x40000_y24000.jpg"
+  },
+  {
+   "file": "sources/aperio/2/blocks/a2_x64000_y8000.jpg",
+   "crop": [
+    0,
+    0,
+    4000,
+    4000
+   ],
+   "x": 8180,
+   "y": 4120,
+   "w": 4000,
+   "h": 4000,
+   "src": "sources/aperio/2/blocks/a2_x64000_y8000.jpg"
+  },
+  {
+   "file": "sources/aperio/2/blocks/a2_x8000_y68000.jpg",
+   "crop": [
+    0,
+    0,
+    4000,
+    4000
+   ],
+   "x": 12240,
+   "y": 4120,
+   "w": 4000,
+   "h": 4000,
+   "src": "sources/aperio/2/blocks/a2_x8000_y68000.jpg"
+  },
+  {
+   "file": "sources/aperio/2/crops/c2_22600_16100.jpg",
+   "crop": [
+    0,
+    0,
+    2000,
+    2000
+   ],
+   "x": 60,
+   "y": 8180,
+   "w": 2000,
+   "h": 2000,
+   "src": "sources/aperio/2/crops/c2_22600_16100.jpg"
+  },
+  {
+   "file": "sources/aperio/2/crops/c2_3000_10400.jpg",
+   "crop": [
+    0,
+    0,
+    2000,
+    2000
+   ],
+   "x": 2120,
+   "y": 8180,
+   "w": 2000,
+   "h": 2000,
+   "src": "sources/aperio/2/crops/c2_3000_10400.jpg"
+  },
+  {
+   "file": "sources/aperio/2/crops/c2_43100_54000.jpg",
+   "crop": [
+    0,
+    0,
+    2000,
+    2000
+   ],
+   "x": 4180,
+   "y": 8180,
+   "w": 2000,
+   "h": 2000,
+   "src": "sources/aperio/2/crops/c2_43100_54000.jpg"
+  },
+  {
+   "file": "sources/aperio/2/crops/c2_46300_57300.jpg",
+   "crop": [
+    0,
+    0,
+    2000,
+    2000
+   ],
+   "x": 6240,
+   "y": 8180,
+   "w": 2000,
+   "h": 2000,
+   "src": "sources/aperio/2/crops/c2_46300_57300.jpg"
+  },
+  {
+   "file": "sources/aperio/2/crops/c2_49900_53600.jpg",
+   "crop": [
+    0,
+    0,
+    2000,
+    2000
+   ],
+   "x": 8300,
+   "y": 8180,
+   "w": 2000,
+   "h": 2000,
+   "src": "sources/aperio/2/crops/c2_49900_53600.jpg"
+  },
+  {
+   "file": "sources/aperio/2/crops/c2_54900_26700.jpg",
+   "crop": [
+    0,
+    0,
+    2000,
+    2000
+   ],
+   "x": 10360,
+   "y": 8180,
+   "w": 2000,
+   "h": 2000,
+   "src": "sources/aperio/2/crops/c2_54900_26700.jpg"
+  },
+  {
+   "file": "sources/aperio/2/crops/c2_63200_46700.jpg",
+   "crop": [
+    0,
+    0,
+    2000,
+    2000
+   ],
+   "x": 12420,
+   "y": 8180,
+   "w": 2000,
+   "h": 2000,
+   "src": "sources/aperio/2/crops/c2_63200_46700.jpg"
+  },
+  {
+   "file": "sources/aperio/2/crops/c2_69500_22200.jpg",
+   "crop": [
+    0,
+    0,
+    2000,
+    2000
+   ],
+   "x": 14480,
+   "y": 8180,
+   "w": 2000,
+   "h": 2000,
+   "src": "sources/aperio/2/crops/c2_69500_22200.jpg"
+  }
+ ]
+}
