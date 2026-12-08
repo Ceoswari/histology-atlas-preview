@@ -77,6 +77,12 @@
     document.head.appendChild(s);
   }));
   const ok = ({ data, error }) => { if (error) throw new Error(error.message || String(error)); return data; };
+  const draftOk = ({ data, error }) => {   // #128: a draft conflict carries who saved and the version they left
+    if (!error) return data;
+    const e = new Error(error.message || String(error)); e.code = error.code;
+    if (error.code === '40001') { try { e.conflict = JSON.parse(error.details || '{}'); } catch (x) { e.conflict = {}; } }
+    throw e;
+  };
   const db = async (fn) => fn(await client());
   // "View as student" (#126, staff on student pages): page data comes from a second client that never reads the saved
   // sign-in, so row level security answers exactly as it does for a student. Sign-in, profile and saving keep the real one.
@@ -135,6 +141,14 @@
       collection: m.collection || 'lecture', slug: m.slug || null,
       lecture: m.lecture, lecture_title: m.lecture_title, title: m.title, intro: m.intro, intro_html: m.intro_html || null, sort: m.sort, visible: m.visible,
       steps: (m.steps || []).map(step) })),
+    // #128 module drafts (staff only; the in-place module editor). Each write passes the draft version it started from; a
+    // newer one throws an Error with conflict: { version, by, at } (SQLSTATE 40001) so the page can offer a choice.
+    getModuleDraft: id => db(c => c.rpc('atlas_get_module_draft', { p_id: id })).then(draftOk),
+    saveModuleDraft: (id, doc, version) => db(c => c.rpc('atlas_save_module_draft', { p_id: id || null, p_doc: doc, p_version: version | 0 })).then(draftOk),
+    publishModule: (id, version, note, show) => db(c => c.rpc('atlas_publish_module',
+      { p_id: id, p_version: version | 0, p_note: note || null, p_show: show == null ? null : !!show })).then(draftOk),
+    discardModuleDraft: (id, version) => db(c => c.rpc('atlas_discard_draft', { p_id: id, p_version: version | 0 })).then(draftOk),
+    touchModuleDraft: id => db(c => c.rpc('atlas_touch_draft', { p_id: id })).then(draftOk),
     getSystem: id => dbr(c => c.from('atlas_systems').select('id, title, year, sort, intro, visible').eq('id', id).maybeSingle()).then(ok),
     getContent: kind => dbr(c => c.from('atlas_content').select('data, visible').eq('kind', kind).order('sort')).then(ok)
       .then(rows => rows.map(r => (r.visible === false ? { ...r.data, visible: false } : r.data))),   // hidden rows reach staff only
