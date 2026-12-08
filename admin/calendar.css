@@ -1,0 +1,56 @@
+/* Lecture calendar (admin/lectures.html, #121): week tabs, Mon to Fri columns, an unscheduled tray, cards. */
+.wtabs{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
+.wtab{font:500 13.5px var(--sans);padding:7px 12px;border:1px solid var(--rule);border-radius:var(--r);background:var(--paper-raised);
+  color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.wtab:hover{border-color:var(--rule-strong)}
+.wtab.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.wtab .dot{width:8px;height:8px;border-radius:50%;background:var(--chip-released);flex:none}
+.wtab .dot.draft{background:var(--rule-strong)}
+.wtab .n{font-size:11.5px;opacity:.75}
+body.dragging .wtab{outline:2px dashed var(--rule-strong);outline-offset:1px}
+.wtab.drop{outline:2px solid var(--accent)!important;background:var(--accent-tint);color:var(--ink)}
+.wkbar{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px;margin:0 0 12px;padding:10px 12px;background:var(--paper-raised);
+  border:1px solid var(--rule);border-radius:var(--r-card)}
+.wkbar label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--ink-muted)}
+.wkbar .grow{flex:1}
+.board{display:grid;grid-template-columns:repeat(5,minmax(150px,1fr)) minmax(170px,1fr);gap:10px;align-items:start}
+.col{background:var(--paper-sunk);border:1px solid var(--rule);border-radius:var(--r-card);min-height:220px;display:flex;flex-direction:column}
+.col > header{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px 10px;border-bottom:1px solid var(--rule);
+  font:600 13px var(--sans)}
+.col > header .note{font-weight:400}
+.col.tray{background:var(--paper);border-style:dashed}
+.col.off{background:repeating-linear-gradient(135deg,#ECEAE4 0 8px,#E4E1DA 8px 16px);opacity:.85}
+.col ul{list-style:none;margin:0;padding:8px;display:flex;flex-direction:column;gap:8px;flex:1;min-height:120px}
+.card{background:var(--paper-raised);border:1px solid var(--rule);border-left:4px solid var(--t,var(--accent));border-radius:var(--r);
+  padding:7px 8px;font-size:13px;cursor:grab;display:flex;flex-direction:column;gap:4px}
+.card:hover{border-color:var(--rule-strong)}
+.card.sortable-chosen{box-shadow:var(--shadow)}
+.card .ctop{display:flex;align-items:center;gap:6px;min-width:0}
+.card .tchip{overflow:hidden;text-overflow:ellipsis}
+.card .num{font:600 12px var(--mono);color:var(--ink-muted);white-space:nowrap}
+.card .ttl{font-weight:600;line-height:1.25;overflow-wrap:anywhere}
+.card .meta{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.card button.edit{margin-left:auto}
+.card.t-lab{--t:#0D6B66}.card.t-workshop{--t:#946000}.card.t-review{--t:#3A54A0}.card.t-exam{--t:#A23B2A}.card.t-holiday{--t:#8A8377;background:#F4F2ED}
+.tchip,.rb,.mb{font:600 10.5px/1 var(--sans);letter-spacing:.04em;text-transform:uppercase;padding:3px 6px;border-radius:3px;white-space:nowrap}
+.tchip{color:var(--ink-muted);background:var(--paper-sunk)}
+.rb.released{color:var(--chip-released);background:var(--chip-released-bg)}
+.rb.draft{color:var(--chip-draft);background:var(--chip-draft-bg)}
+.rb.held{color:var(--danger);background:var(--danger-bg)}
+.mb{color:var(--ink-muted);background:transparent;border:1px solid var(--rule);text-decoration:none}
+.mb.vis{color:var(--chip-released);border-color:var(--chip-released-bg)}
+.mb.hid{color:var(--chip-reviewed)}
+button.mb{cursor:pointer;background:var(--paper-raised)}
+button.mb:hover{border-color:var(--accent);color:var(--accent)}
+.card.new{border-style:dashed}
+.card.moved .num::after{content:" *";color:var(--accent)}
+dialog.cardDlg{border:1px solid var(--rule);border-radius:var(--r-card);padding:18px 20px;max-width:460px;width:92vw;box-shadow:var(--shadow)}
+dialog.cardDlg::backdrop{background:rgba(31,29,26,.35)}
+dialog.cardDlg .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
+dialog.cardDlg label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--ink-muted)}
+dialog.cardDlg .full{grid-column:1 / -1}
+dialog.cardDlg .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+dialog.cardDlg .acts .danger{margin-right:auto}
+.calnote{font-size:13px;color:var(--ink-muted);margin:0 0 10px}
+@media (max-width:1100px){.board{grid-template-columns:repeat(3,minmax(150px,1fr))}}
+.card .meta .mb{font:600 10.5px/1 var(--sans);padding:3px 6px}
