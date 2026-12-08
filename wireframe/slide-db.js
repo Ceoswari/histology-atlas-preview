@@ -46,7 +46,7 @@ window.SDB = (() => {
   }
   // init(): the database doc in; the doc to show out. Offers a newer local draft instead of loading it silently.
   function prepare(d){
-    takeDrafts(d);
+    takeDrafts(d); S.base = JSON.parse(JSON.stringify(d));             // what the database had when this page opened (for merging)
     const dr = loadDraft(); let use = false;
     try { use = sessionStorage.getItem(USE()) === '1'; sessionStorage.removeItem(USE()); } catch {}
     if (dr && use) { takeDrafts(dr, false); dirty = true; S.unsynced = true; return dr; }
@@ -77,15 +77,62 @@ window.SDB = (() => {
     if (note) S.notes.push(note);
     st('Saving...'); clearTimeout(S.timer); S.timer = setTimeout(() => flush().catch(() => {}), 600);   // the error is shown in #dbSt
   }
+  // Someone else may have saved this slide since this page opened (Dec 8, 2026: an editor open since the morning saved its old
+  // copy over new descriptions). Before every save, read the database copy; if it moved, merge three ways (what this page
+  // started from, this page's edits, the database now) key by key and structure by structure, instead of overwriting.
+  const same = (a, b) => JSON.stringify(a === undefined ? null : a) === JSON.stringify(b === undefined ? null : b);
+  function mergeObj(b, m, t){
+    const o = {}; new Set([...Object.keys(m || {}), ...Object.keys(t || {})]).forEach(k => {
+      const v = same(m[k], b[k]) ? t[k] : m[k]; if (v !== undefined) o[k] = v; });
+    return o;
+  }
+  function merge3(b, m, t){
+    const out = mergeObj(b, m, t), bi = {}, ti = {}, mi = {};
+    (b.regions || []).forEach(r => bi[r.id] = r); (t.regions || []).forEach(r => ti[r.id] = r); (m.regions || []).forEach(r => mi[r.id] = r);
+    const regs = [];
+    (m.regions || []).forEach(r => { const br = bi[r.id], tr = ti[r.id];
+      if (!br) regs.push(r);                                           // added here
+      else if (!tr) { if (!same(r, br)) regs.push(r); }               // deleted there: keep only if changed here
+      else regs.push(mergeObj(br, r, tr)); });
+    (t.regions || []).forEach(r => { if (mi[r.id]) return; const br = bi[r.id];
+      if (!br || !same(r, br)) regs.push(r); });                       // added there, or changed there after being deleted here
+    out.regions = regs; return out;
+  }
+  // Faculty fixing a structure in the full editor has looked at it: count that as an answer, so it leaves "Structures to check"
+  // (Dr. Maykovich, Dec 8, 2026). Admins (the builders) editing do not count. A structure already answered keeps its answer.
+  function markFixed(){
+    const p = S.profile; if (!p || p.role === 'admin') return false;
+    const B = {}; (S.base.regions || []).forEach(r => B[r.id] = r); let n = 0;
+    const strip = r => { const o = Object.assign({}, r); delete o.check; return o; };
+    (D.regions || []).forEach(r => { if (r.check && r.check.verdict) return; const b = B[r.id]; if (b && same(strip(r), strip(b))) return;
+      const shapes = !b || !same([r.box, r.outline, r.examples, r.marker], [b.box, b.outline, b.examples, b.marker]);
+      r.check = { verdict: 'fix', via: 'editor', redrawn: shapes, by: p.display_name || p.username || 'faculty', at: new Date().toISOString() }; n++; });
+    return n > 0;
+  }
+  // an answered structure closes the open tasks that point at it
+  async function closeTasks(ids){
+    if (!ids.length) return;
+    try { const c = await Atlas.client();
+      await c.from('atlas_tasks').update({ status: 'done' }).eq('link_slide', SID).in('link_region', ids).neq('status', 'done'); } catch (e) { /* tasks table missing or refused: answers still saved */ }
+  }
   async function flush(){
     clearTimeout(S.timer); S.timer = null;
     if (S.busy) { await S.busy.catch(() => {}); }
-    const snap = JSON.stringify(D), note = S.notes.splice(0).join('; ') || null;
+    let snap = JSON.stringify(D), merged = false; const note = S.notes.splice(0).join('; ') || null;
     st('Saving...');
+    if (S.base) { try {
+      const now = await Atlas.getSlide(SID); (now.regions || []).forEach(r => { if (r) delete r.ai_drafts; });
+      if (!same(now, S.base)) { const mg = merge3(S.base, JSON.parse(snap), now); merged = true;
+        Object.keys(D).forEach(k => { if (!(k in mg)) delete D[k]; }); Object.assign(D, mg); R = D.regions;   // the page shows the merged copy
+        snap = JSON.stringify(D); try { refreshAll(); } catch {} }
+    } catch (e) { /* could not read the current copy: save as before */ } }
+    if (S.base && markFixed()) snap = JSON.stringify(D);
+    const answered = S.base ? (D.regions || []).filter(r => r.check && r.check.verdict && !same(r.check, ((S.base.regions || []).find(x => x.id === r.id) || {}).check)).map(r => r.id) : [];
     S.busy = Atlas.saveSlide(JSON.parse(snap), note).then(res => {
-      if (res) { takeDrafts(res); }
+      closeTasks(answered);
+      if (res) { takeDrafts(res); S.base = JSON.parse(JSON.stringify(res)); (S.base.regions || []).forEach(r => delete r.ai_drafts); }
       if (JSON.stringify(D) === snap) { S.unsynced = false; ls(EDKEY); ls(TKEY()); const o = el('dbOffer'); if (o) o.remove(); }
-      st(`Saved to database at ${new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`, 'ok');
+      st(`Saved to database at ${new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}${merged ? '. Someone else had saved this slide since you opened it; their changes were kept alongside yours' : ''}`, 'ok');
       if (osd) update();
       return true;
     }, e => { st(`Not saved to the database: ${e.message}. Your edits are still in this browser.`, 'err'); throw e; })
