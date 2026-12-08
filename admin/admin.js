@@ -27,9 +27,16 @@ window.Admin = (() => {
   const visSwitch = (on, { act = 'visible', disabled = false, short = false, bare = false, id = '' } = {}) =>
     `<label class="vis" title="Students see this only when it is on"><input type="checkbox" role="switch" data-act="${act}"${id ? ` id="${id}"` : ''}
       aria-label="Shown to students"${on ? ' checked' : ''}${disabled ? ' disabled' : ''}>${bare ? '' : `<span>${short ? 'Shown' : 'Shown to students'}</span>`}<span class="onoff" aria-hidden="true"></span></label>`;
+  // A slide's small picture: its stored thumbnail, else (for a ready tiled image or figure) a picture drawn from the image
+  // itself once the box scrolls into view (hydrateThumbs below), else the microscope icon. The icon stays on any error.
   const thumb = (s, cls = 'thumb') => {
     const t = s && (s.thumbnail || (s.image && s.image.thumbnail));
-    return `<span class="${cls}" title="${t ? '' : 'No thumbnail yet'}">${t ? `<img src="../${esc(t)}" alt="" loading="lazy">` : '<i data-lucide="microscope"></i>'}</span>`;
+    if (t) return `<span class="${cls}"><img src="../${esc(t)}" alt="" loading="lazy"></span>`;
+    const m = s && s.image, f = m && m.file && (!m.status || m.status === 'ready') ? String(m.file).replace(/^images\//, '') : '';
+    const kind = f && (/\.dzi$/i.test(f) ? 'dzi' : m.kind === 'figure' && /\.(png|jpe?g|webp|gif|avif)$/i.test(f) ? 'fig' : '');
+    if (!kind) return `<span class="${cls}" title="No image yet"><i data-lucide="microscope"></i></span>`;
+    setTimeout(hydrateThumbs, 0);
+    return `<span class="${cls}" data-thumb="${kind}" data-file="${esc(f)}"><i data-lucide="microscope"></i></span>`;
   };
   // per-structure colors: the region's own color, else the viewer's palette (wireframe/slide.html PAL), so swatches match the viewer
   const PAL = ['#0b8f8f', '#d99a00', '#2563c9', '#2e9e4f', '#e8711a', '#0fb2d0', '#8fa000', '#5b6b82', '#c27c0e', '#1f7a5a'];
@@ -60,6 +67,30 @@ window.Admin = (() => {
       const x = new DOMParser().parseFromString(t, 'application/xml'), I = x.querySelector('Image'), S = x.querySelector('Size');
       return { W: +S.getAttribute('Width'), H: +S.getAttribute('Height'), ts: +I.getAttribute('TileSize'), ov: +I.getAttribute('Overlap'),
         fmt: I.getAttribute('Format'), base: '../images/' + file.replace(/\.dzi$/, '_files/') }; });
+  }
+  // the thumbnail level of a deep-zoom pyramid: the largest level whose whole image fits in one tile and is at most 512 px
+  // across, so it is a single small file (<name>_files/<level>/0_0.<format>)
+  function dziThumbUrl(d){
+    const top = Math.ceil(Math.log2(Math.max(d.W, d.H, 1))), cap = Math.min(d.ts || 256, 512);
+    let lv = top; while (lv > 0 && Math.max(Math.ceil(d.W / 2 ** (top - lv)), Math.ceil(d.H / 2 ** (top - lv))) > cap) lv--;
+    return `${d.base}${lv}/0_0.${d.fmt}`;
+  }
+  let thumbIO = null;
+  function paintThumb(el){
+    const file = el.dataset.file, kind = el.dataset.thumb;
+    const url = kind === 'dzi' ? dziInfo(file).then(dziThumbUrl) : Promise.resolve('../images/' + file);
+    url.then(src => new Promise((res, rej) => { const im = new Image(); im.alt = ''; im.decoding = 'async';
+      im.onload = () => res(im); im.onerror = rej; im.src = src; }))
+      .then(im => { el.classList.add('has-img'); el.replaceChildren(im); })
+      .catch(() => { el.title = 'Could not load the image'; });   // keep the microscope icon
+  }
+  function hydrateThumbs(){
+    const els = document.querySelectorAll('[data-thumb]:not([data-seen])');
+    if (!els.length) return;
+    if (!('IntersectionObserver' in window)) { els.forEach(el => { el.dataset.seen = '1'; paintThumb(el); }); return; }
+    thumbIO = thumbIO || new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { thumbIO.unobserve(e.target); paintThumb(e.target); } }),
+      { rootMargin: '300px' });
+    els.forEach(el => { el.dataset.seen = '1'; thumbIO.observe(el); });
   }
   const loadImg = src => new Promise((res, rej) => { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => res(im); im.onerror = rej; im.src = src; });
   let tissueN = 0;

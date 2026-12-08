@@ -337,6 +337,8 @@ html.ui .attn a:hover{color:var(--ink)}
 .tcell-title .mono{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
 table.lib td:first-child{min-width:290px}
 .thumb svg{width:20px;height:20px;color:var(--ink-faint)}
+/* a real picture of the slide (Admin.thumb from the image's deep-zoom pyramid): fill the box, no inset */
+html.ui .thumb.has-img img{width:100%;height:100%;object-fit:cover;padding:0;display:block}
 .scard .thumb svg,.dhead .thumb svg{width:32px;height:32px}
 html.ui select.st-select{appearance:none;-webkit-appearance:none;min-height:26px;height:26px;border:none;border-radius:13px;padding:0 26px 0 12px;width:auto;
   font:600 11.5px/26px var(--sans);letter-spacing:.06em;text-transform:uppercase;cursor:pointer;background-color:var(--draft-bg);color:var(--draft);

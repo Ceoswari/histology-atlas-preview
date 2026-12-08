@@ -92,7 +92,7 @@ Admin.slides = (() => {
     const [sys, slides] = await Promise.all([
       G.c.from('atlas_systems').select('id, title, year, sort, visible').order('sort').then(ok),
       G.c.from('atlas_slides').select('id, system_id, title, stain, status, visible, lectures, thumbnail, reviewed_by, updated_at, updated_by, '
-        + 'image:atlas_images(id, kind, source, internal_only, status), regions:atlas_regions(id, label, shapes:atlas_shapes(status)), '
+        + 'image:atlas_images(id, kind, file, source, internal_only, status), regions:atlas_regions(id, label, shapes:atlas_shapes(status)), '
         + 'quiz:atlas_quiz_items(count)').order('id').then(ok), Admin.loadNames(G.c)]);
     systems = sys || []; all = (slides || []).slice().sort((a, b) => (systems.findIndex(y => y.id === a.system_id) - systems.findIndex(y => y.id === b.system_id))
       || String(a.title || a.id).localeCompare(String(b.title || b.id)));

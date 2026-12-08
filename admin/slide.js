@@ -16,7 +16,7 @@ Admin.slide = (() => {
     document.title = `${doc.title || ID}, Histology Atlas admin`;
     $('crSys').textContent = sysTitle; $('crSys').href = 'slides.html?system=' + encodeURIComponent(doc.system || '');
     $('crTitle').textContent = doc.title || ID;
-    $('dThumb').innerHTML = thumb({ thumbnail: row && row.thumbnail, stain: doc.stain });
+    $('dThumb').innerHTML = thumb({ thumbnail: row && row.thumbnail, image: row && row.image, stain: doc.stain });
     $('dTitle').textContent = doc.title || ID;
     const m = (k, v) => v ? `<span><b>${k}</b>${esc(v)}</span>` : '';
     $('dMeta').innerHTML = m('Stain', doc.stain) + m('System', sysTitle) + m('Lectures', (doc.lectures || []).join(', ')) + m('Owner', doc.owner)
@@ -143,7 +143,7 @@ Admin.slide = (() => {
 
   async function load(){
     const [d, r, sys] = await Promise.all([G.c.rpc('atlas_get_slide', { p_id: ID }).then(ok),
-      G.c.from('atlas_slides').select('id, system_id, title, status, visible, thumbnail, reviewed_by, updated_at, updated_by').eq('id', ID).maybeSingle().then(ok),
+      G.c.from('atlas_slides').select('id, system_id, title, status, visible, thumbnail, reviewed_by, updated_at, updated_by, image:atlas_images(kind, file, status)').eq('id', ID).maybeSingle().then(ok),
       G.c.from('atlas_systems').select('id, title').order('sort').then(ok), Admin.loadNames(G.c)]);
     if (!d) { $('app').classList.add('hidden'); $('none').classList.remove('hidden'); $('noneWhy').textContent = `There is no slide called ${ID}, or you may not see it.`; return; }
     doc = d; row = r; sysTitle = ((sys || []).find(y => y.id === d.system) || {}).title || d.system || '';
