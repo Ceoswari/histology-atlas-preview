@@ -49,6 +49,7 @@
 .rt .rt-term.hot,.rt .rt-term:focus-visible,.gs-chipterm.hot,.gs-chipterm:focus-visible{background:rgba(11,143,143,.24);outline:none}
 .rt .rt-term.pinned,.gs-chipterm.pinned{background:#0b8f8f;color:#fff}
 .rt .rt-term.gs-off{border-bottom:none;background:none;cursor:text}
+.rt .rt-term.gs-off.gs-staffnote{border-bottom:1px dotted #B7791F;cursor:help}   /* staff only: not marked on the slide yet */
 
 /* the review */
 .gs-tools{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}

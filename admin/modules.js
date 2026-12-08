@@ -39,7 +39,7 @@ Admin.modules = (() => {
     const [m, s, l] = await Promise.all([
       (basics() ? G.c.from('atlas_modules').select(cols + ', slug').eq('collection', 'basics') : G.c.from('atlas_modules').select(cols).eq('system_id', sys)).order('sort').then(ok),
       (basics() ? G.c.from('atlas_slides').select('id, title, visible, regions:atlas_regions(key, label, sort)')
-        : G.c.from('atlas_slides').select('id, title, visible, regions:atlas_regions(key, label, sort)').eq('system_id', sys)).order('id').then(ok),
+        : G.c.from('atlas_slides').select('id, title, visible, lectures, regions:atlas_regions(key, label, sort)').eq('system_id', sys)).order('id').then(ok),
       basics() ? Promise.resolve([]) : G.c.from('atlas_lectures').select('id, academic_year, week, number, title, sort').eq('system_id', sys).order('sort').then(ok)]);
     mods = m || []; slides = s || []; lectures = l || [];
     renderList();
@@ -51,11 +51,35 @@ Admin.modules = (() => {
       ${ED ? GRIP : ''}<span class="grow" title="${esc(m.title)}"><b>${esc(m.title)}</b><span class="note">${basics() ? esc(m.slug || '') : esc(lec(m.lecture_id))}, ${n} ${n === 1 ? 'step' : 'steps'}</span></span>
       ${visSwitch(m.visible, { disabled: !ED, short: true })}</li>`; }).join('')
       : `<li class="empty">${basics() ? 'No Basics topics yet.' : 'No modules in this system yet.'}</li>`;
+    const bare = basics() ? [] : bareLectures();   // #120: every lecture shows here, the ones without a module last
+    if (bare.length) $('mods').insertAdjacentHTML('beforeend', `<li class="empty" style="min-height:0;cursor:default"><span class="note">Lectures without a module</span></li>`
+      + bare.map(l => `<li class="nomod" data-lec="${esc(l.id)}" style="cursor:default"><span class="grow" title="${esc(l.title)}"><b>${esc(l.number)} ${esc(l.title)}</b>
+      <span class="note">No module yet${slidesOf(l).length ? `, ${slidesOf(l).length} tagged ${slidesOf(l).length === 1 ? 'slide' : 'slides'}` : ''}</span></span>
+      ${ED ? `<button class="btn sm icon" data-act="create" title="Create: a hidden module from this lecture's tagged slides"><i data-lucide="plus"></i><span class="sr">Create a module for lecture ${esc(l.number)}</span></button>` : ''}</li>`).join(''));
+    $('mods').querySelectorAll('[data-act="create"]').forEach(b => b.onclick = () => createFor(b.closest('li').dataset.lec, b));
     $('mods').querySelectorAll('li[data-id]').forEach(li => li.onclick = e => { if (!e.target.closest('label, .handle')) open(li.dataset.id); });
     $('mods').querySelectorAll('[data-act="visible"]').forEach(el => el.onchange = () => setVisible(el.closest('li').dataset.id, el.checked, el));
     if (sortMods) sortMods.destroy();
-    sortMods = ED && window.Sortable ? new Sortable($('mods'), { handle: '.handle', animation: 120, onEnd: reorder }) : null;
+    sortMods = ED && window.Sortable ? new Sortable($('mods'), { handle: '.handle', draggable: 'li[data-id]', animation: 120, onEnd: reorder }) : null;
     icons();
+  }
+  // lectures of the newest academic year that no module points at, in lecture order
+  const slidesOf = l => slides.filter(s => (s.lectures || []).includes(l.number));
+  function bareLectures(){
+    const year = lectures.reduce((y, l) => (l.academic_year > y ? l.academic_year : y), ''), used = new Set(mods.map(m => m.lecture_id));
+    return lectures.filter(l => l.academic_year === year && !used.has(l.id));
+  }
+  // "Create": a hidden module named after the lecture, one slide step per tagged slide (id order, as atlas_seed_modules)
+  async function createFor(lecId, btn){
+    if (!kit.confirmLeave()) return;
+    const l = lectures.find(x => x.id === lecId); if (!l) return;
+    btn.disabled = true;
+    try {
+      const doc = ok(await G.c.rpc('atlas_save_module', { p_doc: { system: sys, lecture_id: l.id, title: l.title, intro: '',
+        steps: slidesOf(l).map(s => ({ kind: 'slide', slide: s.id })) }, p_note: 'created from the lecture list' }));
+      kit.set(false); await loadList(); if (doc && doc.id) await open(doc.id);
+      say(`Made a hidden module for lecture ${l.number}. Show it to students when it is ready.`, 'ok');
+    } catch (e) { btn.disabled = false; say('Could not create the module: ' + e.message, 'err'); }
   }
   async function setVisible(id, on, el){
     try {
@@ -92,7 +116,7 @@ Admin.modules = (() => {
     const missing = sel && !rs.some(r => r.key === sel) ? `<option value="${esc(sel)}" selected>${esc(sel)} (not on this slide)</option>` : '';
     return '<option value="">(no structure)</option>' + missing + rs.map(r => `<option value="${esc(r.key)}"${r.key === sel ? ' selected' : ''}>${esc(r.label || r.key)}</option>`).join('');
   };
-  const CTX = { slideOpts, regionOpts, get slides(){ return slides; }, get ed(){ return ED; }, upload: file => upload(file), media: () => media(), onRich: () => { Admin.preview.update(); clearTimeout(credits.t); credits.t = setTimeout(() => cur && credits(), 200); } };
+  const CTX = { slideOpts, regionOpts, get slides(){ return slides; }, get profile(){ return G && G.profile; }, get ed(){ return ED; }, upload: file => upload(file), media: () => media(), onRich: () => { Admin.preview.update(); clearTimeout(credits.t); credits.t = setTimeout(() => cur && credits(), 200); } };
   const blank = kind => ({ kind, data: kind === 'check' ? { type: 'mcq', choices: [] } : kind === 'guided' ? { terms: [] } : kind === 'review' ? { highlight: true, selftest: true, quiz: true } : {} });
   // "Move to" for keyboard users (WCAG dragging alternative): one menu per step, rebuilt whenever the order changes
   function moves(){

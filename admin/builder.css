@@ -159,3 +159,14 @@ dialog.drawer .row{display:flex;gap:10px;align-items:center}
 .ge-terms .bad .ge-to{color:var(--danger);font-weight:600}
 .ge-tools{border:1px solid var(--rule);border-radius:var(--r);padding:8px 12px;margin:8px 0}
 .ge-tools .chk{display:flex;gap:8px;align-items:center;margin:4px 0;font-size:14px}
+
+/* #116 follow-up: links to structures that are not marked on the slide yet (amber: saves anyway; red stays for broken links) */
+.ge-badge{display:inline-block;margin-left:8px;padding:1px 7px;border-radius:9px;background:#FBF0D9;color:#7A4F00;border:1px solid #E3B95F;
+  font:600 11.5px var(--sans);font-style:normal;white-space:nowrap;vertical-align:middle}
+.ge-terms .warn .ge-to{color:#7A4F00}
+.ge-pnote{margin:4px 0 8px;font-size:13px;color:#7A4F00}
+.ge-pnote[hidden],.ge-warn[hidden]{display:none}
+.ge-warn{border:1px solid #E3B95F;border-left:4px solid #B7791F;background:#FDF7EA;border-radius:var(--r);padding:8px 12px;margin:0 0 10px;font-size:13.5px;color:#5C3D00}
+.ge-warn p{margin:0 0 6px;display:block}.ge-warn p svg{width:15px;height:15px;vertical-align:-2px;margin-right:6px;color:#B7791F}
+.ge-warnrow{display:flex;align-items:center;gap:10px;padding:4px 0;border-top:1px solid #F0DDB0}
+.ge-warnrow span{font-weight:600;margin-right:auto}

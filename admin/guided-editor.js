@@ -21,7 +21,7 @@ Admin.guided = (() => {
 
   function body(st, ctx, { inp, richBox }){
     const d = st.data || {};
-    return `<div class="two"><div class="f"><span class="lbl">Slide <small>(type to search)</small></span>
+    return `<div class="ge-warn" role="status" hidden></div><div class="two"><div class="f"><span class="lbl">Slide <small>(type to search)</small></span>
         <input type="search" class="ge-find" placeholder="Search slides by name" aria-label="Search slides">
         <select data-k="slide" aria-label="Slide">${ctx.slideOpts(st.slide)}</select></div>
       <label class="f"><span>Section title <small>(optional; empty uses the slide title)</small></span>${inp('title', d.title)}</label></div>
@@ -66,8 +66,37 @@ Admin.guided = (() => {
     if (!t.region) return t.point ? 'an arrow placed on the slide' : 'an arrow (not placed yet)';
     const r = g.slide && GuidedSlide.regions(g.slide).find(x => x.id === t.region);
     if (!r) return g.slide ? null : t.region;
-    const n = GuidedSlide.exs(r).length;
-    return (r.label || r.id) + (n > 1 ? `, ${exLabel(t.example | 0, n).toLowerCase()}` : '');
+    const n = GuidedSlide.spots(r).length;
+    const i = t.example | 0;
+    return (r.label || r.id) + (i >= n ? `, example ${i + 1} (no longer on the slide)` : n > 1 ? `, ${exLabel(i, n).toLowerCase()}` : '');
+  }
+  // #116 follow-up: a target that is on the slide but not marked (no accepted box or outline) still saves, with an amber warning
+  const stat = (g, t) => g.slide && t ? GuidedSlide.check(g.slide, t) : 'ok';
+  function fallback(g, t){ const r = GuidedSlide.regions(g.slide).find(x => x.id === t.region), S = r ? GuidedSlide.spots(r) : [];
+    const i = S[0] ? 0 : S.findIndex(Boolean); return i < 0 ? 'nothing' : `example ${i + 1}`; }
+  function warnText(g, t){
+    const st = stat(g, t), r = GuidedSlide.regions(g.slide || {}).find(x => x.id === t.region), name = r ? r.label || r.id : t.region;
+    if (st === 'unmarked') return `${name} is not marked on this slide yet. Students see these words as plain text until someone marks it.`;
+    if (st === 'example') return `Example ${(t.example | 0) + 1} of ${name} is not marked; students see ${fallback(g, t)} instead.`;
+    return '';
+  }
+  // the step's warning: terms whose structure is not marked yet, with "Assign a task" to mark each one (#86 task board)
+  function warnBox(li, list){
+    const g = state(li), box = li.querySelector('.ge-warn'); if (!box) return;
+    const un = list.filter(x => x.t && stat(g, x.t) === 'unmarked'), ex = list.filter(x => x.t && stat(g, x.t) === 'example');
+    li.classList.toggle('has-unmarked', !!(un.length || ex.length));
+    if (!un.length && !ex.length) { box.hidden = true; box.innerHTML = ''; return; }
+    const ctx = li._ctx || {}, s = g.slide, sName = s.title || s.id, n = [...li.parentNode.children].indexOf(li) + 1;
+    const mod = (document.getElementById('fTitle') || {}).value || 'this module';
+    const regs = [...new Map(un.map(x => [x.t.region, GuidedSlide.regions(s).find(r => r.id === x.t.region)])).values()].filter(Boolean);
+    const task = r => window.Tasks && ctx.profile ? Tasks.button(ctx.profile, { link_kind: 'structure', link_slide: s.id, link_region: r.id, link_label: `${r.label || r.id}, ${sName}` },
+      `Mark ${r.label || r.id} on ${sName}`, { details: `A guided section (step ${n} of ${mod}) links to it, but it has no outline or box on the slide yet, so students cannot see it.` }) : '';
+    box.hidden = false;
+    box.innerHTML = `<p><i data-lucide="triangle-alert"></i><b>${un.length ? `${un.length} linked ${un.length === 1 ? 'term points at a structure that is' : 'terms point at structures that are'}n't marked on the slide yet.` : ''}
+      ${ex.length ? `${ex.length} linked ${ex.length === 1 ? 'term uses an example' : 'terms use examples'} that ${ex.length === 1 ? 'is' : 'are'} not marked.` : ''}</b>
+      Students see ${un.length ? 'those words as plain text' : 'another spot'} until ${un.length + ex.length === 1 ? 'it is' : 'they are'} marked. Saving still works.</p>
+      ${regs.map(r => `<div class="ge-warnrow"><span>${esc(r.label || r.id)}</span>${task(r)}</div>`).join('')}`;
+    if (window.lucide) lucide.createIcons();
   }
 
   // ---- the list of linked terms under the text, the broken marks in the text, and the editor slide's terms ----
@@ -75,15 +104,18 @@ Admin.guided = (() => {
     const g = state(li), html = htmlOf(li), ids = AtlasRich.termIds(html), L = GuidedSlide.labels(html);
     const list = ids.map(id => ({ id, t: g.terms.find(x => x.id === id) }));
     const broken = list.filter(x => !x.t || target(g, x.t) === null || (!x.t.region && !x.t.point)).map(x => x.id);
-    li.querySelector('.ge-terms').innerHTML = list.length ? list.map(({ id, t }) => { const bad = broken.includes(id), tg = t && target(g, t);
-      return `<div role="listitem" data-id="${esc(id)}"${bad ? ' class="bad"' : ''}><span class="rt-term">${esc(L[id] || id)}</span>
-        <span class="ge-to">${bad ? (t ? 'structure missing from this slide' : 'points at nothing') : esc(tg)}${t && !bad ? `<small>shows ${t.region ? esc(t.show || 'both') : 'arrow'}${t.angle != null ? `, angle ${+t.angle}°` : ''}</small>` : ''}</span>
+    const warns = list.filter(x => x.t && !broken.includes(x.id) && /^(unmarked|example)$/.test(stat(g, x.t))).map(x => x.id);
+    li.querySelector('.ge-terms').innerHTML = list.length ? list.map(({ id, t }) => { const bad = broken.includes(id), tg = t && target(g, t), w = warns.includes(id);
+      return `<div role="listitem" data-id="${esc(id)}"${bad ? ' class="bad"' : w ? ' class="warn"' : ''}><span class="rt-term">${esc(L[id] || id)}</span>
+        <span class="ge-to">${bad ? (t ? 'structure missing from this slide' : 'points at nothing') : esc(tg)}${w ? `<em class="ge-badge">${stat(g, t) === 'unmarked' ? 'Not marked yet' : 'Example not marked'}</em>` : ''}${t && !bad ? `<small>shows ${t.region ? esc(t.show || 'both') : 'arrow'}${t.angle != null ? `, angle ${+t.angle}°` : ''}</small>` : ''}</span>
         <button type="button" class="btn sm" data-x="edit" data-edit>Edit</button><button type="button" class="btn sm" data-x="unlink" data-edit>Unlink</button></div>`; }).join('')
       : '<div class="empty">No linked terms yet. Select words in the text, then Link to structure.</div>';
     li.querySelectorAll('.ge-terms [data-x]').forEach(b => b.onclick = () => { const id = b.closest('[data-id]').dataset.id;
       if (b.dataset.x === 'unlink') unlink(li, id); else { const r = rt(li), at = r && r.termRange(id); if (at) pick(li, { id, from: at.from, to: at.to, text: L[id] || id }); } });
     let st = li.querySelector('style.ge-broken'); if (!st) { st = document.createElement('style'); st.className = 'ge-broken'; li.append(st); }
-    st.textContent = broken.map(id => `.steplist li .rt-term[data-term="${id}"]`).join(',') + (broken.length ? '{background:#F6E3DF !important;border-bottom-color:#A23B2A !important;text-decoration:wavy underline #A23B2A}' : '');
+    st.textContent = (broken.length ? broken.map(id => `.steplist li .rt-term[data-term="${id}"]`).join(',') + '{background:#F6E3DF !important;border-bottom-color:#A23B2A !important;text-decoration:wavy underline #A23B2A}' : '')
+      + (warns.length ? warns.map(id => `.steplist li .rt-term[data-term="${id}"]`).join(',') + '{background:#FBF0D9 !important;border-bottom:2px dashed #B7791F !important}' : '');   // amber: not marked yet, saves anyway
+    warnBox(li, list);
     if (g.v && g.slide) { if (li._pickPreview) li._pickPreview(); else g.v.setTerms(g.terms.filter(t => ids.includes(t.id)).map(t => ({ key: t.id, term: t, slide: g.slide, label: L[t.id] }))); }
     viewText(li);
   }
@@ -102,7 +134,7 @@ Admin.guided = (() => {
 
   function wire(li, changed, ctx){
     const g = state(li), sel = li.querySelector('[data-k="slide"]'), find = li.querySelector('.ge-find');
-    li._changed = changed; li._gRefresh = () => refresh(li);
+    li._changed = changed; li._gRefresh = () => refresh(li); li._ctx = ctx;
     find.oninput = () => { const q = norm(find.value).trim();
       [...sel.options].forEach(o => { o.hidden = !!q && !!o.value && !norm(o.textContent + ' ' + o.value).includes(q); });
       const first = [...sel.options].find(o => o.value && !o.hidden); const now = sel.selectedOptions[0];
@@ -131,14 +163,14 @@ Admin.guided = (() => {
     if (!g.slide) { const r = rt(li); if (r) r.say('Pick the slide for this section first.', 'err'); return; }
     const cur = { mode: t0 && !t0.region ? 'arrow' : 'region', region: t0 ? t0.region || null : null, example: t0 ? t0.example | 0 : 0,
       show: t0 && t0.region ? t0.show || 'both' : 'both', point: t0 ? t0.point || null : null, angle: t0 && t0.angle != null ? +t0.angle : null };
-    const R = GuidedSlide.regions(g.slide).filter(r => GuidedSlide.exs(r).length);
+    const R = GuidedSlide.regions(g.slide), marked = r => GuidedSlide.spots(r).some(Boolean);   // unmarked ones are listed too, with a badge
     host.innerHTML = `<div class="ge-pick" role="dialog" aria-label="Link to structure"><header><b>Link "${esc(x.text)}" to</b>
         <button type="button" class="ge-x" data-x="cancel" aria-label="Close">&times;</button></header>
       <div class="ge-seg" role="group" aria-label="What it points at"><button type="button" data-mode="region">A structure on the slide</button><button type="button" data-mode="arrow">An arrow I place</button></div>
       <div data-pm="region"><input type="search" class="ge-rfind" placeholder="Find a structure" aria-label="Find a structure">
-        <div class="ge-rlist" role="list">${R.map(r => `<button type="button" data-r="${esc(r.id)}"><span class="gs-chip" style="--c:${esc(r.style && r.style.outline || r.color || '#0b8f8f')}"></span>${esc(r.label || r.id)}</button>`).join('')
+        <div class="ge-rlist" role="list">${R.map(r => `<button type="button" data-r="${esc(r.id)}"><span class="gs-chip" style="--c:${esc(r.style && r.style.outline || r.color || '#0b8f8f')}"></span>${esc(r.label || r.id)}${marked(r) ? '' : '<em class="ge-badge">Not marked yet</em>'}</button>`).join('')
           || '<p class="empty">No structures are marked on this slide yet. Place an arrow instead.</p>'}</div>
-        <label class="ge-ex" hidden>Which example <select aria-label="Which example"></select></label></div>
+        <label class="ge-ex" hidden>Which example <select aria-label="Which example"></select></label><p class="ge-pnote" role="status" hidden></p></div>
       <div data-pm="arrow"><button type="button" class="btn sm" data-x="place"><i data-lucide="mouse-pointer-click"></i>Place it on the slide</button> <span class="ge-pstat note"></span></div>
       <div class="ge-row" role="radiogroup" aria-label="Show on hover"><span>Show on hover:</span>${['arrow', 'outline', 'both'].map(k => `<label><input type="radio" name="ge-show-${esc(x.from)}" value="${k}"> ${k === 'both' ? 'Both' : k[0].toUpperCase() + k.slice(1)}</label>`).join('')}</div>
       <div class="ge-row"><span>Arrow angle:</span><select data-x="angmode" aria-label="Arrow angle"><option value="">Auto (points from the middle of the screen)</option><option value="set">Set it</option></select>
@@ -157,8 +189,10 @@ Admin.guided = (() => {
       host.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === cur.mode)));
       host.querySelectorAll('[data-pm]').forEach(d => { d.hidden = d.dataset.pm !== cur.mode; });
       host.querySelectorAll('[data-r]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.r === cur.region)));
-      const r = R.find(z => z.id === cur.region), n = r ? GuidedSlide.exs(r).length : 0, ex = P('.ge-ex');
-      ex.hidden = n < 2; if (n > 1) ex.querySelector('select').innerHTML = Array.from({ length: n }, (_, i) => `<option value="${i}"${i === cur.example ? ' selected' : ''}>${exLabel(i, n)}</option>`).join('');
+      const r = R.find(z => z.id === cur.region), S = r ? GuidedSlide.spots(r) : [], n = S.length, ex = P('.ge-ex');
+      ex.hidden = n < 2; if (n > 1) ex.querySelector('select').innerHTML = S.map((x, i) => `<option value="${i}"${i === cur.example ? ' selected' : ''}>${exLabel(i, n)}${x ? '' : ' (not marked yet)'}</option>`).join('');
+      const note = cur.mode === 'region' && r ? warnText(g, { region: cur.region, example: cur.example }) : '';
+      P('.ge-pnote').hidden = !note; P('.ge-pnote').innerHTML = note ? `<em class="ge-badge">${S.some(Boolean) ? 'Example not marked' : 'Not marked yet'}</em> ${esc(note)} You can still link it.` : '';
       host.querySelectorAll('input[type="radio"]').forEach(i => { i.checked = cur.mode === 'arrow' ? i.value === 'arrow' : i.value === cur.show; i.disabled = cur.mode === 'arrow' && i.value !== 'arrow'; });
       P('[data-x="angmode"]').value = cur.angle == null ? '' : 'set'; P('[data-x="ang"]').hidden = cur.angle == null; P('[data-x="ang"]').value = cur.angle == null ? 225 : ((cur.angle % 360) + 360) % 360;
       P('output').textContent = cur.angle == null ? '' : `${P('[data-x="ang"]').value}°`;

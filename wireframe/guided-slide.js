@@ -12,7 +12,24 @@ window.GuidedSlide = (() => {
   const ARROW = '#0fb2d0', K = 'rgba(0,0,0,.6)', LEN = 72, IMG = '../images/';
   const esc = v => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   // every place a structure appears: its own spot is example 0, region.examples 1..N (schema, #38)
-  const exs = r => [{ box: r.box, outline: r.outline, marker: r.marker, angle: r.angle }, ...(r.examples || [])].filter(e => e && Array.isArray(e.box));
+  // A spot is "marked" when it has a box, or a traced outline (its box is then the outline's bounds). Students only ever receive
+  // accepted shapes (atlas_get_slide), so an AI draft never counts. spots(r): every spot in order, null where it is not marked;
+  // index 0 is the structure's own spot, N its example N (a term's "example").
+  const mark = e => { if (!e) return null; if (Array.isArray(e.box) && e.box.length === 4) return e;
+    const pts = Array.isArray(e.outline) ? e.outline.flat().filter(q => Array.isArray(q) && q.length === 2) : [];
+    if (!pts.length) return null; const xs = pts.map(q => +q[0]), ys = pts.map(q => +q[1]), x = Math.min(...xs), y = Math.min(...ys);
+    return { ...e, box: [x, y, Math.max(...xs) - x, Math.max(...ys) - y] }; };
+  const spots = r => [{ box: r.box, outline: r.outline, marker: r.marker, angle: r.angle }, ...(r.examples || [])].map(mark);
+  const exs = r => spots(r).filter(Boolean);
+  // what a term points at, before drawing: 'ok', 'example' (its example is not marked; it falls back to another spot),
+  // 'unmarked' (the structure has no marked spot: students see plain text), 'missing' (no such structure on the slide),
+  // 'unplaced' (an arrow with no point)
+  function check(s, t){
+    if (!t.region) return Array.isArray(t.point) && t.point.length === 2 ? 'ok' : 'unplaced';
+    const r = regions(s).find(g => g.id === t.region); if (!r) return 'missing';
+    const S = spots(r); if (!S.some(Boolean)) return 'unmarked';
+    return S[t.example | 0] ? 'ok' : 'example';
+  }
   const regions = s => ((s && s.regions) || []).filter(r => r && r.visible !== false);
   const styleOf = r => r && r.style && typeof r.style === 'object' && Object.keys(r.style).length ? r.style : null;
   const colorOf = (s, r) => { const st = styleOf(r), i = (s.regions || []).indexOf(r); return (st && st.outline) || r.color || PAL[Math.max(0, i) % PAL.length]; };
@@ -26,10 +43,13 @@ window.GuidedSlide = (() => {
       point: Array.isArray(t.point) && t.point.length === 2 ? t.point.map(Number) : null, ok: false, ...(extra || {}) };
     if (!s) return o;
     if (t.region) {
-      const r = regions(s).find(g => g.id === t.region), E = r ? exs(r) : [];
-      const ex = E[t.example | 0] || E[0];
-      if (r && ex) Object.assign(o, { region: r, ex, color: colorOf(s, r), style: styleOf(r), label: o.label || r.label || r.id, ok: true });
+      // the chosen example, else the structure's own spot, else its first marked one (#116 follow-up)
+      const r = regions(s).find(g => g.id === t.region), S = r ? spots(r) : [];
+      const i = S[t.example | 0] ? t.example | 0 : S[0] ? 0 : S.findIndex(Boolean), ex = i >= 0 ? S[i] : null;
+      o.status = check(s, t);
+      if (r && ex) Object.assign(o, { region: r, ex, exIndex: i, color: colorOf(s, r), style: styleOf(r), label: o.label || r.label || r.id, ok: true });
     } else if (o.point) Object.assign(o, { color: ARROW, show: 'arrow', ok: true });
+    if (!o.status) o.status = o.ok ? 'ok' : 'unplaced';
     return o;
   }
 
@@ -162,7 +182,7 @@ window.GuidedSlide = (() => {
     }
 
     // ---- drawing: pinned terms, the hovered one, Highlight all or the self-test, and structures picked in the drawer ----
-    const sig = t => t.region ? `r:${t.region.id}:${exs(t.region).indexOf(t.ex)}:${t.show}` : `p:${t.point}`;
+    const sig = t => t.region ? `r:${t.region.id}:${t.exIndex}:${t.show}` : `p:${t.point}`;
     function onSlide(){   // every usable term of the slide on screen, one per target (the same structure in two sections counts once)
       const seen = new Map(); terms.forEach(t => { if (t.ok && t.slide === slide && !seen.has(sig(t))) seen.set(sig(t), t); });
       return [...seen.values()];
@@ -215,8 +235,11 @@ window.GuidedSlide = (() => {
       container.querySelectorAll('span.rt-term[data-term], [data-gkey]').forEach(s => {
         const k = s.dataset.gkey || (keyOf ? keyOf(s) : s.dataset.term); s.dataset.gkey = k;
         const t = T(k);
-        if (!t || !t.ok) { s.classList.add('gs-off'); s.removeAttribute('tabindex'); return; }   // a structure that is gone: plain text
-        s.classList.remove('gs-off'); s.tabIndex = 0; s.setAttribute('role', 'button'); s.setAttribute('aria-pressed', String(pinned.has(k)));
+        // a structure that is gone or not marked yet: plain text (staff get a quiet note: GuidedSlide.staffNotes)
+        if (!t || !t.ok) { s.classList.add('gs-off'); s.removeAttribute('tabindex'); s.removeAttribute('role'); s.removeAttribute('aria-pressed');
+          s.dataset.gsWhy = t ? t.status : 'missing'; return; }
+        if (s.classList.contains('gs-staffnote')) { s.classList.remove('gs-staffnote'); s.removeAttribute('title'); }
+        delete s.dataset.gsWhy; s.classList.remove('gs-off'); s.tabIndex = 0; s.setAttribute('role', 'button'); s.setAttribute('aria-pressed', String(pinned.has(k)));
         if (!s.title) s.title = 'Show it on the slide (click to keep it there)';
         s.onmouseenter = () => enter(k); s.onmouseleave = () => leave(k);
         s.onfocus = () => enter(k); s.onblur = () => leave(k);
@@ -340,5 +363,10 @@ window.GuidedSlide = (() => {
     pick(0);
     return { pick, choose, groups };
   }
-  return { viewer, section, review, resolve, labels, exs, regions, autoAngle };
+  // staff only: a quiet tooltip on terms students see as plain text, so faculty know why nothing shows
+  function staffNotes(root){
+    root.querySelectorAll('.rt-term.gs-off[data-gs-why]').forEach(s => { s.classList.add('gs-staffnote');
+      s.title = s.dataset.gsWhy === 'unmarked' ? 'Not marked on this slide yet' : 'This structure is not on this slide'; });
+  }
+  return { viewer, section, review, resolve, check, labels, exs, spots, regions, autoAngle, staffNotes };
 })();

@@ -152,7 +152,9 @@ window.ModuleRender = (() => {
       const v = root._gsv || (root._gsv = GuidedSlide.viewer());
       v.mount(q('.gs-slot')); fitGuided();
       if (!create.fitting) { create.fitting = true; addEventListener('resize', () => fitGuided()); }
-      if (st.kind === 'guided') { GuidedSlide.section(v, q('.gs-text'), st.s, st.d); return; }
+      // staff (and the builder preview) get a quiet note on terms students see as plain text, such as an unmarked structure
+      const notes = () => { if (o.preview) GuidedSlide.staffNotes(root); else if (SUPA && Atlas.staff) Atlas.staff().then(p => { if (p) GuidedSlide.staffNotes(root); }).catch(() => {}); };
+      if (st.kind === 'guided') { GuidedSlide.section(v, q('.gs-text'), st.s, st.d); notes(); return; }
       const groups = steps.filter(x => x.kind === 'guided').map(x => ({ title: x.d.title || x.s.title, slide: x.s, view: x.d.view, terms: x.d.terms, html: x.d.html }));
       const quiz = isBasics() ? [...new Set(groups.map(x => x.slide))].map(x => ({ href: 'quiz.html?slide=' + encodeURIComponent(x.id), label: 'Quiz: ' + x.title }))
         : [{ href: SUPA && M && M.id ? 'quiz.html?module=' + encodeURIComponent(M.id) : 'quiz.html?lecture=' + encodeURIComponent((M && M.lecture) || LEC), label: 'Take the quiz' }];
