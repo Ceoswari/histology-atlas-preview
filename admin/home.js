@@ -18,6 +18,7 @@ Admin.home = (() => {
     // structures with a spot that faculty have not answered yet (region key "check", saved from the slide page)
     // on any slide with at least one marked structure, every structure is asked: marked ones checked, unmarked ones "please find one"
     const todo = []; slides.forEach(s => { const R = s.regions || [];
+      if (s.extra && s.extra.faculty_check === false) return;           // slide set aside from the faculty check (e.g. superseded by an Aperio copy)
       if (!R.some(r => (r.shapes || []).some(x => x.status === 'accepted'))) return;
       R.forEach(r => { if (!(r.extra && r.extra.check && r.extra.check.verdict)) todo.push([s.id, r.key]); }); });
     // the guided check (wireframe/slide.html &task=check) walks the slides in this order: the Aperio scans first
@@ -51,7 +52,7 @@ Admin.home = (() => {
   async function load(){
     const [sys, slides, mods, revs] = await Promise.all([
       G.c.from('atlas_systems').select('id, title, year, sort, visible').order('sort').then(ok),
-      G.c.from('atlas_slides').select('id, title, system_id, status, visible, regions:atlas_regions(id, key, extra, shapes:atlas_shapes(status))').order('id').then(ok),
+      G.c.from('atlas_slides').select('id, title, system_id, status, visible, extra, regions:atlas_regions(id, key, extra, shapes:atlas_shapes(status))').order('id').then(ok),
       G.c.from('atlas_modules').select('id, visible').then(r => r.error ? [] : r.data || []),
       Admin.loadRevs(G.c), Admin.loadNames(G.c)]);
     attention(slides || [], mods || []); systems(sys || [], slides || []); mine(revs || []);

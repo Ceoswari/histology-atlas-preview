@@ -81,12 +81,12 @@ window.CHECK = (() => {
     if (Atlas.backend !== 'supabase') return;
     try {
       const c = await Atlas.client();
-      const { data, error } = await c.from('atlas_slides').select('id, title, regions:atlas_regions(key, extra, shapes:atlas_shapes(status))');
+      const { data, error } = await c.from('atlas_slides').select('id, title, extra, regions:atlas_regions(key, extra, shapes:atlas_shapes(status))');
       if (error) throw error;
       C.slides = data.map(s => { const P = (s.regions || []).filter(r => (r.shapes || []).some(x => x.status === 'accepted'));
         const A = s.regions || [];
-        return { id: s.id, title: s.title, n: P.length, left: P.length ? A.filter(r => !(r.extra && r.extra.check && r.extra.check.verdict)).length : 0 }; })
-        .filter(s => s.n)
+        return { id: s.id, title: s.title, off: !!(s.extra && s.extra.faculty_check === false), n: P.length, left: P.length ? A.filter(r => !(r.extra && r.extra.check && r.extra.check.verdict)).length : 0 }; })
+        .filter(s => s.n && !s.off)
         .sort((a, b) => (b.id.includes('aperio') - a.id.includes('aperio')) || a.id.localeCompare(b.id));   // the Aperio scans first
       render();
     } catch (e) { C.slides = null; }

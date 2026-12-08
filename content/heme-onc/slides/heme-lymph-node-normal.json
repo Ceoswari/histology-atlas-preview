@@ -10,6 +10,7 @@
   ],
   "stain": "H&E",
   "status": "draft",
+  "faculty_check": false,
   "owner": "CooperStarrySky",
   "reviewed_by": [],
   "image": {
