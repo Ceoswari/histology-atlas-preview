@@ -8,7 +8,7 @@
 Admin.lectures = (() => {
   const { $, esc, icons, ok, say, inline } = Admin, M = Admin.calModel;
   let G = null, ED = false, MIG = false, kit = null, sys = '', year = '', years = [];
-  let rows = [], cards = [], weeks = {}, extraWeeks = new Set(), mods = {}, slides = [], wk = null, sorts = [];
+  let allMods = [], rows = [], cards = [], weeks = {}, extraWeeks = new Set(), mods = {}, slides = [], wk = null, sorts = [];
 
   // ---- loading ----
   async function loadSystem(keepYear){
@@ -28,9 +28,10 @@ Admin.lectures = (() => {
     render();
   }
   async function loadModules(){
-    const [m, s] = await Promise.all([G.c.from('atlas_modules').select('id, lecture_id, visible').eq('system_id', sys).then(ok),
+    const [m, s] = await Promise.all([G.c.from('atlas_modules').select('id, lecture_id, title, visible').eq('system_id', sys).order('sort').then(ok),
       G.c.from('atlas_slides').select('id, lectures').eq('system_id', sys).order('id').then(ok)]);
     mods = {}; (m || []).forEach(x => { if (x.lecture_id && (!mods[x.lecture_id] || x.visible)) mods[x.lecture_id] = x; });
+    allMods = m || [];
     slides = s || [];
   }
   // the weeks to show as tabs: every week a card or a week row names, plus weeks added here; 'none' for cards with no week
@@ -105,8 +106,32 @@ Admin.lectures = (() => {
       <button type="button" class="btn sm icon" data-act="add" data-day="${day || ''}" data-edit title="Add a card here"><i data-lucide="plus"></i><span class="sr">Add a card</span></button></header>
       <ul data-day="${day || ''}">${here.map(cardHtml).join('')}</ul></section>`;
   }
+  const isEmpty = () => !cards.length && !Object.keys(weeks).length && !extraWeeks.size;
+  function emptyHtml(){
+    return `<div class="calempty"><b>No lectures for this block${year ? ' in ' + esc(year) : ''} yet.</b>
+      <p class="note">Add the weeks and lectures by hand, or import the course schedule file and check it before anything is added.</p>
+      <div class="acts" data-edit><button type="button" class="btn" data-act="eWeek"><i data-lucide="calendar-plus"></i>Add week</button>
+        <button type="button" class="btn" data-act="eLec"><i data-lucide="plus"></i>Add lecture</button>
+        <button type="button" class="btn primary" data-act="eImp"><i data-lucide="upload"></i>Import a schedule file</button></div></div>`;
+  }
+  // modules that hang on no lecture of this year: links into the builder, plus New module
+  function renderLoose(){
+    const ids = new Set(cards.filter(c => c.id).map(c => c.id)), loose = allMods.filter(m => !m.lecture_id || !ids.has(m.lecture_id));
+    const link = m => `<li><a href="modules.html?system=${encodeURIComponent(sys)}&id=${encodeURIComponent(m.id)}"><i data-lucide="list-ordered"></i>${esc(m.title)}
+      <span class="note">${m.visible ? 'shown' : 'hidden draft'}</span></a></li>`;
+    $('looseList').innerHTML = `<ul>${loose.map(link).join('')}${ED ? `<li><a href="modules.html?system=${encodeURIComponent(sys)}&new=1"><i data-lucide="plus"></i>New module</a></li>` : ''}</ul>`
+      + (loose.length ? '' : '<p class="note">None yet: every module here belongs to a lecture on the calendar.</p>');
+  }
   function render(){
-    renderTabs(); renderBar();
+    renderTabs(); renderBar(); renderLoose();
+    if (isEmpty()) {
+      $('board').innerHTML = emptyHtml(); $('board').style.gridTemplateColumns = '1fr';
+      $('board').querySelector('[data-act="eWeek"]').onclick = () => $('addWeek') && $('addWeek').click();
+      $('board').querySelector('[data-act="eLec"]').onclick = () => openCard(M.blank(weekVal(wk === 'none' ? 1 : wk), null, 'lecture', M.nextNumber(cards, 'lecture')), true);
+      $('board').querySelector('[data-act="eImp"]').onclick = () => $('impFile').click();
+      if (!ED) Admin.readOnly($('board'));
+      icons(); return;
+    }
     $('board').innerHTML = wk === 'none' ? column(null) : [1, 2, 3, 4, 5, null].map(column).join('');
     $('board').style.gridTemplateColumns = wk === 'none' ? 'minmax(220px,420px)' : '';
     $('board').querySelectorAll('[data-act="edit"]').forEach(b => b.onclick = () => openCard(byKey(b.closest('li').dataset.key)));
@@ -243,6 +268,37 @@ Admin.lectures = (() => {
     }
   }
 
+  // ---- import a schedule file (#124): parse, preview with a checkbox per row, then add to the unsaved calendar ----
+  let imp = null;
+  async function importFile(file){
+    if (!file) return;
+    try {
+      imp = Admin.calImport.parse(JSON.parse(await file.text()), cards);
+    } catch (e) { say('Could not read that file: ' + e.message, 'err'); return; }
+    finally { $('impFile').value = ''; }
+    const yr = year || imp.year;
+    $('impNote').textContent = `${imp.items.length} rows for ${yr || 'this academic year'}${imp.block ? ' (file says block ' + imp.block + ')' : ''}. `
+      + 'Professors, rooms and times are left out; lunch and self-directed learning are skipped. Untick anything you do not want. Nothing is stored until you save the calendar.';
+    $('impRows').innerHTML = imp.items.map((x, i) => `<tr><td><input type="checkbox" data-i="${i}" checked aria-label="Add ${esc(x.number)}"></td>
+      <td>${x.week}</td><td>${x.day ? M.DAYS[x.day - 1] : 'Tray'}</td><td>${esc(M.typeWord(x.type))}</td><td><code>${esc(x.number)}</code></td>
+      <td>${esc(x.title)}</td><td class="note">${esc(x.note)}</td></tr>`).join('');
+    $('impDlg').showModal();
+  }
+  function importApply(){
+    if (!imp) return;
+    if (!year) { year = imp.year; if (!years.includes(year)) years.unshift(year);
+      $('year').innerHTML = years.map(v => `<option${v === year ? ' selected' : ''}>${esc(v)}</option>`).join(''); }
+    const keep = new Set([...$('impRows').querySelectorAll('input:checked')].map(x => +x.dataset.i));
+    let n = 0;
+    imp.items.forEach((x, i) => { if (!keep.has(i)) return;
+      const c = M.blank(x.week, x.day, x.type, x.number); c.title = x.title; c.pos = 1e4 + i; cards.push(c); extraWeeks.add(x.week); n++; });
+    if (MIG) Object.entries(imp.weeks).forEach(([w, d]) => { const k = +w;
+      if (!weeks[k] || !weeks[k].start_date) weeks[k] = Object.assign({ week: k, label: null, released: false }, weeks[k], { start_date: d, dirty: true }); });
+    const first = Math.min(...[...keep].map(i => imp.items[i].week)); if (isFinite(first)) wk = first;
+    imp = null; $('impDlg').close(); kit.set(n > 0); render();
+    say(`Added ${n} ${n === 1 ? 'card' : 'cards'} from the file. Check the weeks, then Save.${MIG ? ' Imported weeks start as Draft.' : ''}`, 'ok');
+  }
+
   // ---- start ----
   async function start(){
     G = await Admin.gate(); if (!G) return;
@@ -254,6 +310,10 @@ Admin.lectures = (() => {
     $('cCancel').onclick = () => closeCard(false);
     $('dlg').addEventListener('cancel', () => { editing = null; });
     $('cDel').onclick = removeCard;
+    $('importBtn').onclick = () => $('impFile').click();
+    $('impFile').onchange = e => importFile(e.target.files[0]);
+    $('impForm').onsubmit = e => { e.preventDefault(); importApply(); };
+    $('impCancel').onclick = () => { imp = null; $('impDlg').close(); };
     $('newYear').onclick = () => {
       if (!kit.confirmLeave()) return;
       const y = (prompt('Academic year, like 2026-27') || '').trim(); if (!y) return;
@@ -262,7 +322,7 @@ Admin.lectures = (() => {
       $('year').innerHTML = years.map(v => `<option${v === y ? ' selected' : ''}>${esc(v)}</option>`).join('');
       rows = []; cards = []; weeks = {}; extraWeeks = new Set(); wk = 1; kit.set(false); render();
     };
-    if (!ED) Admin.readOnly($('app')); else $('newYear').classList.remove('hidden');
+    if (!ED) Admin.readOnly($('app')); else { $('newYear').classList.remove('hidden'); $('importBtn').classList.remove('hidden'); }
     try {
       MIG = !(await G.c.from('atlas_weeks').select('week').limit(1)).error;   // the #121 migration is in
       $('noRelease').classList.toggle('hidden', MIG);
@@ -275,6 +335,10 @@ Admin.lectures = (() => {
       $('sys').onchange = async () => { if (!kit.confirmLeave()) { $('sys').value = sys; return; } sys = $('sys').value; wk = null; Admin.setSystem(sys); kit.set(false); await loadSystem(); };
       $('year').onchange = async () => { if (!kit.confirmLeave()) { $('year').value = year; return; } wk = null; kit.set(false); await loadSystem($('year').value); };
       if (sys) await loadSystem();
+      const add = new URLSearchParams(location.search).get('add');   // from the Modules page's empty block (#124)
+      if (ED && add === 'week' && $('addWeek')) $('addWeek').click();
+      if (ED && add === 'lecture') openCard(M.blank(wk === 'none' ? null : wk, null, 'lecture', M.nextNumber(cards, 'lecture')), true);
+      if (ED && add === 'import') say('Pick the schedule file with "Import a schedule file". You see every row before anything is added.', 'ok');
     } catch (e) { say('Could not load lectures: ' + e.message, 'err'); }
     icons();
   }

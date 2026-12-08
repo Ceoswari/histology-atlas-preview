@@ -12,7 +12,7 @@ Admin.modules = (() => {
   const GRIP = '<span class="handle" title="Drag to reorder"><i data-lucide="grip-vertical"></i></span>';
   const Q = new URLSearchParams(location.search);
   let G = null, ED = false, kit = null, sys = '', coll = Q.get('collection') === 'basics' ? 'basics' : 'lecture';
-  let mods = [], slides = [], lectures = [], systems = [], cur = null, sortMods = null, sortSteps = null, introEd = null, introPending = null, sel = 0;
+  let weeks = {}, weeksOk = false, mods = [], slides = [], lectures = [], systems = [], cur = null, sortMods = null, sortSteps = null, introEd = null, introPending = null, sel = 0;
   const basics = () => coll === 'basics';
   const studentUrl = d => basics() ? `module.html?basics=${encodeURIComponent(d.slug || '')}` : `module.html?system=${encodeURIComponent(sys)}&module=${encodeURIComponent(d.id)}`;
 
@@ -27,6 +27,7 @@ Admin.modules = (() => {
       : 'A module walks students through a lecture\'s slides, readings, pictures and quick checks, then ends with a quiz. Students see a module only when it is shown, and a slide step only when its slide is shown too.';
     $('sysBar').classList.toggle('hidden', b); $('lecList').classList.toggle('hidden', b);
     $('lecList').href = 'lectures.html?system=' + encodeURIComponent(sys);
+    const cl = document.querySelector('#sysBar .count-line'); if (cl) cl.textContent = 'Lectures follow the calendar order. Open a module to edit it, or Create one for a lecture.';
     $('newLabel').textContent = b ? 'New topic' : 'New module';
     $('fLecWrap').classList.toggle('hidden', b); $('fSlugWrap').classList.toggle('hidden', !b);
     Admin.setBasics(b);
@@ -40,34 +41,68 @@ Admin.modules = (() => {
       (basics() ? G.c.from('atlas_modules').select(cols + ', slug').eq('collection', 'basics') : G.c.from('atlas_modules').select(cols).eq('system_id', sys)).order('sort').then(ok),
       (basics() ? G.c.from('atlas_slides').select('id, title, visible, regions:atlas_regions(key, label, sort)')
         : G.c.from('atlas_slides').select('id, title, visible, lectures, regions:atlas_regions(key, label, sort)').eq('system_id', sys)).order('id').then(ok),
-      basics() ? Promise.resolve([]) : G.c.from('atlas_lectures').select('id, academic_year, week, number, title, sort').eq('system_id', sys).order('sort').then(ok)]);
+      basics() ? Promise.resolve([]) : G.c.from('atlas_lectures').select('id, academic_year, week, number, title, sort, extra').eq('system_id', sys).order('sort').then(ok)]);
     mods = m || []; slides = s || []; lectures = l || [];
+    weeks = {}; weeksOk = false;
+    if (!basics()) {   // week dates and release switches (#121 migration); without them no release badges
+      const year = yearLectures().length ? yearLectures()[0].academic_year : '';
+      const r = await G.c.from('atlas_weeks').select('week, label, start_date, released').eq('system_id', sys).eq('academic_year', year);
+      if (!r.error) { weeksOk = true; (r.data || []).forEach(w => { weeks[w.week] = w; }); }
+    }
     renderList();
   }
+  // basics: one list, drag to reorder. Lectures (#124): every lecture of the newest year under the calendar's week headings,
+  // in calendar order, each with its release badge and its module (or Create); modules with no lecture of that year last.
+  const head = (text, extra = '') => `<li class="empty grp" style="min-height:0;padding:6px 12px;background:var(--paper-sunk);cursor:default"><span class="note grow"><b>${esc(text)}</b></span>${extra}</li>`;
+  function modRow(m, l){
+    const n = m.steps && m.steps[0] ? m.steps[0].count : 0, rel = l && relBadge(l);
+    const note = basics() ? esc(m.slug || '') : `${rel || ''}${m.visible ? 'Module shown' : 'Hidden draft'}, ${n} ${n === 1 ? 'step' : 'steps'}`;
+    return `<li data-id="${esc(m.id)}"${cur && cur.id === m.id ? ' class="on" aria-current="true"' : ''}>
+      ${ED && basics() ? GRIP : ''}<span class="grow" title="${esc(m.title)}"><b>${l ? esc(l.number) + ' ' : ''}${esc(m.title)}</b><span class="note">${note}</span></span>
+      ${visSwitch(m.visible, { disabled: !ED, short: true })}</li>`;
+  }
+  const lecRow = l => `<li class="nomod" data-lec="${esc(l.id)}" style="cursor:default"><span class="grow" title="${esc(l.title)}"><b>${esc(l.number)} ${esc(l.title)}</b>
+      <span class="note">${relBadge(l)}No module yet${slidesOf(l).length ? `, ${slidesOf(l).length} tagged ${slidesOf(l).length === 1 ? 'slide' : 'slides'}` : ''}</span></span>
+      ${ED ? `<button class="btn sm icon" data-act="create" title="Create: a hidden module from this lecture's tagged slides"><i data-lucide="plus"></i><span class="sr">Create a module for lecture ${esc(l.number)}</span></button>` : ''}</li>`;
+  function relBadge(l){
+    if (!weeksOk) return '';
+    const st = Admin.calModel.state(Admin.calModel.fromRow(l), weeks);
+    return `<span class="rel-${st}" style="font-weight:600;color:${st === 'released' ? 'var(--chip-released)' : st === 'held' ? 'var(--danger)' : 'var(--chip-draft)'}">${Admin.calModel.STATE_WORD[st]}</span> · `;
+  }
   function renderList(){
-    const lec = id => { const l = lectures.find(x => x.id === id); return l ? 'Lecture ' + l.number : 'No lecture'; };
-    $('mods').innerHTML = mods.length ? mods.map(m => { const n = m.steps && m.steps[0] ? m.steps[0].count : 0;
-      return `<li data-id="${esc(m.id)}"${cur && cur.id === m.id ? ' class="on" aria-current="true"' : ''}>
-      ${ED ? GRIP : ''}<span class="grow" title="${esc(m.title)}"><b>${esc(m.title)}</b><span class="note">${basics() ? esc(m.slug || '') : esc(lec(m.lecture_id))}, ${n} ${n === 1 ? 'step' : 'steps'}</span></span>
-      ${visSwitch(m.visible, { disabled: !ED, short: true })}</li>`; }).join('')
-      : `<li class="empty">${basics() ? 'No Basics topics yet.' : 'No modules in this system yet.'}</li>`;
-    const bare = basics() ? [] : bareLectures();   // #120: every lecture shows here, the ones without a module last
-    if (bare.length) $('mods').insertAdjacentHTML('beforeend', `<li class="empty" style="min-height:0;cursor:default"><span class="note">Lectures without a module</span></li>`
-      + bare.map(l => `<li class="nomod" data-lec="${esc(l.id)}" style="cursor:default"><span class="grow" title="${esc(l.title)}"><b>${esc(l.number)} ${esc(l.title)}</b>
-      <span class="note">No module yet${slidesOf(l).length ? `, ${slidesOf(l).length} tagged ${slidesOf(l).length === 1 ? 'slide' : 'slides'}` : ''}</span></span>
-      ${ED ? `<button class="btn sm icon" data-act="create" title="Create: a hidden module from this lecture's tagged slides"><i data-lucide="plus"></i><span class="sr">Create a module for lecture ${esc(l.number)}</span></button>` : ''}</li>`).join(''));
+    let html = '';
+    if (basics()) html = mods.length ? mods.map(m => modRow(m, null)).join('') : '<li class="empty">No Basics topics yet.</li>';
+    else {
+      const sched = `<a class="btn sm" href="lectures.html?system=${encodeURIComponent(sys)}" title="The week by week calendar"><i data-lucide="calendar-days"></i>Edit schedule</a>`;
+      const yl = yearLectures(), used = new Set();
+      if (!yl.length) html = head('No lectures for this block yet') + `<li class="empty" style="display:block;cursor:default">
+        <p class="note">Build the schedule first, then each lecture gets a row here.</p><p style="display:flex;flex-wrap:wrap;gap:6px">
+        <a class="btn sm" href="lectures.html?system=${encodeURIComponent(sys)}&add=week"><i data-lucide="calendar-plus"></i>Add week</a>
+        <a class="btn sm" href="lectures.html?system=${encodeURIComponent(sys)}&add=lecture"><i data-lucide="plus"></i>Add lecture</a>
+        <a class="btn sm" href="lectures.html?system=${encodeURIComponent(sys)}&add=import"><i data-lucide="upload"></i>Import a schedule file</a></p></li>`;
+      else html = head('', sched) + Admin.calModel.groups(yl, weeks).map(g => head(g.label) + g.cards.map(c => {
+        const l = yl.find(x => x.id === c.id), mine = mods.filter(m => m.lecture_id === l.id);
+        mine.forEach(m => used.add(m.id));
+        return mine.length ? mine.map(m => modRow(m, l)).join('') : lecRow(l);
+      }).join('')).join('');
+      const loose = mods.filter(m => !used.has(m.id));
+      html += head('Other modules for this block', ED ? `<button class="btn sm" data-act="newLoose" type="button"><i data-lucide="plus"></i>New module</button>` : '')
+        + (loose.length ? loose.map(m => modRow(m, lectures.find(x => x.id === m.lecture_id))).join('') : '<li class="empty" style="min-height:0;cursor:default"><span class="note">None.</span></li>');
+    }
+    $('mods').innerHTML = html;
     $('mods').querySelectorAll('[data-act="create"]').forEach(b => b.onclick = () => createFor(b.closest('li').dataset.lec, b));
+    $('mods').querySelectorAll('[data-act="newLoose"]').forEach(b => b.onclick = () => $('newMod').click());
     $('mods').querySelectorAll('li[data-id]').forEach(li => li.onclick = e => { if (!e.target.closest('label, .handle')) open(li.dataset.id); });
     $('mods').querySelectorAll('[data-act="visible"]').forEach(el => el.onchange = () => setVisible(el.closest('li').dataset.id, el.checked, el));
     if (sortMods) sortMods.destroy();
-    sortMods = ED && window.Sortable ? new Sortable($('mods'), { handle: '.handle', draggable: 'li[data-id]', animation: 120, onEnd: reorder }) : null;
+    sortMods = ED && basics() && window.Sortable ? new Sortable($('mods'), { handle: '.handle', draggable: 'li[data-id]', animation: 120, onEnd: reorder }) : null;
     icons();
   }
-  // lectures of the newest academic year that no module points at, in lecture order
+  // the newest academic year's lectures, and the slides tagged with a lecture's number
   const slidesOf = l => slides.filter(s => (s.lectures || []).includes(l.number));
-  function bareLectures(){
-    const year = lectures.reduce((y, l) => (l.academic_year > y ? l.academic_year : y), ''), used = new Set(mods.map(m => m.lecture_id));
-    return lectures.filter(l => l.academic_year === year && !used.has(l.id));
+  function yearLectures(){
+    const year = lectures.reduce((y, l) => (l.academic_year > y ? l.academic_year : y), '');
+    return lectures.filter(l => l.academic_year === year);
   }
   // "Create": a hidden module named after the lecture, one slide step per tagged slide (id order, as atlas_seed_modules)
   async function createFor(lecId, btn){
@@ -135,8 +170,14 @@ Admin.modules = (() => {
     $('hidBanner').querySelector('span').textContent = m ? 'Hidden: students cannot see any step until this module is shown.'
       : 'New modules start hidden. Show this one when it is ready.';
   }
+  let listPref = false;
+  function syncList(){
+    const on = listPref && !!cur;
+    $('ed').classList.toggle('list-off', on); $('listBtn').setAttribute('aria-pressed', String(on));
+    $('listBtn').title = on ? 'Show the module list' : 'Hide the module list'; $('listBtn').querySelector('.sr').textContent = $('listBtn').title;
+  }
   function fill(doc){
-    cur = doc; $('pickHint').classList.add('hidden'); $('fields').classList.remove('hidden');
+    cur = doc; syncList(); $('pickHint').classList.add('hidden'); $('fields').classList.remove('hidden');
     $('fTitle').value = doc.title || ''; $('fSlug').value = doc.slug || '';
     const ih = doc.intro_html || (doc.intro ? Atlas.paragraphs(doc.intro) : '');
     if (introEd) introEd.setHTML(ih); else introPending = ih;
@@ -286,7 +327,7 @@ Admin.modules = (() => {
     try {
       const rows = ok(await G.c.from('atlas_modules').delete().eq('id', cur.id).select('id'));
       if (!rows || !rows.length) throw new Error('nothing deleted (editors only)');
-      say(`Deleted ${cur.title}.`, 'ok'); kit.set(false); cur = null;
+      say(`Deleted ${cur.title}.`, 'ok'); kit.set(false); cur = null; syncList();
       $('fields').classList.add('hidden'); $('pickHint').classList.remove('hidden'); await loadList();
     } catch (e) { inline($('saveMsg'), 'Could not delete: ' + e.message); }
   }
@@ -309,11 +350,12 @@ Admin.modules = (() => {
       if (e.target.matches('[data-k$="url"]')) lastUrl = e.target; });
     $('mediaBtn').onclick = media;
     // more room to write: the module list folds away (remembered in this browser)
-    const listOff = on => { $('ed').classList.toggle('list-off', on); $('listBtn').setAttribute('aria-pressed', String(on));
-      $('listBtn').title = on ? 'Show the module list' : 'Hide the module list'; $('listBtn').querySelector('.sr').textContent = $('listBtn').title;
-      try { localStorage.setItem('atlas-builder-list', on ? 'off' : 'on'); } catch (e) { /* fine */ } };
-    $('listBtn').onclick = () => listOff(!$('ed').classList.contains('list-off'));
-    try { if (localStorage.getItem('atlas-builder-list') === 'off') listOff(true); } catch (e) { /* fine */ }
+    // #124: the folded list only applies while a module is open; with nothing open the list always shows (the button
+    // to unfold it sits in the module's header, so a folded list with nothing open looked like an empty page)
+    const listOff = on => { listPref = on; syncList(); try { localStorage.setItem('atlas-builder-list', on ? 'off' : 'on'); } catch (e) { /* fine */ } };
+    $('listBtn').onclick = () => listOff(!listPref);
+    try { listPref = localStorage.getItem('atlas-builder-list') === 'off'; } catch (e) { /* fine */ }
+    syncList();
     Admin.preview.init({ get: pvDoc, onStep: (i, mine) => { sel = i; [...$('steps').children].forEach((li, k) => li.classList.toggle('sel', k + 1 === i));
       if (!mine) { const li = $('steps').children[i - 1]; if (li && !li.contains(document.activeElement)) li.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } } });
     $('fTitle').addEventListener('input', () => { if (cur && cur.id) $('edTitle').textContent = $('fTitle').value || 'Module'; });
@@ -337,12 +379,13 @@ Admin.modules = (() => {
       $('sys').disabled = false;
       $('sys').onchange = async () => {
         if (!kit.confirmLeave()) { $('sys').value = sys; return; }
-        sys = $('sys').value; cur = null; kit.set(false); $('fields').classList.add('hidden'); $('pickHint').classList.remove('hidden');
+        sys = $('sys').value; cur = null; syncList(); kit.set(false); $('fields').classList.add('hidden'); $('pickHint').classList.remove('hidden');
         mode(); await loadList();
       };
       mode();
       if (basics() || sys) await loadList(); else $('mods').innerHTML = '<li class="empty">No systems yet.</li>';
       if (opened) { fill(opened); focusStep(+Q.get('step') || 0); }
+      else if (Q.get('new') && ED) $('newMod').click();   // "New module" from the calendar's strip (#124)
     } catch (e) { say('Could not load modules: ' + e.message, 'err'); }
     icons();
   }

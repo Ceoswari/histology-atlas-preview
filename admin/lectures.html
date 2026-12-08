@@ -11,6 +11,7 @@
 <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.7/Sortable.min.js"></script>
 <script src="admin.js"></script>
 <script src="lectures-model.js"></script>
+<script src="lectures-import.js"></script>
 <script src="lectures.js"></script>
 </head>
 <body>
@@ -23,7 +24,8 @@
   <div class="titlerow"><div><h1>Lectures</h1>
       <p class="lede">The week by week schedule for each system and academic year. Drag a card to another day, into the tray, or onto
         a week tab. Numbers stay put when you drag; change one in the card and its slide tags follow. Nothing is stored until you save.</p></div>
-    <div class="acts"><button class="btn hidden" id="newYear" data-edit><i data-lucide="calendar-plus"></i>New academic year</button></div></div>
+    <div class="acts"><button class="btn hidden" id="importBtn" data-edit><i data-lucide="upload"></i>Import a schedule file</button><input type="file" id="impFile" accept=".json,application/json" hidden>
+      <button class="btn hidden" id="newYear" data-edit><i data-lucide="calendar-plus"></i>New academic year</button></div></div>
   <div class="msg" id="msg"></div>
   <div id="app" class="hidden">
     <div class="bar"><label>System <select id="sys" aria-label="System"></select></label>
@@ -36,7 +38,15 @@
       <button class="btn primary" id="save" data-edit><i data-lucide="save"></i>Save</button>
       <div class="msg" id="saveMsg"></div>
     </div>
+    <section class="loose" id="loose" aria-labelledby="looseH"><h2 id="looseH">Other modules for this block</h2><div id="looseList"></div></section>
   </div>
+  <dialog class="cardDlg wide" id="impDlg" aria-labelledby="impTitle"><form method="dialog" id="impForm">
+    <h2 id="impTitle" style="margin:0 0 6px;font-size:18px">Import a schedule file</h2>
+    <p class="note" id="impNote"></p>
+    <div class="impwrap"><table class="tbl"><thead><tr><th><span class="sr">Add</span></th><th>Week</th><th>Day</th><th>Type</th><th>Number</th><th>Title</th><th></th></tr></thead>
+      <tbody id="impRows"></tbody></table></div>
+    <div class="acts"><button type="button" class="btn" id="impCancel">Cancel</button><button type="submit" class="btn primary" id="impOk">Add to the calendar</button></div>
+  </form></dialog>
   <dialog class="cardDlg" id="dlg" aria-labelledby="dlgTitle"><form method="dialog" id="dlgForm">
     <h2 id="dlgTitle" style="margin:0 0 12px;font-size:18px">Card</h2>
     <div class="grid">

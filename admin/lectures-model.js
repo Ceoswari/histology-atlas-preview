@@ -82,5 +82,17 @@ Admin.calModel = (() => {
     return plan;
   }
 
-  return { DAYS, TYPES, RELEASE, typeWord, weekLabel, dayDate, monday, fromRow, blank, state, STATE_WORD, extraOf, sameJson, order, nextNumber, renumberPlan };
+  // lecture rows (with extra) grouped as the calendar shows them: [{ week, label, cards }] in week order, holidays left
+  // out, cards in day then column order; lectures with no week last, under "Unscheduled"
+  function groups(rows, weeks){
+    const cs = order(rows.map(fromRow).filter(c => c.type !== 'holiday')), out = [];
+    for (const c of cs) {
+      let g = out[out.length - 1];
+      if (!g || g.week !== c.week) out.push(g = { week: c.week, label: c.week == null ? 'Unscheduled' : weekLabel(c.week, weeks[c.week]), cards: [] });
+      g.cards.push(c);
+    }
+    return out;
+  }
+
+  return { groups, DAYS, TYPES, RELEASE, typeWord, weekLabel, dayDate, monday, fromRow, blank, state, STATE_WORD, extraOf, sameJson, order, nextNumber, renumberPlan };
 })();
