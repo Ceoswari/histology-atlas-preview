@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en" class="ui">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edit module, Histology Atlas admin</title>
+<!-- #132 the in-place module editor: the student module (wireframe/module-render.js, module.css, guided.css) made editable -->
+<link rel="stylesheet" href="../wireframe/atlas-ui.css"><link rel="stylesheet" href="admin.css">
+<link rel="stylesheet" href="../wireframe/rich-content.css"><link rel="stylesheet" href="../wireframe/guided.css">
+<link rel="stylesheet" href="../wireframe/module.css"><link rel="stylesheet" href="builder.css"><link rel="stylesheet" href="module-edit.css">
+<script>window.ATLAS_FORCE_BACKEND = 'supabase';</script>
+<script src="../wireframe/atlas-config.js"></script><script src="../wireframe/atlas-data.js"></script>
+<!-- Lucide icons (ISC), SortableJS drag-and-drop (MIT) -->
+<script src="https://cdn.jsdelivr.net/npm/lucide@1.87.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.7/Sortable.min.js"></script>
+<!-- DOMPurify 3.5.1 (Apache-2.0 / MPL-2.0); the rich editor (TipTap 3, MIT) loads itself from esm.sh: rich-editor.js -->
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.1/dist/purify.min.js" integrity="sha384-0wW2WsM7JTc/TTsxe+kNSzU+dvZH64ADzDeTAofsegjyZ0zHFqR13c2PNlRYidAV" crossorigin="anonymous"></script>
+<script src="../wireframe/rich-html.js"></script><script src="../wireframe/module-render.js"></script>
+<!-- OpenSeadragon 4.1.0 (BSD-3), the same viewer as the student pages -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/openseadragon/4.1.0/openseadragon.min.js"></script>
+<script>OpenSeadragon.setImageFormatsSupported({ webp: true });</script>
+<script src="../wireframe/guided-slide.js"></script>
+<script src="admin.js"></script><script src="tasks-core.js"></script><script src="rich-editor.js"></script>
+<script src="module-edit-terms.js"></script><script src="module-edit-kinds.js"></script><script src="module-edit.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="frame">
+<header class="top" id="top"></header>
+<aside class="side" id="side"></aside>
+<main id="main" class="me-main">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Dashboard</a><span class="sep">/</span><a id="crumbList" href="modules.html">Lectures and modules</a>
+    <span class="sep">/</span><span aria-current="page" id="crumb">Module</span></nav>
+  <div class="msg" id="msg"></div>
+  <div id="app" class="hidden">
+    <div class="me-bar" id="bar" role="toolbar" aria-label="Module">
+      <span class="me-status" id="status" role="status"></span><span class="me-saved" id="saved" aria-live="polite"></span>
+      <span class="spacer"></span>
+      <label class="vis me-vis" title="Students see this module only when it is on"><input type="checkbox" role="switch" id="visSw" aria-label="Visible to students">
+        <span>Visible to students</span><span class="onoff" aria-hidden="true"></span></label>
+      <button class="btn sm" id="settingsBtn" type="button"><i data-lucide="settings-2"></i>Module settings</button>
+      <a class="btn sm" id="stuLink" target="_blank" rel="noopener"><i data-lucide="external-link"></i>Student page</a>
+      <button class="btn sm danger hidden" id="discardBtn" type="button" data-edit><i data-lucide="undo-2"></i>Discard draft</button>
+      <button class="btn sm" id="saveBtn" type="button" data-edit><i data-lucide="save"></i>Save</button>
+      <button class="btn sm primary hidden" id="publishBtn" type="button" data-edit><i data-lucide="send"></i>Publish changes</button>
+    </div>
+    <div class="me-banner hidden" id="others" role="note"></div>
+    <div class="me-banner warn hidden" id="mine" role="note"></div>
+    <div class="me-wrap">
+      <nav class="me-outline" id="outline" aria-label="Sections"></nav>
+      <div class="me-stage" id="stage"><div class="me-tools" id="tools" role="toolbar" aria-label="This section"></div><section id="mod"></section></div>
+    </div>
+  </div>
+  <dialog id="chooser" aria-labelledby="chooserTitle">
+    <header><b id="chooserTitle">Add a section</b><button class="btn sm" data-act="cancel" type="button">Cancel</button></header>
+    <div class="tiles"></div>
+  </dialog>
+  <dialog id="settings" class="drawer" aria-labelledby="setTitle">
+    <header><b id="setTitle">Module settings</b><button class="btn sm" type="button" data-act="close">Close</button></header>
+    <label class="f"><span>Title</span><input type="text" id="fTitle" maxlength="200"></label>
+    <label class="f" id="fLecWrap"><span>Lecture</span><select id="fLecture"></select></label>
+    <label class="f hidden" id="fSlugWrap"><span>Short id <small>(in the address: module.html?basics=...)</small></span><input type="text" id="fSlug" maxlength="60"></label>
+    <p class="row"><button class="btn sm" type="button" id="mediaBtn"><i data-lucide="images"></i>Pictures in this module</button></p>
+    <div class="me-danger" data-edit><b>Delete this module</b><p class="note">Its last version stays in Recent changes on the dashboard, where you can restore it.</p>
+      <button class="btn sm danger" type="button" id="delBtn"><i data-lucide="trash-2"></i>Delete module</button></div>
+  </dialog>
+  <dialog id="publish" aria-labelledby="pubTitle">
+    <header><b id="pubTitle">Publish</b><button class="btn sm" type="button" data-act="cancel">Cancel</button></header>
+    <p class="lede" id="pubLede"></p><ul class="me-check" id="pubList"></ul>
+    <label class="f"><span>What changed? <small>(optional, kept with the version)</small></span><input type="text" id="pubNote" maxlength="200"></label>
+    <footer><span class="msg" id="pubMsg"></span><span class="spacer"></span><button class="btn" type="button" data-act="cancel">Cancel</button>
+      <button class="btn primary" type="button" id="pubGo"><i data-lucide="send"></i><span>Publish</span></button></footer>
+  </dialog>
+  <dialog id="conflict" aria-labelledby="cfTitle">
+    <header><b id="cfTitle">Someone else saved this module</b></header>
+    <p id="cfText"></p>
+    <footer><span class="spacer"></span><button class="btn" type="button" id="cfTheirs">Load their version</button>
+      <button class="btn primary" type="button" id="cfMine">Save mine over it</button></footer>
+  </dialog>
+  <dialog id="media" class="drawer" aria-labelledby="mediaTitle">
+    <header><b id="mediaTitle">Pictures in this module</b><button class="btn sm" type="button" data-act="close">Close</button></header>
+    <p class="note" id="mediaNote">Click a picture to put it where the cursor is in the text you were writing.</p>
+    <div class="row"><button class="btn sm primary" type="button" id="mediaUp" data-edit><i data-lucide="upload"></i>Upload</button><input type="file" id="mediaFile" accept="image/png,image/jpeg,image/webp,image/gif,image/avif" multiple hidden>
+      <span class="msg" id="mediaMsg"></span></div>
+    <ul class="mgrid" id="mediaList"></ul>
+  </dialog>
+</main>
+</div>
+<script>Admin.moduleEdit.start();</script>
+</body>
+</html>

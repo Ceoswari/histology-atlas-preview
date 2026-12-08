@@ -6,7 +6,7 @@
 //   opts: { html, tools: 'full' | 'compact' | 'guided', label, placeholder, readOnly, onChange(html), upload(file) -> Promise<url>, media(),
 //           onLinkTerm({ text, id, from, to }), onTermClick(id, el) }
 // #116: 'guided' is the full set plus "Link to structure" for guided slide sections. A linked term is the mark 'term', stored as
-// <span class="rt-term" data-term="<id>">; what it points at lives in the step's data.terms (admin/guided-editor.js).
+// <span class="rt-term" data-term="<id>">; what it points at lives in the step's data.terms (admin/module-edit-terms.js, #132).
 window.RichEditor = (() => {
   const V = '3.35.1', PKGS = ['@tiptap/core', '@tiptap/starter-kit', '@tiptap/extension-text-style', '@tiptap/extension-highlight',
     '@tiptap/extension-text-align', '@tiptap/extension-list'];

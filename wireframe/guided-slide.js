@@ -103,7 +103,7 @@ window.GuidedSlide = (() => {
     const q = s => el.querySelector(s), svg = q('.gs-olay'), drawer = q('.gs-drawer');
     let osd = null, slide = null, openFile = null, W = 1, H = 1, view = null, terms = new Map(), pinned = new Set(), hover = null, hot = null;
     let picked = new Set(), all = false, numbers = false, revealed = new Set(), chosen = null, hoverT = 0, opening = Promise.resolve();
-    const auto = new Map(), texts = new Set(); let lastView = null;
+    const auto = new Map(), texts = new Set(); let lastView = null, pickCb = null;
     const P = (fx, fy) => osd.viewport.imageToViewerElementCoordinates(new OpenSeadragon.Point(fx * W, fy * H));
     const vpRect = ([x, y, w, h]) => osd.viewport.imageToViewportRectangle(x * W, y * H, w * W, h * H);
     const ready = () => !!(osd && openFile && osd.world.getItemCount());
@@ -209,6 +209,10 @@ window.GuidedSlide = (() => {
     function draw(){
       if (!ready() || !slide) { svg.innerHTML = ''; return; }
       let h = '';
+      // #132 the in-place editor's "click a structure": every marked structure, faint, the whole box clickable (small on top)
+      if (pickCb) regions(slide).map(r => [r, exs(r)[0]]).filter(([, ex]) => ex).sort((a, b) => b[1].box[2] * b[1].box[3] - a[1].box[2] * a[1].box[3])
+        .forEach(([r, ex]) => { const a = P(ex.box[0], ex.box[1]), b = P(ex.box[0] + ex.box[2], ex.box[1] + ex.box[3]);
+          h += `<g class="gs-t gs-cand" data-cand="${esc(r.id)}"><title>${esc(r.label || r.id)}</title><rect class="hit" x="${a.x}" y="${a.y}" width="${Math.max(b.x - a.x, 8)}" height="${Math.max(b.y - a.y, 8)}" fill="rgba(0,0,0,0)" stroke="none"/>${spotSVG(P, ex, colorOf(slide, r), styleOf(r))}</g>`; });
       regions(slide).filter(r => picked.has(r.id)).forEach(r => { const ex = exs(r)[0], c = colorOf(slide, r), st = styleOf(r);
         const [x, y] = ex.box, p = P(x, y);
         h += `<g class="gs-t gs-pick" data-region="${esc(r.id)}">${spotSVG(P, ex, c, st)}${labelSVG(p.x, p.y - 16, r.label || r.id, st, c)}</g>`; });
@@ -255,6 +259,7 @@ window.GuidedSlide = (() => {
     svg.addEventListener('pointerout', e => { if (!e.target.closest('.gs-t[data-key]')) return; clearTimeout(outT);
       outT = setTimeout(() => { hot = null; paintText(); svg.querySelectorAll('.gs-t.hot').forEach(g => { if (g.dataset.key !== chosen) g.classList.remove('hot'); }); }, 80); });
     svg.addEventListener('click', e => { const g = e.target.closest('.gs-t'); if (!g) return; e.stopPropagation();
+      if (g.dataset.cand) { if (pickCb) pickCb(g.dataset.cand); return; }
       if (g.dataset.region) { picked.delete(g.dataset.region); drawerList(); draw(); return; }
       const k = g.dataset.key; if (numbers) { chosen = k; draw(); paintText(); if (opts.onChoose) opts.onChoose(k, number(T(k))); } else pin(k); });
 
@@ -284,7 +289,9 @@ window.GuidedSlide = (() => {
     function mode(o){ if ('all' in o) all = !!o.all; if ('numbers' in o) { numbers = !!o.numbers; revealed.clear(); chosen = null; } draw(); paintText(); }
     function reveal(k){ revealed.add(k); draw(); }
     function choose(k){ chosen = k; draw(); paintText(); }
-    return { el, opts, mount, show, home, current, setTerms, bind, pin, enter, leave, mode, reveal, choose, draw, glide: k => glide(T(k)), openDrawer,
+    // #132: cb(regionId) while faculty pick a structure by clicking it on the slide; pickMode(null) ends it
+    function pickMode(cb){ pickCb = cb || null; el.classList.toggle('gs-picking', !!pickCb); draw(); }
+    return { el, opts, mount, show, home, current, setTerms, bind, pin, enter, leave, mode, reveal, choose, draw, glide: k => glide(T(k)), openDrawer, pickMode,
       get slide(){ return slide; }, get osd(){ return osd; }, get pinned(){ return [...pinned]; }, get hover(){ return hover; }, get hot(){ return hot; },
       get size(){ return { W, H }; }, term: T, onSlide: () => onSlide().map(t => t.key), number: k => number(T(k)), set view(v){ view = v; }, get view(){ return view; } };
   }

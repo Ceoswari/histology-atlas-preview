@@ -6,7 +6,6 @@
 <title>Lecture module (wireframe)</title>
 <link rel="stylesheet" href="shell.css">
 <script src="site-nav.js"></script>
-<script>if (/[?&]preview=1(&|$)/.test(location.search)) window.AtlasEdit = { preview: true };   /* builder preview: no Edit pencils */</script>
 <script src="atlas-config.js"></script><script src="atlas-data.js"></script>
 <link rel="stylesheet" href="rich-content.css"><link rel="stylesheet" href="guided.css">
 <!-- DOMPurify 3.5.1 (Apache-2.0 / MPL-2.0) cleans rich module text; rich-html.js holds the allowlist (#105) -->
@@ -17,71 +16,7 @@
 <!-- #116: guided slide sections and the review (docs/guided-slides.md) -->
 <script src="guided-slide.js"></script>
 <script src="heme-lectures.js"></script>
-<style>
-  /* #24. The after-lecture activity: walk the lecture's slides in order with a short check on each, then the quiz.
-     module.html?lecture=<num> (default 21-22). Steps come from the slide files tagged with that lecture. */
-  .layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:14px;align-items:start}
-  .steps{border:2px solid #222;background:#fff;position:sticky;top:10px}
-  .steps button{display:flex;gap:8px;width:100%;text-align:left;border:none;border-bottom:1px solid #bbb;background:#fff;font:inherit;padding:8px 10px;cursor:pointer}
-  .steps button.on{background:#222;color:#fff}
-  .steps .ck{width:16px;flex:none}
-  .stepbody{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(280px,1fr);gap:14px}
-  .stage{position:relative;height:380px;border:2px solid #222;background:#eee}
-  .stage .ph{position:absolute;inset:0;min-height:0}
-  #osd{position:absolute;left:0;top:0;width:100%;height:100%}
-  .finds a{display:inline-block;border:1.5px solid #222;padding:3px 8px;margin:2px;color:#222;text-decoration:none;font-size:14px}
-  .check{border:2px solid #222;background:#fff;padding:10px;margin-top:10px}
-  .check button.c{display:block;width:100%;text-align:left;border:1.5px solid #222;background:#fff;font:inherit;padding:6px 8px;margin:4px 0;cursor:pointer}
-  .check button.right{background:#222;color:#fff}.check button.wrong{text-decoration:line-through}
-  .why{border:1.5px solid #222;background:#f4f4f4;padding:6px 8px;margin-top:6px}
-  .navrow{display:flex;justify-content:space-between;margin-top:12px}
-  .pick{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
-  .empty{color:#888;font-style:italic}
-  /* #82: progress under the step list, step kinds (reading, picture, quick check) and the calm "to be written" state */
-  .prog{height:6px;background:#ddd;margin:10px;position:relative}
-  .prog i{display:block;height:100%;background:#222}
-  .prog::after{content:attr(data-label);position:absolute;left:0;top:9px;font-size:12px;color:#555}
-  .steps .prog{margin-bottom:30px}
-  .steps .todo{margin-left:auto;width:8px;height:8px;border-radius:50%;border:1.5px solid #888;flex:none;align-self:center}
-  .kindtag{display:inline-block;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#555;margin-bottom:6px}
-  .reading .prose p{margin:0 0 12px}
-  .tbw{display:flex;gap:14px;align-items:flex-start;border:1.5px dashed #888;background:#f6f6f6;padding:14px 16px;margin:6px 0 4px}
-  .tbw p{margin:4px 0 0;color:#555}
-  .tbw-mark{width:30px;height:30px;flex:none;border-radius:50%;border:1.5px solid #888;background:
-    linear-gradient(135deg,transparent 46%,#888 46%,#888 54%,transparent 54%) center/14px 14px no-repeat}
-  .fig{margin:14px 0 0}.fig img{max-width:100%;max-height:420px;display:block;border:1px solid #bbb}
-  .fig.big img{max-height:560px}.fig figcaption{font-size:14px;color:#555;margin-top:6px}.fig .credit{font-size:12px;color:#888}
-  .qprompt{font-weight:600}
-  .typed{display:flex;gap:8px}.typed input{flex:1;font:inherit;padding:6px 8px;border:1.5px solid #222}
-  .typed input.right{border-color:#2F6B3B;background:#E2EFE3}.typed input.wrong{border-color:#A23B2A;background:#F6E3DF}
-  .outline{margin:6px 0 10px;padding-left:22px}.outline li{margin:3px 0}
-  html.ui .prog{height:6px;border-radius:3px;background:var(--paper-sunk);margin:12px 14px 34px}
-  html.ui .prog i{background:var(--c,var(--accent));border-radius:3px}
-  html.ui .prog::after{color:var(--ink-muted);font:500 12.5px var(--sans)}
-  html.ui .steps .todo{border-color:var(--rule-strong)}
-  html.ui .kindtag{color:var(--c-ink,var(--ink-muted));font:600 11.5px var(--sans);letter-spacing:.08em}
-  html.ui .reading .prose{font:17px/1.65 var(--serif);color:var(--ink);max-width:68ch}
-  html.ui .tbw{border:1px dashed var(--rule-strong);border-radius:var(--r-card);background:var(--paper);padding:18px 20px}
-  html.ui .tbw b{font:600 16px var(--serif);color:var(--ink)}
-  html.ui .tbw p{color:var(--ink-muted);font-size:14.5px}
-  html.ui .tbw-mark{border-color:var(--c-glow,var(--rule-strong));background-color:var(--c-wash,var(--paper-sunk))}
-  html.ui .fig img{border:1px solid var(--rule);border-radius:var(--r)}
-  html.ui .fig figcaption{font:15px/1.45 var(--serif);color:var(--ink-muted)}html.ui .fig .credit{font:12.5px var(--sans);color:var(--ink-faint)}
-  html.ui .qprompt{font:600 19px/1.4 var(--serif);color:var(--ink)}
-  html.ui .typed input{border:1px solid var(--field);border-radius:var(--r);padding:9px 12px;background:var(--paper-raised)}
-  html.ui .verdict.ok{color:var(--released)}html.ui .verdict.no{color:var(--danger)}
-  html.ui .outline{font:16px/1.5 var(--serif)}
-  html.ui #finish{background:var(--accent);border-color:var(--accent);color:#fff}
-  .check button.c:disabled{cursor:default;opacity:1}
-  html.ui .check button.c.wrong,html.ui .check button.c.wrong:hover{background:var(--danger-bg);border-color:var(--danger);color:var(--danger)}
-  html.ui .check button.c.right,html.ui .check button.c.right:hover{background:var(--released-bg);border-color:var(--released);color:var(--released)}
-  html.ui .check button.c:disabled:not(.right):not(.wrong):hover{background:var(--paper-raised);border-color:var(--field)}
-  /* #105: on a phone the step list sits above the step instead of beside it */
-  @media (max-width: 700px){ .layout{grid-template-columns:minmax(0,1fr)} .steps{position:static} .stepbody{grid-template-columns:minmax(0,1fr)} }
-  /* #105: inside the builder's live preview (module.html?preview=1) only the module itself shows */
-  html.pv .topbar,html.pv #crumbs,html.pv #pick,html.pv .open-q,html.pv .atlas-staffbar{display:none !important}
-  html.pv body{padding-top:0}html.pv main{padding-top:18px}
-</style>
+<link rel="stylesheet" href="module.css">
 </head>
 <body>
 <script src="nav.js"></script>
@@ -102,21 +37,19 @@
 </main>
 <script>
 const QS = new URLSearchParams(location.search), SUPA = Atlas.backend === 'supabase';
-const PREVIEW = QS.get('preview') === '1';
 const BASICS = QS.get('basics'), MID = QS.get('module') || QS.get('id'), LEC = QS.get('lecture') || (MID || BASICS ? null : '21-22'), SYSTEM = QS.get('system') || 'heme-onc';
 let M = null, PKEY = LEC, L = [0, LEC, LEC];
 const E = Atlas.esc;
 // Modules come from Atlas.listModules: in files mode one per lecture that has slides (as before), in the database
 // the modules editors made visible (admin/modules.html), with their intro, step notes and a structure to start on.
 // Basics topics are modules too (module.html?basics=<topic id>): readings, pictures, slides and quick checks (#82).
-// The walk-through itself is wireframe/module-render.js, shared with the live preview in the module builder (#105).
+// The walk-through itself is wireframe/module-render.js, shared with the faculty in-place editor (admin/module-edit.html, #132).
 const modHref = m => m.collection === 'basics' ? `module.html?basics=${encodeURIComponent(m.slug)}` : SUPA ? `module.html?module=${encodeURIComponent(m.id)}` : `module.html?lecture=${m.lecture}`;
 const modName = m => m.lecture ? `${m.lecture} ${m.title}` : m.title;
 const isBasics = () => !!(M && M.collection === 'basics');
 const kindOf = st => st.kind || 'slide', needsSlide = st => kindOf(st) === 'slide' || kindOf(st) === 'guided';   // #116: guided sections sit on a slide too
 
-if (PREVIEW) startPreview();
-else (BASICS ? Promise.all([Promise.resolve([]), Atlas.listBasics().catch(() => [])])
+(BASICS ? Promise.all([Promise.resolve([]), Atlas.listBasics().catch(() => [])])
   : Promise.all([loadHemeLectures().catch(() => []), Atlas.listModules(SYSTEM).catch(() => [])])).then(async ([HEME_LECTURES, mods]) => {
   if (BASICS) M = mods.find(m => m.slug === BASICS) || null;
   else {
@@ -153,29 +86,6 @@ else (BASICS ? Promise.all([Promise.resolve([]), Atlas.listBasics().catch(() => 
   ModuleRender.create(mod, { M, byId, L, LEC, SUPA, pkey: PKEY, persist: true });
 });
 
-// The builder's live preview (admin/modules.html, #105): module.html?preview=1 in an iframe. The builder posts the module as it
-// is being edited ({ type: 'atlas-preview', module, step }); this page renders it with the same renderer and tells the builder
-// which step a student is on ({ type: 'atlas-preview-step', step, count }). Same origin only; nothing is saved.
-function startPreview(){
-  document.documentElement.classList.add('pv');
-  const slideCache = {}; let view = null, lastKey = '';
-  const tell = m => { if (parent !== window) parent.postMessage(m, location.origin); };
-  window.addEventListener('message', async e => {
-    if (e.origin !== location.origin || !e.data || e.data.type !== 'atlas-preview') return;
-    const m = e.data.module; M = m;
-    if (!m) { mod.innerHTML = '<div class="box"><p class="empty">Pick a module to preview it.</p></div>'; return; }
-    const want = [...new Set(m.steps.filter(st => needsSlide(st) && st.slide_id && !(st.slide_id in slideCache)).map(st => st.slide_id))];
-    if (want.length) { const got = await loadHemeSlides(want).catch(() => []); want.forEach(id => { slideCache[id] = got.find(s => s.id === id) || null; }); }
-    const byId = Object.fromEntries(Object.entries(slideCache).filter(([, s]) => s));
-    const key = JSON.stringify(m), at = e.data.step == null ? (view ? view.step : 0) : e.data.step;
-    if (view && key === lastKey) { if (at !== view.step) view.go(at); return; }
-    lastKey = key; const y = scrollY;
-    view = ModuleRender.create(mod, { M: m, byId, L: [0, m.lecture, m.lecture_title || ''], LEC: m.lecture, SUPA: true, pkey: 'preview', persist: false, preview: true,
-      onStep: (i, n) => tell({ type: 'atlas-preview-step', step: i, count: n }) });
-    view.go(at); scrollTo(0, y);
-  });
-  tell({ type: 'atlas-preview-ready' });
-}
 </script>
 </body>
 </html>

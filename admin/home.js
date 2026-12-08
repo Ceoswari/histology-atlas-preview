@@ -36,7 +36,7 @@ Admin.home = (() => {
   function mine(revs){
     const me = G.profile.user_id, list = revs.filter(r => r.by === me).slice(0, 5);
     const href = r => { const k = r.kind || 'slide';
-      return k === 'slide' ? `slide.html?id=${encodeURIComponent(r.slide_id || r.ref)}` : k === 'module' ? `modules.html?module=${encodeURIComponent(r.ref)}`
+      return k === 'slide' ? `slide.html?id=${encodeURIComponent(r.slide_id || r.ref)}` : k === 'module' ? `module-edit.html?id=${encodeURIComponent(r.ref)}`
         : k === 'lecture' ? 'lectures.html' : k === 'system' ? 'content.html' : `content.html?tab=${encodeURIComponent(String(r.ref || '').split(':')[0])}`; };
     $('mine').innerHTML = list.length ? list.map(r => `<li><a href="${href(r)}">${esc(Admin.revName(r))}</a><div class="note">${when(r.at)}${r.note ? ', ' + esc(r.note) : ''}</div></li>`).join('')
       : `<li class="empty">${isEditor() ? 'Nothing you saved yet. Your last five edits show up here.' : 'Reviewers do not save, so this stays empty.'}</li>`;

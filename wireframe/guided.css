@@ -82,3 +82,6 @@ html.ui .gs-tool[aria-pressed="true"]{background:var(--accent);border-color:var(
   .gs-main{grid-template-columns:minmax(0,1fr);grid-template-rows:55vh auto}
   .gs-col{overflow:visible}
 }
+/* #132 the in-place editor's structure picking: candidates faint, the hovered one strong */
+.gs-stage.gs-picking .gs-cand{opacity:.45;cursor:crosshair}
+.gs-stage.gs-picking .gs-cand:hover{opacity:1;filter:drop-shadow(0 0 4px #fff)}

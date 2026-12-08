@@ -149,11 +149,11 @@ window.Admin = (() => {
     ['slides.html?system=', 'Slides', 'layers', 'slides'], ['quizzes.html?system=', 'Quizzes', 'list-checks', 'quizzes']];
   // each page's section color and icon (atlas-ui.css [data-sec]): the nav chip, the tile beside the page title, stat cards
   const SEC = { 'index.html': ['home', 'layout-dashboard'], 'slides.html': ['slides', 'layers'], 'slide.html': ['slides', 'microscope'],
-    'modules.html': ['modules', 'list-ordered'], 'quizzes.html': ['quizzes', 'list-checks'], 'lectures.html': ['lectures', 'calendar-days'],
+    'modules.html': ['modules', 'list-ordered'], 'module-edit.html': ['modules', 'pencil-line'], 'quizzes.html': ['quizzes', 'list-checks'], 'lectures.html': ['lectures', 'calendar-days'],
     'home-page.html': ['content', 'house'], 'body-map.html': ['content', 'person-standing'], 'settings.html': ['people', 'settings'],
     'drafts.html': ['drafts', 'sparkles'], 'people.html': ['people', 'users'], 'tasks.html': ['tasks', 'list-todo'] };
   let pageBasics = null;   // modules.js says so once it knows (a module opened by ?id= may be a Basics topic)
-  const basicsPage = () => FILE === 'modules.html' && (pageBasics !== null ? pageBasics : Q.get('collection') === 'basics');
+  const basicsPage = () => (FILE === 'modules.html' || FILE === 'module-edit.html') && (pageBasics !== null ? pageBasics : Q.get('collection') === 'basics');
   function section(){
     const sec = basicsPage() ? ['content', 'book-open'] : SEC[FILE];
     if (!sec || document.documentElement.dataset.sec) return;
@@ -165,7 +165,7 @@ window.Admin = (() => {
   let pageSystem = Q.get('system') || '';
   function isHere(href){
     const u = new URL(href, location.href), f = u.pathname.split('/').pop(), us = u.searchParams;
-    const file = FILE === 'lectures.html' ? 'modules.html' : FILE === 'slide.html' ? 'slides.html' : FILE === 'content.html' ? 'home-page.html' : FILE;
+    const file = FILE === 'lectures.html' || FILE === 'module-edit.html' ? 'modules.html' : FILE === 'slide.html' ? 'slides.html' : FILE === 'content.html' ? 'home-page.html' : FILE;
     if (f !== file) return false;
     if (f === 'modules.html') return basicsPage() ? us.get('collection') === 'basics' : us.get('system') === pageSystem && !!pageSystem;
     if (us.has('system')) return us.get('system') === pageSystem && !!pageSystem;
@@ -498,7 +498,11 @@ window.Admin = (() => {
       if (!confirm(`Restore ${name} to rev ${id} (${when(r.at)})? The current version stays in the history.`)) return;
       say(`Restoring ${name}...`);
       if ((r.kind || 'slide') === 'slide') await Atlas.saveSlide(stripDrafts(r.doc), `restore rev ${id}`);
-      else ok(await c.rpc('atlas_restore_revision', { p_id: id }));
+      else {
+        const x = ok(await c.rpc('atlas_restore_revision', { p_id: id }));
+        if (x && x.draft) {   // #132: a module that still exists gets the old version as its draft, to check and publish
+          say(`Loaded rev ${id} into the draft of ${name}. Open the module to check it and publish.`, 'ok'); if (done) await done(); return; }
+      }
       say(`Restored ${name} to rev ${id}.`, 'ok'); if (done) await done();
     } catch (e) { say(`Could not restore rev ${id}: ${e.message}`, 'err'); }
   }

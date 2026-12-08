@@ -85,7 +85,7 @@ Admin.lectures = (() => {
   function modBadge(c){
     if (c.type === 'holiday') return '';
     const m = c.id && mods[c.id];
-    if (m) return `<a class="mb ${m.visible ? 'vis' : 'hid'}" href="modules.html?system=${encodeURIComponent(sys)}&id=${encodeURIComponent(m.id)}"
+    if (m) return `<a class="mb ${m.visible ? 'vis' : 'hid'}" href="module-edit.html?id=${encodeURIComponent(m.id)}"
       title="Open the module">${m.visible ? 'Module: visible' : 'Module: hidden draft'}</a>`;
     if (ED && c.id) return `<button type="button" class="mb" data-act="mkmod" title="Make a hidden module from the slides tagged ${esc(c.orig.number)}">No module, Create</button>`;
     return `<span class="mb" title="${c.id ? '' : 'Save first, then create its module'}">No module</span>`;
@@ -117,7 +117,7 @@ Admin.lectures = (() => {
   // modules that hang on no lecture of this year: links into the builder, plus New module
   function renderLoose(){
     const ids = new Set(cards.filter(c => c.id).map(c => c.id)), loose = allMods.filter(m => !m.lecture_id || !ids.has(m.lecture_id));
-    const link = m => `<li><a href="modules.html?system=${encodeURIComponent(sys)}&id=${encodeURIComponent(m.id)}"><i data-lucide="list-ordered"></i>${esc(m.title)}
+    const link = m => `<li><a href="module-edit.html?id=${encodeURIComponent(m.id)}"><i data-lucide="list-ordered"></i>${esc(m.title)}
       <span class="note">${m.visible ? 'shown' : 'hidden draft'}</span></a></li>`;
     $('looseList').innerHTML = `<ul>${loose.map(link).join('')}${ED ? `<li><a href="modules.html?system=${encodeURIComponent(sys)}&new=1"><i data-lucide="plus"></i>New module</a></li>` : ''}</ul>`
       + (loose.length ? '' : '<p class="note">None yet: every module here belongs to a lecture on the calendar.</p>');

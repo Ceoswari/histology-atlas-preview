@@ -51,7 +51,7 @@ window.Tasks = (() => {
     switch (t.link_kind) {
       case 'slide': return `slide.html?id=${s}`;
       case 'structure': return `slide.html?id=${s}&tab=structures&region=${E(t.link_region || '')}`;
-      case 'module': return `modules.html?id=${E(t.link_module || '')}${t.link_step ? '&step=' + t.link_step : ''}`;
+      case 'module': return `module-edit.html?id=${E(t.link_module || '')}${t.link_step ? '&step=' + t.link_step : ''}`;
       case 'quiz_item': return `quizzes.html?slide=${s}&item=${t.link_item}`;
       case 'ai_draft': return `drafts.html?slide=${s}&draft=${E(t.link_shape || '')}`;
       default: return '';

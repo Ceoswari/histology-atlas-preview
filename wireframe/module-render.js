@@ -1,12 +1,12 @@
 // The module walk-through as students see it (#24, #82, #105): the step list, progress, and one step at a time (intro,
-// slide, reading, picture, quick check, quiz). Used by module.html for students and, through module.html?preview=1 in an
-// iframe, by the live preview in the module builder (admin/modules.html), so the two can never drift.
+// slide, reading, picture, quick check, quiz). Used by module.html for students and by the faculty in-place editor
+// (admin/module-edit.html, #132), which renders the same steps and makes them editable, so the two can never drift.
 // ModuleRender.create(root, o) -> { steps, go(i), step }. o: { M (module or null), byId (slide docs), L (lecture row),
 //   LEC, SUPA, pkey (progress key), persist (keep progress in localStorage), preview (keep steps whose slide is missing),
-//   onStep(i, count) }. Needs atlas-data.js (Atlas), rich-html.js (AtlasRich) and DOMPurify for rich text.
+//   onStep(i, count), editing (#132: the in-place editor; like preview, plus onRendered(step, i, root) after every render) }. Needs atlas-data.js (Atlas), rich-html.js (AtlasRich) and DOMPurify for rich text.
 // #116: guided slide sections and the review (kinds 'guided' and 'review') use their own layout: the slide big on the left,
 // the text on the right, Back and Next at the bottom, drawn by guided-slide.js (GuidedSlide). One viewer per root, kept
-// across guided steps and across re-renders (the builder preview), so the slide glides instead of reloading.
+// across guided steps and across re-renders (the in-place editor), so the slide glides instead of reloading.
 window.ModuleRender = (() => {
   const KEY = 'histo-modules', E = v => Atlas.esc(v), kindOf = st => st.kind || 'slide';
   const onSlide = k => k === 'slide' || k === 'guided', isGuided = st => st.kind === 'guided' || st.kind === 'review';
@@ -48,6 +48,7 @@ window.ModuleRender = (() => {
   const whyHtml = c => c.why_html && window.AtlasRich && !AtlasRich.isEmpty(c.why_html) ? AtlasRich.render(c.why_html) : Atlas.paragraphs(c.why);
 
   function create(root, o){
+    if (o.editing) o.preview = true;   // #132: the editor keeps every step, quiet links, staff notes
     const M = o.M, byId = o.byId || {}, L = o.L || [0, o.LEC, o.LEC], SUPA = !!o.SUPA, LEC = o.LEC, PKEY = o.pkey;
     const isBasics = () => !!(M && M.collection === 'basics');
     const store = () => { if (!o.persist) return store.mem || (store.mem = {}); try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return {}; } };
@@ -79,13 +80,13 @@ window.ModuleRender = (() => {
       const title = M ? (M.lecture ? `${M.lecture}: ${M.title}` : M.title) : `${L[1]}: ${L[2]}`;
       if (st.kind === 'intro' && isBasics()) {
         const todo = steps.filter(unwritten).length, rest = steps.slice(1);
-        body = `<div class="box"><span class="kindtag">Basics</span><h2 style="margin-top:0">${E(M.title)}</h2>${intro(M)}
+        body = `<div class="box"><span class="kindtag">Basics</span><h2 style="margin-top:0">${E(M.title)}</h2><div class="mr-intro">${intro(M)}</div>
       ${rest.length ? `<p><b>${rest.length} ${rest.length === 1 ? 'step' : 'steps'}:</b></p><ol class="outline">${rest.map(x => `<li>${stepName(x)}${unwritten(x) ? ' <span class="note">(to be written)</span>' : ''}</li>`).join('')}</ol>`
         : '<p class="empty">The steps of this topic are on the way.</p>'}
       ${todo && todo === rest.length ? '<p class="note">Faculty are still writing this topic. The outline above shows what it will cover.</p>' : ''}</div>`;
       } else if (st.kind === 'intro') body = `<div class="box"><h2 style="margin-top:0">${SUPA ? Atlas.esc(title) : title}</h2>
-    ${M && (M.intro || M.intro_html) ? intro(M) : `<p>After this lecture, walk its slides in order. Each slide has a few structures to find and one short check. A quiz closes it out.</p>
-    <p class="note">Module intro written for this lecture goes here (what the lecture taught, what to look for).</p>`}
+    <div class="mr-intro">${M && (M.intro || M.intro_html) ? intro(M) : `<p>After this lecture, walk its slides in order. Each slide has a few structures to find and one short check. A quiz closes it out.</p>
+    <p class="note">Module intro written for this lecture goes here (what the lecture taught, what to look for).</p>`}</div>
     ${slides.length ? `<p><b>${slides.length} ${slides.length === 1 ? 'slide' : 'slides'}:</b> ${slides.map(s => s.title).join(', ')}</p>` : '<p class="empty">No slides are tagged with this lecture yet.</p>'}</div>`;
       if (st.kind === 'quiz') body = `<div class="box"><h2 style="margin-top:0">Quiz</h2><p>Every quiz item from this lecture's slides, with the why after each answer and a score at the end.</p>
     <a class="btn" href="${SUPA && M ? 'quiz.html?module=' + encodeURIComponent(M.id || '') : 'quiz.html?lecture=' + encodeURIComponent((M && M.lecture) || LEC)}">Start the quiz</a></div>`;
@@ -119,6 +120,7 @@ window.ModuleRender = (() => {
       if (q('#finish')) q('#finish').onclick = e => { markDone(step); if (o.preview) e.preventDefault(); };
       if (st.kind === 'check') wireCheck(st.d);
       if (isGuided(st)) wireGuided(st);
+      if (o.onRendered) o.onRendered(st, step, root);   // #132: the in-place editor makes this step editable
       if (st.kind === 'slide') {
         if (st.check) { const c = st.check;
           const paint = () => { const p = answers[step]; if (p == null) return;
@@ -139,7 +141,7 @@ window.ModuleRender = (() => {
         <div class="prog" role="progressbar" aria-label="Progress" aria-valuemin="1" aria-valuemax="${steps.length}" aria-valuenow="${step + 1}" aria-valuetext="Step ${step + 1} of ${steps.length}" data-label="Step ${step + 1} of ${steps.length}"><i style="width:${Math.round((step + 1) / steps.length * 100)}%"></i></div></header>
         <div class="gs-main"><div class="gs-slot"></div><aside class="gs-col" aria-label="${g ? 'Section text' : 'Review'}"><span class="kindtag">${g ? 'Guided slide' : 'Review'}</span>
           <h2${pencil(st)}>${E(title)}</h2>${g ? `<div class="gs-text">${text || '<p class="empty">The text for this section is on the way.</p>'}</div>
-          <p class="gs-hint">Hover over (or tab to) a highlighted term to see it on the slide; click it to keep it there. Drag and zoom the slide as you like.</p>` : text}</aside></div>
+          <p class="gs-hint">Hover over (or tab to) a highlighted term to see it on the slide; click it to keep it there. Drag and zoom the slide as you like.</p>` : `<div class="mr-rintro">${text}</div>`}</aside></div>
         <footer class="gs-foot">${back}<span class="gs-where">${g ? E(st.s.title) : ''}</span>${next}</footer></div>`;
     }
     // the guided layout fills the window below the page header, so the slide and Back/Next are always on screen
