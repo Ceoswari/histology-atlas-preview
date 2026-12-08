@@ -34,6 +34,9 @@ starts with the system prefix (`heme-`). `tools/validate.py` enforces this file.
       "part_of": "The broader tissue or compartment it belongs to (e.g. granulocytes, myeloid series, white pulp).",
       "identify": "How to recognize it on this slide.",
       "function": "What it does, at lecture depth.",
+      "description": "Optional. Longer, textbook-style: what it is and which cells are in it (students open it with a click).",
+      "kind": "pathology",                // optional: only "pathology"; leave out for a normal structure
+      "pathology_because": "Required when kind is pathology: finishes the sentence 'This is pathology because ...'.",
       "lookalikes": ["band neutrophil"],   // optional
       "style": {"outline": "#2563c9", "line": "dashed", "width": 3, "fill": "#2563c9", "fill_opacity": 0.25}   // optional, see below
     }
@@ -77,3 +80,13 @@ The style applies to every example of the region. The validator checks keys, col
 It must be the `id` of another region in the same slide, never the region itself, and the chain of
 parents must not loop back (a inside b inside a). `null` or leaving it out means a top-level region.
 The validator checks all three.
+
+## Longer descriptions and pathology on a region (Dr. Maykovich, Dec 8, 2026)
+
+`description` is the longer write-up behind a "More about it" click: what the structure is and which cells make it up,
+at textbook depth (about 120 to 200 words, own words). The short `part_of`, `identify` and `function` stay as they are.
+
+`kind: "pathology"` marks a region that points out pathology on a slide. The slide label reads "Pathology: <label>" and
+the write-up opens with "This is pathology because <pathology_because>". Pointing it out with the reason is enough; a full
+list of features is not needed. The validator requires `pathology_because` whenever `kind` is set, and allows no other
+`kind` value. The older top-level `pathology` list (separate images compared with a normal structure) is unchanged.
