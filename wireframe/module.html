@@ -123,8 +123,9 @@ else (BASICS ? Promise.all([Promise.resolve([]), Atlas.listBasics().catch(() => 
     M = (MID && mods.find(m => String(m.id) === MID)) || (!MID && mods.find(m => m.lecture === LEC)) || null;
     if (!M && MID && SUPA) M = await Atlas.getModule(MID).catch(() => null);
     if (M && M.collection === 'basics') mods = await Atlas.listBasics().catch(() => [M]);
-    if (!M && SUPA && !MID && !QS.get('lecture')) M = mods[0] || null;
+    if (!M && SUPA && !MID && !QS.get('lecture')) M = mods.find(m => m.steps.length) || null;
   }
+  if (SUPA) mods = mods.filter(m => m.steps.length);   // #126: no buttons for modules with nothing to see
   if (!SUPA && M && !isBasics()) PKEY = M.lecture;
   L = HEME_LECTURES.find(l => l[1] === (M ? M.lecture : LEC)) || L;
   if (M && (SUPA || isBasics())) PKEY = (isBasics() ? 'b:' : 'm:') + (isBasics() ? M.slug : M.id);
@@ -139,6 +140,11 @@ else (BASICS ? Promise.all([Promise.resolve([]), Atlas.listBasics().catch(() => 
     mod.innerHTML = BASICS ? `<div class="box"><h2 style="margin-top:0">No such topic</h2><p>This basics topic is not here, or it is not published yet.</p><a class="btn" href="basics.html">Back to Basics</a></div>`
       : `<div class="box"><h2 style="margin-top:0">No module here yet</h2><p>${mods.length ? 'This module is not published. Pick one of the published modules above.'
       : 'No modules are published yet. They appear here once faculty make them visible.'}</p><a class="btn" href="system.html">Back to Heme/Onc</a></div>`;
+    return;
+  }
+  if (SUPA && M && !M.steps.length) {   // every step sits on a slide that is not shown yet (row level security dropped them)
+    mod.innerHTML = `<div class="box"><h2 style="margin-top:0">No histology yet</h2><p>This module has nothing you can open yet. It fills in once its slides are published.</p>
+      <a class="btn" href="${BASICS || isBasics() ? 'basics.html' : 'system.html'}">Back</a></div>`;
     return;
   }
   if (isBasics()) document.title = `${M.title}, Basics (wireframe)`;

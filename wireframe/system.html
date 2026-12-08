@@ -78,7 +78,7 @@
 const SYSTEM = 'heme-onc';
 // Last year's Heme/Onc sessions (titles only), by week, from content/heme-onc/lectures.json via Atlas (#82).
 let LECTURES = [];
-let S = [], MODS = [], tab = 'lectures';
+let S = [], MODS = [], MODS_ALL = [], tab = 'lectures';
 const SUPA = Atlas.backend === 'supabase';
 const done = () => { try { return new Set(JSON.parse(localStorage.getItem('histo-done') || '[]')); } catch { return new Set(); } };
 const link = id => `slide.html?slide=${id}`;
@@ -95,11 +95,13 @@ const edRow = kind => SUPA ? `<div class="edrow" style="text-align:right"${ed(ki
   if (SUPA) { document.querySelector('.head h1').outerHTML = `<h1${ed('system', sys.id, sys.visible)}>${Atlas.esc(sys.title)}</h1>`; document.querySelector('main > p.note').lastChild.textContent = ' / ' + sys.title;
     if (sys.intro) document.querySelector('.head h1 + p').outerHTML = Atlas.paragraphs(sys.intro); }
   return Promise.all([Atlas.listLectures(SYSTEM), Atlas.listModules(SYSTEM).catch(() => [])])
-    .then(([l, m]) => { LECTURES = l.map(x => [x.week, x.number, x.title]); MODS = m; return Atlas.listSlides(SYSTEM); })
+    .then(([l, m]) => { LECTURES = l.filter(x => x.type !== 'holiday').map(x => [x.week, x.number, x.title, x.released !== false]);
+      MODS_ALL = m; MODS = SUPA ? m.filter(x => x.steps.length) : m; return Atlas.listSlides(SYSTEM); })   // #126: a module with no step you can see is no module
     .then(slides => Promise.all(slides.map(s => Atlas.getSlide(s.id, SYSTEM).catch(() => null))))
     .then(list => { S = list.filter(Boolean); if (S.length) startBtn.href = link(S[0].id); else startBtn.hidden = true; progress(); render(); });
 }).catch(() => view.innerHTML = SUPA ? '<p>Could not reach the database. Try again in a minute.</p>' : '<p>Could not load the slide files. Serve the repo root, not wireframe/.</p>');
 const modFor = num => MODS.find(m => m.lecture === num);
+const lecRel = num => !num || (LECTURES.find(l => l[1] === num) || [0, 0, 0, true])[3];   // a module of an unreleased lecture is hidden too
 const modLink = m => SUPA ? `module.html?system=${SYSTEM}&module=${encodeURIComponent(m.id)}` : `module.html?system=${SYSTEM}&lecture=${m.lecture}`;
 
 function progress(){
@@ -120,12 +122,12 @@ function render(){
   if (tab === 'slides') view.innerHTML = edRow('slides') + (S.length ? `<div class="slides">${S.map(card).join('')}</div>` : '<p class="empty">No slides are published here yet.</p>');
   if (tab === 'lectures') {
     let html = '', wk = 0;
-    for (const [w, num, title] of LECTURES) {
+    for (const [w, num, title, rel] of LECTURES) {
       if (w !== wk) { html += `<div class="wk">Week ${w}</div>`; wk = w; }
       const here = S.filter(s => (s.lectures || []).includes(num)), m = SUPA ? modFor(num) : null;
-      html += `<div class="lec" id="lec-${num}"${here.length ? '' : ' style="opacity:.5"'}><header><span class="note">${num}</span><b>${title}</b>
+      html += `<div class="lec" id="lec-${num}"${here.length ? '' : ' style="opacity:.5"'}${SUPA && rel === false ? ' data-hidden="1"' : ''}><header><span class="note">${num}</span><b>${title}</b>
         ${!here.length ? '<span class="note">No histology</span>' : !SUPA ? `<a class="btn" href="module.html?system=${SYSTEM}&lecture=${num}">After-lecture module</a>`
-          : m ? `<a class="btn" href="${modLink(m)}">After-lecture module</a>` : ''}</header>
+          : m ? `<a class="btn" href="${modLink(m)}"${ed('module', m.id, m.visible)}>After-lecture module</a>` : MODS_ALL.some(x => x.lecture === num) ? '<span class="note">No histology yet</span>' : ''}</header>
         ${here.length ? `<div class="body">${here.map(s => `<a class="s" href="${link(s.id)}">${s.title}</a>`).join('')}</div>` : ''}</div>`;
     }
     view.innerHTML = edRow('lectures') + (html || '<p class="empty">The lecture list for this system is not posted yet.</p>');
@@ -141,7 +143,7 @@ function render(){
     // Atlas.listModules: files mode builds one per lecture that has slides; the database gives the modules editors made visible
     const wk = num => (LECTURES.find(l => l[1] === num) || [])[0];
     view.innerHTML = edRow('modules') + `<p class="note">One after-lecture activity per lecture that has histology: walk its slides in order with short checks, then a quiz. Same list appears on home under Modules and quizzes.</p>
-      ${MODS.length ? `<div class="slides">${MODS.map(m => `<a class="card" href="${modLink(m)}"${ed('module', m.id, m.visible)}><span class="meta">${m.lecture ? `Week ${wk(m.lecture)} · ${m.lecture}` : 'Module'}</span><b>${SUPA ? Atlas.esc(m.title) : m.title}</b>
+      ${MODS.length ? `<div class="slides">${MODS.map(m => `<a class="card" href="${modLink(m)}"${ed('module', m.id, m.visible && lecRel(m.lecture))}><span class="meta">${m.lecture ? `Week ${wk(m.lecture)} · ${m.lecture}` : 'Module'}</span><b>${SUPA ? Atlas.esc(m.title) : m.title}</b>
       <span class="meta">${(n => n + (n === 1 ? ' slide' : ' slides'))(m.steps.length)}, then a quiz</span></a>`).join('')}</div>` : '<p class="empty">No modules are published yet.</p>'}`;
   }
 }

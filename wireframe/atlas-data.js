@@ -78,25 +78,41 @@
   }));
   const ok = ({ data, error }) => { if (error) throw new Error(error.message || String(error)); return data; };
   const db = async (fn) => fn(await client());
+  // "View as student" (#126, staff on student pages): page data comes from a second client that never reads the saved
+  // sign-in, so row level security answers exactly as it does for a student. Sign-in, profile and saving keep the real one.
+  const AS_STUDENT = (() => { try { return !window.ATLAS_FORCE_BACKEND && sessionStorage.getItem('atlas-as-student') === '1'; } catch (e) { return false; } })();
+  let anonP = null;
+  const anon = () => anonP || (anonP = client().then(() => window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey,
+    { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'atlas-as-student' } })));
+  const dbr = async (fn) => fn(await (AS_STUDENT ? anon() : client()));   // reads for the student pages
   const USER_DOMAIN = 'users.atlas.invalid', MEDIA = 'atlas-media';
   const loginEmail = login => { const v = String(login || '').trim().toLowerCase(); return v.includes('@') ? v : `${v}@${USER_DOMAIN}`; };
 
   const supa = {
-    getSlide: id => db(c => c.rpc('atlas_get_slide', { p_id: id })).then(ok).then(d => {
+    getSlide: id => dbr(c => c.rpc('atlas_get_slide', { p_id: id })).then(ok).then(d => {
       if (!d) throw new Error(`Slide '${id}' not found (or not visible yet)`);
       return d;
     }),
-    listSlides: system => db(c => c.rpc('atlas_list_slides', { p_system: system })).then(ok).then(d => (d && d.slides) || []),
-    listLectures: system => db(c => c.from('atlas_lectures').select('week, number, title').eq('system_id', system).order('sort')).then(ok),
+    listSlides: system => dbr(c => c.rpc('atlas_list_slides', { p_system: system })).then(ok).then(d => (d && d.slides) || []),
+    // released: what students get (#121: the lecture's own release, else its week's switch; no week row = released).
+    // Students only ever receive released lectures (row level security); staff get all, so pages can mark the rest.
+    listLectures: system => dbr(async c => {
+      const rows = ok(await c.from('atlas_lectures').select('academic_year, week, number, title, extra').eq('system_id', system).order('sort'));
+      const w = await c.from('atlas_weeks').select('academic_year, week, released').eq('system_id', system);   // missing before the #121 migration
+      const wk = {}; ((!w.error && w.data) || []).forEach(x => { wk[x.academic_year + '|' + x.week] = x.released; });
+      return rows.map(l => { const x = l.extra || {}, own = x.release, k = wk[l.academic_year + '|' + l.week];
+        return { week: l.week, number: l.number, title: l.title, type: x.type || 'lecture',
+          released: own === 'released' ? true : own === 'held' ? false : k === undefined ? true : !!k }; });
+    }),
     listSystems: async () => {
       const [systems, slides] = await Promise.all([
-        db(c => c.from('atlas_systems').select('id, title, year, sort, intro, visible').order('sort')).then(ok),
-        db(c => c.from('atlas_slides').select('system_id')).then(ok)]);   // row level security: students count visible slides only
+        dbr(c => c.from('atlas_systems').select('id, title, year, sort, intro, visible').order('sort')).then(ok),
+        dbr(c => c.from('atlas_slides').select('system_id')).then(ok)]);   // row level security: students count visible slides only
       const live = new Set(slides.map(s => s.system_id));
       return systems.map(s => ({ ...s, live: live.has(s.id) }));
     },
     // step kinds and Basics need migration 20261209120000_atlas_module_kinds.sql; before it, the older columns are read
-    listModules: system => db(async c => {
+    listModules: system => dbr(async c => {
       let ih = 'intro_html, ';   // #105's migration; dropped again if the database does not have it yet
       const sel = steps => c.from('atlas_modules').select(`id, system_id, title, intro, ${ih}sort, visible, lecture:atlas_lectures(number, title), steps:atlas_module_steps(${steps})`)
         .eq('system_id', system).order('sort');
@@ -107,7 +123,7 @@
         steps: (m.steps || []).map(step).sort(bySort) }));
     }),
     // Basics modules (collection 'basics'); before the migration, built from the basics topics as in files mode
-    listBasics: () => db(async c => {
+    listBasics: () => dbr(async c => {
       const cols = 'id, slug, collection, title, intro, sort, visible, steps:atlas_module_steps(sort, kind, slide_id, region_key, note, data)';
       let r = await c.from('atlas_modules').select(cols.replace('intro,', 'intro, intro_html,')).eq('collection', 'basics').order('sort');
       if (r.error && /intro_html/.test(r.error.message || '')) r = await c.from('atlas_modules').select(cols).eq('collection', 'basics').order('sort');   // before #105's migration
@@ -115,12 +131,12 @@
       return ok(r).map(m => ({ ...m, system_id: null, lecture: null, steps: (m.steps || []).map(step).sort(bySort) }));
     }),
     // one module (atlas_get_module), same shape as listModules; null if it does not exist or is hidden from you
-    getModule: id => db(c => c.rpc('atlas_get_module', { p_id: id })).then(ok).then(m => m && ({ id: m.id, system_id: m.system,
+    getModule: id => dbr(c => c.rpc('atlas_get_module', { p_id: id })).then(ok).then(m => m && ({ id: m.id, system_id: m.system,
       collection: m.collection || 'lecture', slug: m.slug || null,
       lecture: m.lecture, lecture_title: m.lecture_title, title: m.title, intro: m.intro, intro_html: m.intro_html || null, sort: m.sort, visible: m.visible,
       steps: (m.steps || []).map(step) })),
-    getSystem: id => db(c => c.from('atlas_systems').select('id, title, year, sort, intro, visible').eq('id', id).maybeSingle()).then(ok),
-    getContent: kind => db(c => c.from('atlas_content').select('data, visible').eq('kind', kind).order('sort')).then(ok)
+    getSystem: id => dbr(c => c.from('atlas_systems').select('id, title, year, sort, intro, visible').eq('id', id).maybeSingle()).then(ok),
+    getContent: kind => dbr(c => c.from('atlas_content').select('data, visible').eq('kind', kind).order('sort')).then(ok)
       .then(rows => rows.map(r => (r.visible === false ? { ...r.data, visible: false } : r.data))),   // hidden rows reach staff only
     saveSlide: (doc, note) => db(c => c.rpc('atlas_save_slide', { p_doc: doc, p_note: note || null })).then(ok),
     // accept ('accepted', as the spot or as one more example) or reject an AI draft shape; returns the slide (editors)
@@ -205,5 +221,5 @@
     staff().then(p => { if (!p || window.AtlasEdit) return;
       const s = document.createElement('script'); s.src = 'staff-edit.js'; document.head.appendChild(s); });
   }
-  window.Atlas = { backend, ...B, listQuiz, paragraphs, richText, esc, shownName, getBasics, staff };
+  window.Atlas = { backend, asStudent: backend === 'supabase' && AS_STUDENT, ...B, listQuiz, paragraphs, richText, esc, shownName, getBasics, staff };
 })();

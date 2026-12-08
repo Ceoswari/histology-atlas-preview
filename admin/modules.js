@@ -36,7 +36,7 @@ Admin.modules = (() => {
   }
 
   async function loadList(){
-    const cols = 'id, system_id, lecture_id, title, sort, visible, steps:atlas_module_steps(count)';
+    const cols = 'id, system_id, lecture_id, title, sort, visible, steps:atlas_module_steps(slide_id)';   // #126: which slides, for the warning
     const [m, s, l] = await Promise.all([
       (basics() ? G.c.from('atlas_modules').select(cols + ', slug').eq('collection', 'basics') : G.c.from('atlas_modules').select(cols).eq('system_id', sys)).order('sort').then(ok),
       (basics() ? G.c.from('atlas_slides').select('id, title, visible, regions:atlas_regions(key, label, sort)')
@@ -54,9 +54,20 @@ Admin.modules = (() => {
   // basics: one list, drag to reorder. Lectures (#124): every lecture of the newest year under the calendar's week headings,
   // in calendar order, each with its release badge and its module (or Create); modules with no lecture of that year last.
   const head = (text, extra = '') => `<li class="empty grp" style="min-height:0;padding:6px 12px;background:var(--paper-sunk);cursor:default"><span class="note grow"><b>${esc(text)}</b></span>${extra}</li>`;
+  // #126: a shown module whose steps sit on hidden slides looks empty to students; say so
+  const stepCount = m => (m.steps || []).length;
+  function stepWarn(m){
+    if (!m || !m.visible) return '';
+    const st = m.steps || [], off = st.filter(x => x.slide_id && (slides.find(s => s.id === x.slide_id) || {}).visible === false);
+    if (!off.length) return '';
+    const names = [...new Set(off.map(x => { const s = slides.find(y => y.id === x.slide_id); return (s && s.title) || x.slide_id; }))];
+    const q = names.map(x => `"${x}"`), list = q.length === 1 ? q[0] : q.slice(0, -1).join(', ') + ' and ' + q[q.length - 1];
+    return `Students see ${st.length - off.length} of ${st.length} ${st.length === 1 ? 'step' : 'steps'}: ${q.length === 1 ? 'slide' : 'slides'} ${list} ${q.length === 1 ? 'is' : 'are'} hidden`;
+  }
   function modRow(m, l){
-    const n = m.steps && m.steps[0] ? m.steps[0].count : 0, rel = l && relBadge(l);
-    const note = basics() ? esc(m.slug || '') : `${rel || ''}${m.visible ? 'Module shown' : 'Hidden draft'}, ${n} ${n === 1 ? 'step' : 'steps'}`;
+    const n = stepCount(m), rel = l && relBadge(l), w = stepWarn(m);
+    const note = (basics() ? esc(m.slug || '') : `${rel || ''}${m.visible ? 'Module shown' : 'Hidden draft'}, ${n} ${n === 1 ? 'step' : 'steps'}`)
+      + (w ? `<span class="stepwarn" title="${esc(w)}" style="display:block;color:var(--danger);font-weight:600">${esc(w)}</span>` : '');
     return `<li data-id="${esc(m.id)}"${cur && cur.id === m.id ? ' class="on" aria-current="true"' : ''}>
       ${ED && basics() ? GRIP : ''}<span class="grow" title="${esc(m.title)}"><b>${l ? esc(l.number) + ' ' : ''}${esc(m.title)}</b><span class="note">${note}</span></span>
       ${visSwitch(m.visible, { disabled: !ED, short: true })}</li>`;
@@ -166,9 +177,10 @@ Admin.modules = (() => {
     $('edTitle').textContent = cur.id ? (cur.title || 'Module') : basics() ? 'New Basics topic' : 'New module';
     $('fVisWrap').innerHTML = m ? visSwitch(on, { disabled: !ED, id: 'fVis' }) : '';
     if ($('fVis')) $('fVis').onchange = e => setVisible(cur.id, e.target.checked, e.target);
-    $('hidBanner').classList.toggle('hidden', on); Admin.preview.update();
-    $('hidBanner').querySelector('span').textContent = m ? 'Hidden: students cannot see any step until this module is shown.'
-      : 'New modules start hidden. Show this one when it is ready.';
+    const w = on ? stepWarn({ ...m, steps: [...$('steps').children].map(li => ({ slide_id: (li.querySelector('select[data-k="slide"]') || {}).value || null })) }) : '';
+    $('hidBanner').classList.toggle('hidden', on && !w); Admin.preview.update();
+    $('hidBanner').querySelector('span').textContent = w ? w + '. Show the slide, or students open an incomplete module.'
+      : m ? 'Hidden: students cannot see any step until this module is shown.' : 'New modules start hidden. Show this one when it is ready.';
   }
   let listPref = false;
   function syncList(){

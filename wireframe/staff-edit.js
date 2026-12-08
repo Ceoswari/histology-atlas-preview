@@ -85,15 +85,52 @@ window.AtlasEdit = (() => {
       const t = tag(); (el.querySelector('b, h2, h3') || el).append(t);
     });
   }
+  // #126: a page-wide banner when what is open is hidden from students (a module, a Basics topic, a slide)
+  const BANNER_CSS = `.atlas-banner{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:10px 14px;border-radius:6px;background:#FBF4EC;
+      color:#923A20;border:1.5px dashed #A8462A;font:600 14px/1.35 system-ui,-apple-system,sans-serif}
+    .atlas-student-toggle{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;margin-left:8px;border-radius:14px;cursor:pointer;
+      border:1.5px solid #A9B9EE;background:#fff;color:#31488C;font:600 12.5px/1 system-ui,-apple-system,sans-serif;white-space:nowrap}
+    .atlas-student-toggle[aria-pressed="true"]{background:#31488C;color:#fff;border-color:#31488C}`;
+  function banner(what){
+    if (document.querySelector('.atlas-banner')) return;
+    const b = document.createElement('div'); b.className = 'atlas-banner'; b.setAttribute('role', 'note');
+    b.textContent = `Hidden from students. Only faculty can see this ${what}.`;
+    const main = document.querySelector('main') || document.body; main.prepend(b);
+  }
+  async function bannerCheck(){
+    const page = (location.pathname.split('/').pop() || '').replace(/\.html$/, '');
+    if (page === 'module') {
+      const c = document.querySelector('[data-edit^="module:"][data-hidden="1"], [data-edit^="basics:"][data-hidden="1"]');
+      if (c) banner(c.dataset.edit.startsWith('basics:') ? 'topic' : 'module');
+    }
+    if (page === 'slide') {
+      const id = new URLSearchParams(location.search).get('slide'); if (!id) return;
+      await hiddenSlide(document.createElement('span'), id);
+      if (slideVis[id] === false) banner('slide');
+    }
+  }
+  // "View as student": the page reloads reading the database as a student would (atlas-data.js, AS_STUDENT)
+  function studentToggle(){
+    if (document.querySelector('.atlas-student-toggle')) return;
+    const bar = document.querySelector('.topbar'); if (!bar) return;
+    const on = !!Atlas.asStudent, t = document.createElement('button');
+    t.type = 'button'; t.className = 'atlas-student-toggle'; t.setAttribute('aria-pressed', String(on));
+    t.textContent = on ? 'Viewing as student' : 'View as student';
+    t.title = on ? 'You see only what students see. Click to see everything again.' : 'Show this page exactly as a student sees it (shown modules, shown slides, released lectures)';
+    t.onclick = () => { try { if (on) sessionStorage.removeItem('atlas-as-student'); else sessionStorage.setItem('atlas-as-student', '1'); } catch (x) { /* storage blocked */ } location.reload(); };
+    bar.append(t);
+  }
   // (Dec 5, 2026) the floating "Faculty view ... Hide edit buttons" pill covered slide labels; removed at Caleb's ask
   async function start(){
     profile = await Atlas.staff(); if (!profile) return;
-    const st = document.createElement('style'); st.textContent = css; document.head.append(st);
+    const st = document.createElement('style'); st.textContent = css + BANNER_CSS; document.head.append(st);
+    studentToggle(); new MutationObserver(studentToggle).observe(document.body, { childList: true, subtree: true });
+    if (Atlas.asStudent) return;   // a student's view: no pencils, no labels
     document.documentElement.classList.add('atlas-staff'); document.documentElement.classList.toggle('atlas-pencils-off', off);
     let queued = false;
-    new MutationObserver(() => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; scan(); }); })
+    new MutationObserver(() => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; scan(); bannerCheck(); }); })
       .observe(document.body, { childList: true, subtree: true });
-    scan();
+    scan(); bannerCheck();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
   return { MAP, scan };
