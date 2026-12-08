@@ -61,7 +61,7 @@ Admin.slide = (() => {
         <h2>${esc(r.label || r.id)}</h2>${ED() ? `<a class="btn sm" href="${editorUrl(ID, r.id)}"><i data-lucide="crosshair"></i>Edit placement in zoom editor</a>` : ''}
         ${assign({ link_kind: 'structure', link_region: r.id, link_label: `${rName(r)}, ${sName()}` }, `Check ${rName(r)} on ${sName()}`)}</div>
       <div style="display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start">
-        <dl>${dd('Part of', r.part_of)}${dd('How to identify', r.identify)}${dd('What it does', r.function)}
+        <dl>${dd('Part of', r.part_of)}${dd('How to identify', r.identify)}${dd('What it does', r.function)}${r.description ? dd('More about it', r.description) : ''}${r.kind === 'pathology' ? dd('Pathology because', r.pathology_because) : ''}
           <dt>Inside</dt><dd>${par ? esc(par.label || par.id) : '<span class="empty">Top level</span>'}</dd>
           <dt>Id</dt><dd><span class="mono">${esc(r.id)}</span></dd></dl>
         <div>${placedR(r) ? `<a class="peek" href="${editorUrl(ID, r.id)}" title="Open in the zoom editor">${tissue(doc.image, spotOf(r).box, spotOf(r).outline, color(r, cur), r.label || r.id)}</a>

@@ -32,7 +32,8 @@
       ],
       "part_of": "Connective tissue framework of the node, which also sends trabeculae inward.",
       "identify": "Thin band of dense irregular connective tissue (pink, with a few flat fibroblast nuclei) wrapping the node. Afferent lymphatic vessels pierce it on the convex side.",
-      "function": "Encloses and supports the node and anchors the trabeculae and the reticular fiber network that holds the lymphocytes in place."
+      "function": "Encloses and supports the node and anchors the trabeculae and the reticular fiber network that holds the lymphocytes in place.",
+      "description": "The capsule is the outer wrapping of the lymph node, a layer of dense irregular connective tissue made mostly of type I collagen fibers laid down by fibroblasts, whose flattened nuclei are the only cells you usually see in it. A few elastic fibers and, in some nodes, scattered smooth muscle cells are mixed in. Fat from the surrounding tissue often hugs the outside of the capsule. On the convex surface several afferent lymphatic vessels, with thin walls and valves, pass through the capsule and empty into the space beneath it. At the hilum the capsule thickens where the artery enters and the vein and efferent lymphatic leave.\n\nFrom the inner surface, trabeculae run into the node and divide it into incomplete compartments. The capsule and trabeculae are continuous with a fine three dimensional mesh of reticular fibers (type III collagen) made by fibroblastic reticular cells, and that mesh is the real scaffold the lymphocytes sit in. Clinically, a node that swells quickly stretches its capsule, which is why a reactive node is often tender, while a node fixed to surrounding tissue raises concern for tumor breaking through the capsule."
     },
     {
       "id": "subcapsular-sinus",
@@ -45,7 +46,8 @@
       ],
       "part_of": "The lymph sinus system (subcapsular, trabecular and medullary sinuses).",
       "identify": "Pale, loosely cellular space just under the capsule, crossed by a fine meshwork of reticular cells with scattered macrophages and lymphocytes.",
-      "function": "First space that afferent lymph enters. Macrophages in the sinus capture particles and antigen, and the lymph then flows along the trabecular sinuses toward the medulla."
+      "function": "First space that afferent lymph enters. Macrophages in the sinus capture particles and antigen, and the lymph then flows along the trabecular sinuses toward the medulla.",
+      "description": "The subcapsular sinus is a narrow, lymph-filled space between the capsule and the outer cortex. It is the first part of a continuous channel system: lymph from the afferent vessels enters here, flows along trabecular sinuses that follow the trabeculae, and ends in the medullary sinuses that drain to the efferent lymphatic at the hilum. The sinus is lined by a thin, discontinuous endothelium, and its lumen is crossed by stellate reticular cells and reticular fibers that slow the lymph down.\n\nResting on that meshwork are many macrophages. Those lining the floor of the sinus sample particles, bacteria and antigens and can pass intact antigen to B cells in the follicles just beneath; others simply engulf and destroy what they catch. Lymphocytes and dendritic cells arriving in the lymph also pass through. Because this is where afferent lymph lands first, it is also where tumor cells carried from a draining site tend to settle first, so pathologists look closely at the subcapsular sinus when checking a sentinel node for metastatic cancer."
     },
     {
       "id": "lymphoid-follicle-and-germinal-center",
@@ -58,7 +60,8 @@
       ],
       "part_of": "Outer (superficial) cortex, the B cell zone.",
       "identify": "Round, dark blue clusters of small lymphocytes. A secondary follicle has a paler germinal center of larger activated cells and tingible-body macrophages, ringed by a darker mantle zone.",
-      "function": "Where B cells meet antigen held on follicular dendritic cells. In the germinal center they proliferate, mutate their antibody genes, switch class, and are selected to become plasma cells and memory B cells."
+      "function": "Where B cells meet antigen held on follicular dendritic cells. In the germinal center they proliferate, mutate their antibody genes, switch class, and are selected to become plasma cells and memory B cells.",
+      "description": "Lymphoid follicles (also called lymphoid nodules) are the B cell compartment of the node and sit in the outer cortex just beneath the subcapsular sinus. A primary follicle is a uniform ball of small resting naive B cells woven through a network of follicular dendritic cells. Once antigen arrives and helper T cells from the paracortex give B cells signals, the follicle becomes secondary: a pale germinal center forms in the middle and the small resting B cells are pushed to the edge as a dark mantle zone.\n\nThe germinal center contains several cell types. Centroblasts are large, dividing B cells with pale nuclei, and centrocytes are their smaller, cleaved-nucleus offspring. Follicular dendritic cells (stromal, not leukocytes) hold intact antigen on their surface for the B cells to test against. T follicular helper cells give survival signals to B cells that bind well, and tingible body macrophages remove the many that fail. Many germinal centers mean an active humoral response. Follicular lymphoma copies this structure, but its follicles are crowded, similar in size and lack tingible body macrophages."
     },
     {
       "id": "mantle-zone",
@@ -71,7 +74,8 @@
       ],
       "part_of": "The secondary lymphoid follicle, in the outer cortex.",
       "identify": "Dense rim of small, dark, resting B lymphocytes crowded around the paler germinal center, usually thickest on the side facing the capsule.",
-      "function": "Holds naive B cells pushed aside by the expanding germinal center. They keep recirculating or join a later response."
+      "function": "Holds naive B cells pushed aside by the expanding germinal center. They keep recirculating or join a later response.",
+      "description": "The mantle zone is the dark ring of small lymphocytes that surrounds the germinal center of a secondary follicle. It is made almost entirely of small, resting, naive B cells that express surface IgM and IgD. When a germinal center forms, it expands inside the old primary follicle and pushes these bystander B cells outward, so the mantle is really the remnant of the primary follicle. It is usually thicker on the side facing the capsule, giving the follicle a polarized, cap-like look, and it fades at its outer edge into the paracortex.\n\nBecause its cells are small with dense nuclei and scant cytoplasm, the mantle stains darker than the germinal center, and the contrast is how you recognize a secondary follicle at low power. A few T cells and macrophages are scattered among the B cells, and the follicular dendritic cell network extends out into it. Clinically, mantle cell lymphoma arises from B cells of this zone; the lymphoma cells carry a t(11;14) translocation that overexpresses cyclin D1 and can expand the mantle until the germinal center disappears."
     },
     {
       "id": "paracortex",
@@ -84,7 +88,8 @@
       ],
       "part_of": "Deep (inner) cortex, the T cell zone, between the follicles and the medulla.",
       "identify": "Diffuse sheet of lymphocytes with no follicles, deep to and between the follicles, containing high endothelial venules.",
-      "function": "Where T cells meet antigen presented by dendritic cells that arrived in afferent lymph. It is the thymus-dependent zone, so it enlarges in T cell responses and is thin when the thymus is absent (DiGeorge syndrome)."
+      "function": "Where T cells meet antigen presented by dendritic cells that arrived in afferent lymph. It is the thymus-dependent zone, so it enlarges in T cell responses and is thin when the thymus is absent (DiGeorge syndrome).",
+      "description": "The paracortex, or deep cortex, is the band of diffusely packed lymphocytes between the outer cortex follicles and the medulla. It has no follicles of its own; instead it is the T cell zone. Most of its small lymphocytes are naive CD4 and CD8 T cells, held on the reticular fiber network built by fibroblastic reticular cells, which also secrete the chemokines (CCL19, CCL21) that keep T cells and dendritic cells there.\n\nMixed among the T cells are interdigitating dendritic cells with pale, folded nuclei, which migrated in from the tissues through the afferent lymph carrying processed antigen on MHC molecules. A T cell that recognizes its antigen is activated here, divides, and either leaves to fight in the tissues or moves to the follicle edge to help B cells. The paracortex also contains high endothelial venules, the entry point for lymphocytes from the blood. Because T cells mature in the thymus, this zone is called thymus dependent: it expands during viral infections and some drug reactions, and it is poorly developed in DiGeorge syndrome, where the thymus fails to form."
     },
     {
       "id": "high-endothelial-venule",
@@ -94,7 +99,8 @@
       "identify": "Small venules lined by plump cuboidal endothelial cells instead of flat ones, often with lymphocytes caught crossing the wall.",
       "function": "Main door for blood lymphocytes into the node: naive B and T cells bind the specialized endothelium (L-selectin on the lymphocyte) and migrate through it.",
       "outline": null,
-      "examples": []
+      "examples": [],
+      "description": "High endothelial venules (HEVs) are postcapillary venules found mainly in the paracortex. They are named for their unusual lining: instead of the thin, flat endothelium of most venules, their endothelial cells are plump and cuboidal, so the wall looks thick and the lumen small. In section you often see small lymphocytes squeezed between or inside the endothelial cells, caught in the middle of crossing the wall, along with a few red cells in the lumen.\n\nHEVs are the main gate through which naive B and T cells enter the node from the blood. Lymphocytes roll along the endothelium using L-selectin, which binds sugar ligands the high endothelial cells display, then are activated by chemokines, stick firmly through integrins, and crawl out into the paracortex. T cells stay there, and B cells continue on to the follicles. Lymphocytes leave the node later through the efferent lymphatic, and this constant traffic lets a small number of antigen specific cells search many nodes. HEV-like vessels can also form in chronically inflamed tissue, where they help sustain the inflammation."
     },
     {
       "id": "medullary-cords",
@@ -107,7 +113,8 @@
       ],
       "part_of": "The medulla, near the hilum.",
       "identify": "Branching cords of lymphocytes, plasma cells and macrophages, separated by paler medullary sinuses.",
-      "function": "Plasma cells formed in the follicles collect here and secrete antibody into the lymph leaving the node."
+      "function": "Plasma cells formed in the follicles collect here and secrete antibody into the lymph leaving the node.",
+      "description": "The medullary cords are branching strands of lymphoid tissue in the medulla, the inner part of the node near the hilum. They are continuous with the paracortex and run between the medullary sinuses, each cord supported by a core of reticular fibers and fibroblastic reticular cells with small blood vessels inside.\n\nThe cords hold a mix of cells. Plasma cells are the characteristic resident: they arise from B cells activated in the follicles, migrate here, and secrete antibody that diffuses into the lymph flowing through the adjacent sinuses and out the efferent lymphatic. You can recognize them by their eccentric nucleus with clumped chromatin and blue cytoplasm with a pale Golgi zone. Small lymphocytes, macrophages, and some plasmablasts are also present. During an active immune response the cords fill with plasma cells and become thicker, so a node with prominent medullary plasma cells is mounting an antibody response. In a reactive node from chronic infection or autoimmune disease, this plasmacytosis can be striking."
     },
     {
       "id": "medullary-sinuses",
@@ -120,7 +127,8 @@
       ],
       "part_of": "The lymph sinus system, continuous with the trabecular sinuses and the efferent lymphatic at the hilum.",
       "identify": "Pale, wide channels between the medullary cords, crossed by reticular fibers and holding many macrophages.",
-      "function": "Carry lymph to the efferent lymphatic at the hilum while macrophages make a last pass at filtering it."
+      "function": "Carry lymph to the efferent lymphatic at the hilum while macrophages make a last pass at filtering it.",
+      "description": "The medullary sinuses are the wide, pale lymph channels that separate the medullary cords. They receive lymph that has passed from the subcapsular sinus through the trabecular sinuses, and they converge at the hilum to drain into the efferent lymphatic vessel. Like the other sinuses, they are lined by a thin, discontinuous endothelium and crossed by reticular cells and fibers that slow the flow.\n\nTheir lumen contains many macrophages, which take a final pass at filtering the lymph before it leaves, along with lymphocytes leaving the node and antibody secreted by plasma cells in the neighboring cords. Macrophages here can be loaded with debris: carbon pigment in nodes draining the lungs, or hemosiderin in nodes near old bleeding. When the sinuses are widely open and stuffed with macrophages (sinus histiocytosis), the node is usually draining a site of inflammation or tumor. Since all lymph eventually passes through the medulla on the way out, filtering here is the last chance to trap microbes before the lymph reaches the next node in the chain and finally the blood."
     },
     {
       "id": "small-lymphocyte",
@@ -152,7 +160,8 @@
             0.00243
           ]
         }
-      ]
+      ],
+      "description": "The small lymphocyte is the most numerous cell in the node and the one that gives lymphoid tissue its dark blue color. It is a round cell roughly the size of a red cell (6 to 8 micrometers), almost all nucleus. The nucleus is round with dense, coarse heterochromatin, and the cytoplasm is only a thin rim, sometimes barely visible, that stains pale blue because of free ribosomes. Electron microscopy shows few organelles, matching a cell that is resting rather than making much protein.\n\nBy morphology alone you cannot tell a B cell from a T cell; location does that. In the mantle zone and primary follicles, small lymphocytes are naive B cells; in the paracortex most are T cells. These cells are not stationary: they enter through high endothelial venules, spend hours to a day searching for their antigen, and leave through the efferent lymphatic if they find nothing. A small lymphocyte that meets its antigen enlarges into a blast with open chromatin and more cytoplasm before dividing. Uniform sheets of small lymphocytes that erase the normal architecture suggest small lymphocytic lymphoma (CLL)."
     },
     {
       "id": "germinal-center-b-cell",
@@ -184,7 +193,8 @@
             0.00365
           ]
         }
-      ]
+      ],
+      "description": "Centroblasts are the large, rapidly dividing B cells of the germinal center. Each began as a naive B cell that met its antigen and received help from a T cell. A centroblast has a round to oval, pale nucleus with open (euchromatic) chromatin, one or more small nucleoli often lying against the nuclear membrane, and a modest rim of blue cytoplasm. They crowd together in the dark zone of the germinal center, the side facing away from the capsule, where mitotic figures are common.\n\nWhile dividing, centroblasts turn on the enzyme activation induced cytidine deaminase (AID), which introduces mutations into their antibody variable genes (somatic hypermutation) and allows class switching. They then exit the cell cycle as centrocytes, smaller cells with angular, cleaved nuclei, and move to the light zone, where follicular dendritic cells hold antigen and T follicular helper cells give survival signals. Centrocytes whose new antibody binds best survive and become plasma cells or memory B cells; the rest die by apoptosis. Because these cells divide and mutate DNA so much, many B cell lymphomas, including diffuse large B cell lymphoma, arise from them."
     },
     {
       "id": "tingible-body-macrophage",
@@ -202,7 +212,8 @@
             0.0045
           ]
         }
-      ]
+      ],
+      "description": "The tingible body macrophage is a resident macrophage of the germinal center. It is a large cell with abundant pale cytoplasm and an oval, lightly stained nucleus, and its cytoplasm contains several dark, round, dense fragments called tingible bodies. These are the condensed nuclear remnants of apoptotic B cells it has engulfed. A clear halo often surrounds each fragment.\n\nIn the germinal center, B cells that fail selection (their antibody binds poorly or reacts with self) are programmed to die, and many die every hour. Tingible body macrophages clear them quickly, before their contents can spill out and provoke inflammation or autoimmunity. Scattered evenly among the dark centroblasts, the pale macrophages produce a starry sky pattern at low power. Their presence is a sign of a normal, polyclonal reactive germinal center. In follicular lymphoma, where the B cells are protected from apoptosis by BCL2 overexpression from a t(14;18) translocation, tingible body macrophages are scarce, which is one of the clues used to tell neoplastic follicles from reactive ones. Burkitt lymphoma also shows a starry sky, but there the macrophages lie among sheets of tumor cells rather than in follicles."
     },
     {
       "id": "high-endothelial-cell",
@@ -213,7 +224,33 @@
       "identify": "Plump, cube-shaped lining cells with an oval, pale nucleus that bulge into the lumen, unlike the flat endothelium of other vessels.",
       "function": "Carries adhesion molecules that let naive lymphocytes stick and leave the blood to enter the node.",
       "examples": [],
-      "outline": null
+      "outline": null,
+      "description": "The high endothelial cell is the specialized lining cell of a high endothelial venule. Unlike ordinary flat endothelium, it is tall and cuboidal to columnar, with a large, oval, pale nucleus with fine chromatin and a visible nucleolus, and cytoplasm rich in rough endoplasmic reticulum and Golgi. That machinery reflects its job: it continuously makes and exports glycoproteins and chemokines to its surface.\n\nOn its luminal surface the cell displays sulfated sugar ligands (peripheral node addressin) that bind L-selectin on naive lymphocytes, and it presents chemokines that switch on lymphocyte integrins so the cells stop and stick. The lymphocyte then crawls between, and sometimes through, the endothelial cells into the surrounding paracortex. High endothelial cells keep their plump shape only while they receive signals from the lymph flow and from dendritic cells; if afferent lymph is cut off, they flatten. These cells are a good example of how structure follows function: the height of the cell is a direct visual clue to an active trafficking site, and their appearance outside lymphoid organs marks chronic inflammation."
+    },
+    {
+      "id": "primary-lymphoid-nodule",
+      "label": "Primary lymphoid nodule",
+      "box": null,
+      "outline": null,
+      "part_of": "Outer (superficial) cortex of the node, the B cell zone, just beneath the subcapsular sinus.",
+      "identify": "Round, evenly dark blue cluster of tightly packed small lymphocytes with no pale center, sitting in the outer cortex next to secondary nodules.",
+      "function": "Holds resting naive B cells and the follicular dendritic cell network before antigen arrives; it becomes a secondary nodule once those B cells are activated.",
+      "description": "A primary lymphoid nodule is a follicle that has not yet been stimulated by antigen. It lies in the outer cortex of the node, just under the subcapsular sinus, and looks like a uniform ball of dark blue cells. Almost all of those cells are small, resting, naive B cells with round dense nuclei and scant cytoplasm, which is why the nodule stains evenly with no pale center. Woven among them is a network of follicular dendritic cells, stromal cells with long processes and pale nuclei that are not related to the antigen presenting dendritic cells of the paracortex. Fibroblastic reticular cells and a reticular fiber mesh support the whole cluster.\n\nB cells are drawn into the nodule by the chemokine CXCL13, made by the follicular dendritic cells, and they leave again if they find no antigen. When antigen does arrive and a B cell gets T cell help, a germinal center forms and the nodule becomes secondary. Primary nodules are common in nodes that are not draining an active infection and in fetal nodes, and a node with only primary nodules is a quiet node."
+    },
+    {
+      "id": "secondary-lymphoid-nodule",
+      "label": "Secondary lymphoid nodule (with germinal center)",
+      "box": [
+        0.2379,
+        0.4061,
+        0.05905,
+        0.031
+      ],
+      "outline": null,
+      "part_of": "Outer (superficial) cortex of the node, the B cell zone, just beneath the subcapsular sinus.",
+      "identify": "Round nodule with a pale central germinal center of larger cells and tingible body macrophages, capped by a dark mantle zone of small lymphocytes that is thickest toward the capsule.",
+      "function": "Site of the germinal center reaction after antigen exposure: B cells divide, mutate their antibody genes, switch class, and are selected to become plasma cells and memory B cells.",
+      "description": "A secondary lymphoid nodule is a follicle that has responded to antigen, so it contains a germinal center. It forms in the outer cortex a few days after antigen reaches the node and a B cell, activated at the follicle edge by a helper T cell, moves into the follicle and starts dividing. The pale germinal center is surrounded by a dark mantle zone of small resting naive B cells that were pushed aside, giving a two-tone nodule easy to spot at low power.\n\nThe germinal center has a dark zone, packed with large dividing centroblasts, and a light zone, where smaller centrocytes with cleaved nuclei test their newly mutated antibodies against antigen held on follicular dendritic cells. T follicular helper cells in the light zone give survival signals to the best binders, and tingible body macrophages engulf the many B cells that die by apoptosis. Survivors leave as plasma cells, which go to the medullary cords or bone marrow, or as memory B cells. Many large secondary nodules mark reactive follicular hyperplasia, as in a node draining an infection."
     }
   ],
   "pathology": [

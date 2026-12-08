@@ -6,7 +6,10 @@
 window.CHECK = (() => {
   const Q = new URLSearchParams(location.search);
   const on = Q.get('task') === 'check';
-  const C = { k: 0, items: [], slides: null, fix: false, issues: new Set(), redrawn: false, msg: '', end: false, ex: 0 };
+  const C = { k: 0, items: [], slides: null, fix: false, issues: new Set(), redrawn: false, msg: '', end: false, ex: 0, words: false };
+  // the wording students see, editable right in the check (Dr. Maykovich, Dec 8, 2026)
+  const WORDS = [['part_of', 'Part of'], ['identify', 'How to recognize it (the "Look for" text)'], ['function', 'What it does'],
+    ['description', 'More about it: what it is and what cells are in it (longer; students open it with a click)'], ['pathology_because', 'This is pathology because... (only for pathology)']];
   const VERD = { ok: 'Looks right', fix: 'Needs a fix', unsure: 'Not sure', found: 'Found and drawn', absent: 'Not on this slide' };
   const ISSUES = [['wrong', 'This is not that structure'], ['edge', 'The line does not follow its edge'],
     ['text', 'The "Look for" text is wrong'], ['better', 'There is a clearer example elsewhere'], ['other', 'Something else']];
@@ -46,7 +49,12 @@ window.CHECK = (() => {
       .ck ul.list .st.ok{background:#2563c9;border-color:#2563c9;color:#fff}.ck ul.list .st.fix{background:#fff4d6;border-color:#c27c0e;color:#7a4b00}
       .ck ul.list .st.unsure{background:#efe7fb;border-color:#7a52c7;color:#4b2d8a}
       .ck .foot{margin-top:14px;font-size:12.5px;color:#555}.ck .foot a{color:inherit}
-      .ck .how{font-size:12.5px;color:#444;margin:0 0 10px}</style>`);
+      .ck .how{font-size:12.5px;color:#444;margin:0 0 10px}
+      .ck .words{border:2px solid #2563c9;border-radius:8px;padding:10px;margin:0 0 10px;background:#f5f8fe}
+      .ck .words label{display:block;font-weight:600;margin:6px 0 2px}.ck .words textarea{min-height:52px;font-weight:400}
+      .ck .words textarea[data-w=description]{min-height:140px}
+      .ck .student{font-size:13px;margin:0 0 10px}.ck .student dt{font-weight:700;margin-top:4px}.ck .student dd{margin:0 0 0 0}
+      .ck details.more summary{cursor:pointer;font-weight:600}.ck details.more p{white-space:pre-line;margin:4px 0}</style>`);
   }
 
   // called from init(), before the first renderPage: take over the right-hand panel
@@ -87,7 +95,7 @@ window.CHECK = (() => {
 
   // show structure C.k alone on the slide, zoomed to it
   function show(){
-    C.fix = false; C.issues = new Set(); C.redrawn = false; C.ex = 0; C.finding = false;
+    C.fix = false; C.issues = new Set(); C.redrawn = false; C.ex = 0; C.finding = false; C.words = false;
     labelsOn.clear(); markersOn.clear();
     if (C.end || !C.items.length) { sel = null; render(); if (osd) { osd.viewport.goHome(); update(); } return; }
     const i = C.items[C.k], c = R[i].check;
@@ -115,10 +123,11 @@ window.CHECK = (() => {
       <p class="how">Structure ${C.k + 1} of ${C.items.length} on this slide (${done} answered). Only this structure is drawn on the slide. Pan and zoom as you like.</p>
       ${n > 1 ? `<div class="exn">Marked in ${n} places. <button class="btn" data-exs="-1" aria-label="Previous place">&lsaquo;</button>Place ${selEx + 1} of ${n}<button class="btn" data-exs="1" aria-label="Next place">&rsaquo;</button></div>` : ''}
       <div class="look"><b>Look for:</b> ${r.identify ? E(r.identify) : '<i>No description written yet.</i>'}${size ? `<div class="note">Size of this mark: ${size}</div>` : ''}</div>
+      ${wordsHTML(r)}
       <b>Please check three things:</b>
       <ol class="qs"><li>Is the marked tissue really <b>${E(r.label)}</b>?</li>
         <li>Does the line follow its edge (not loose around it, not cutting into its neighbors)?${n > 1 ? ' Check every place.' : ''}</li>
-        <li>Is the <b>Look for</b> text above right for a student?</li></ol>
+        <li>Is the text a student reads (above) right? Change any wording with <b>Edit the wording</b>.</li></ol>
       ${c.verdict ? `<p class="note">Answered before: <b>${VERD[c.verdict]}</b>${c.by ? ' by ' + E(c.by) : ''}${c.note ? ', "' + E(c.note) + '"' : ''}. Answering again replaces it.</p>` : ''}
       <div class="verd"><button data-v="ok">All three are right</button><button data-v="fix" class="${C.fix ? 'on' : ''}">Something needs a fix</button><button data-v="unsure">Not sure</button></div>
       ${C.fix ? fixHTML(r) : ''}
@@ -127,6 +136,30 @@ window.CHECK = (() => {
       ${listHTML()}
       ${foot()}</div>`;
     wire(b);
+  }
+  // what a student reads for this structure, plus an editor for every field of it
+  function wordsHTML(r){
+    if (C.words) return `<div class="words"><b>Edit the wording students see for ${E(r.label)}</b>
+      ${WORDS.map(([k, t]) => `<label>${t}<textarea data-w="${k}">${E(r[k] || '')}</textarea></label>`).join('')}
+      <label style="display:flex;gap:6px;align-items:center;font-weight:600"><input type="checkbox" data-w-path ${r.kind === 'pathology' ? 'checked' : ''}>This structure is pathology (it is labeled as pathology on the slide)</label>
+      <div class="navrow" style="justify-content:flex-start"><button class="big" data-words-save>Save wording</button><button class="btn" data-words-cancel>Cancel</button></div></div>`;
+    const dl = [['Part of', r.part_of], ['What it does', r.function]].filter(x => x[1]).map(([t, v]) => `<dt>${t}</dt><dd>${E(v)}</dd>`).join('');
+    return `<div class="student">${r.kind === 'pathology' ? `<p><b>Labeled as pathology:</b> ${r.pathology_because ? 'this is pathology because ' + E(r.pathology_because) : '<i>no reason written yet</i>'}</p>` : ''}
+      ${dl ? `<dl>${dl}</dl>` : ''}
+      ${r.description ? `<details class="more"><summary>More about it (students click to open)</summary><p>${E(r.description)}</p></details>` : '<p class="note">No longer "More about it" description yet.</p>'}
+      <button class="btn" data-words>Edit the wording</button></div>`;
+  }
+  async function saveWords(b){
+    const r = R[C.items[C.k]], prev = JSON.stringify(r), changed = [];
+    b.querySelectorAll('[data-w]').forEach(t => { const k = t.dataset.w, v = clean(t.value);
+      if ((r[k] || '') === v) return; changed.push(k); if (v) r[k] = v; else if (['description', 'pathology_because'].includes(k)) delete r[k]; else r[k] = ''; });
+    const pc = b.querySelector('[data-w-path]');
+    if (pc && pc.checked !== (r.kind === 'pathology')) { changed.push('kind'); if (pc.checked) r.kind = 'pathology'; else delete r.kind; }
+    if (!changed.length) { C.words = false; C.msg = 'No wording changed.'; render(); return; }
+    C.msg = 'Saving...'; render();
+    try { const m = await persist(`Faculty wording: ${r.label} (${changed.join(', ')})`);
+      C.words = false; C.msg = m || `Saved the new wording for ${r.label}.`; if (typeof buildTags === 'function') buildTags(); render(); }
+    catch (e) { Object.keys(r).forEach(k => delete r[k]); Object.assign(r, JSON.parse(prev)); C.msg = '!Not saved: ' + e.message; render(); }
   }
   const foot = () => `<div class="foot">Answers save to the database as you go. <a href="#" data-full>Open the full editor</a> to change anything else on this slide.</div>`;
   function findHTML(){
@@ -202,6 +235,9 @@ window.CHECK = (() => {
     b.querySelectorAll('[data-full]').forEach(x => x.onclick = e => { e.preventDefault(); const u = new URL(location.href); u.searchParams.delete('task'); u.searchParams.set('mode', 'edit'); location.href = u.toString(); });
     b.querySelectorAll('[data-teach]').forEach(x => x.onclick = () => { D.review = Object.assign({}, D.review, { teach: x.dataset.teach }); render(); });
     const rv = b.querySelector('[data-review]'); if (rv) rv.onclick = saveReview;
+    b.querySelectorAll('[data-words]').forEach(x => x.onclick = () => { keepNote(b); C.words = true; C.msg = ''; render(); });
+    b.querySelectorAll('[data-words-cancel]').forEach(x => x.onclick = () => { C.words = false; render(); });
+    b.querySelectorAll('[data-words-save]').forEach(x => x.onclick = () => saveWords(b));
   }
   let noteDraft = null;
   const keepNote = b => { const t = b.querySelector('[data-note]'); if (t) noteDraft = t.value; };

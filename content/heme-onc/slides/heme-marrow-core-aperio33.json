@@ -45,7 +45,8 @@
         }
       ],
       "confidence": "Claude, high",
-      "source_note": "Low power, overview"
+      "source_note": "Low power, overview",
+      "description": "A bone trabecula is one of the thin struts of spongy (cancellous) bone that form a three dimensional lattice inside the ends of long bones, the vertebrae, the pelvis and other flat bones. On a marrow core biopsy, usually taken from the posterior iliac crest, the trabeculae are the bright pink, smooth bands crossing the section. They are made of lamellar bone: layers of mineralized type I collagen with osteocytes trapped in small spaces (lacunae) and linked by tiny canals (canaliculi). Unlike compact bone, trabeculae usually lack central Haversian canals because they are thin enough to be nourished from the marrow around them.\n\nThe surfaces of the trabeculae are covered by endosteum, a thin layer of flattened bone lining cells, plus active osteoblasts where bone is being formed and osteoclasts where it is being resorbed. This surface is part of the stem cell niche, and early granulocyte precursors tend to sit next to it. Trabeculae appear thinned and sparse in osteoporosis, and thickened and irregular in disorders of bone remodeling such as Paget disease."
     },
     {
       "id": "hematopoietic-marrow",
@@ -71,7 +72,8 @@
         }
       ],
       "confidence": "Claude, high",
-      "source_note": "Low power, overview"
+      "source_note": "Low power, overview",
+      "description": "Hematopoietic (red) marrow is the active blood-forming tissue that fills the spaces between bone trabeculae. It is a mix of developing cells from every line: granulocyte precursors (the most numerous), erythroid precursors in small clusters, scattered megakaryocytes, and smaller numbers of lymphocytes, plasma cells, monocytes and mast cells. These cells sit in a stroma of reticular cells and reticular fibers, adipocytes, macrophages and a rich network of thin-walled sinusoids, all fed by nutrient arteries.\n\nIn a child almost all marrow is red, but from late childhood on it is gradually replaced by fatty yellow marrow, first in the long bones, so that in adults red marrow persists mainly in the axial skeleton and the ends of the femur and humerus. On a core biopsy, cellularity is estimated as the percentage of the marrow space occupied by blood-forming cells rather than fat, roughly 100 minus age. A core is needed to judge cellularity and architecture, which an aspirate cannot show. Too few cells suggests aplastic anemia; packed marrow with no fat suggests leukemia or another neoplasm."
     },
     {
       "id": "adipocyte",
@@ -283,7 +285,8 @@
       "function": "Fills the space that blood-forming cells are not using and adds to the marrow microenvironment. More fat means less cellular marrow.",
       "examples": [],
       "confidence": "Claude, high",
-      "source_note": "Seen at full resolution"
+      "source_note": "Seen at full resolution",
+      "description": "Marrow adipocytes are the fat cells of the marrow stroma. Each one is a single large cell filled almost entirely by one lipid droplet, with the nucleus and cytoplasm squeezed into a thin rim at the edge. Routine processing dissolves the fat, so in an H&E section each adipocyte looks like a round, empty white space outlined by a thin pink membrane, sometimes with a flattened nucleus at one side. They are derived from the same mesenchymal stromal cells that give rise to osteoblasts and reticular cells.\n\nMarrow fat increases with age as red marrow gives way to yellow marrow, and adipocytes fill the space not used by blood-forming cells; their proportion is the main measure of cellularity. They are not just passive filler: they release fatty acids and signaling molecules that can influence nearby blood-forming cells and bone, and their numbers rise when the marrow is injured. After chemotherapy or radiation, or in aplastic anemia, the marrow can become almost entirely fat. When marrow fat itself breaks down in starvation, it is replaced by a pale gelatinous material (serous atrophy)."
     },
     {
       "id": "megakaryocyte",
@@ -904,7 +907,8 @@
         }
       ],
       "confidence": "Claude, medium",
-      "source_note": "Seen at full resolution"
+      "source_note": "Seen at full resolution",
+      "description": "In a marrow core section, the megakaryocyte is the largest cell and the easiest to find. It has abundant pink, slightly granular cytoplasm and one large, dark, lobulated nucleus, the result of repeated DNA copying without cell division (endomitosis). In a section the plane of cut may pass through only part of the cell, so some megakaryocytes look smaller or show only a few nuclear lobes, which is normal.\n\nMegakaryocytes are scattered singly through the marrow, usually two to four per high power field, and lie close to sinusoids. That position lets them push long proplatelet extensions through the sinusoid wall into the blood, where they fragment into platelets. A section, unlike an aspirate, shows how megakaryocytes are distributed: normal ones are spread out, while tight clusters of large, atypical megakaryocytes with bulbous or hyperlobated nuclei are a hallmark of myeloproliferative neoplasms such as essential thrombocythemia and primary myelofibrosis. Megakaryocytes increase when platelets are destroyed in the blood, as in immune thrombocytopenia, and decrease in marrow failure."
     },
     {
       "id": "sinusoid",
@@ -916,7 +920,8 @@
       "function": "Lets newly made cells into the blood: mature cells squeeze across the thin wall, and megakaryocytes push platelets through it.",
       "examples": [],
       "confidence": "please find one",
-      "source_note": "Not placed: no clearly open sinusoid found in the areas Claude checked."
+      "source_note": "Not placed: no clearly open sinusoid found in the areas Claude checked.",
+      "description": "Marrow sinusoids are wide, thin-walled blood vessels that form a network through the hematopoietic tissue. They receive blood from small arterioles branching off the nutrient artery, then drain into a central venous sinus and out of the bone. Their wall is a single layer of flat endothelial cells with a thin, discontinuous basement membrane, partly covered on the outside by adventitial reticular cells. In section they look like open channels filled with red cells, running between cords of blood-forming cells.\n\nSinusoids are the exit route for new blood cells. Mature cells squeeze through temporary pores that open through the endothelial cells themselves; immature cells are held back because they are larger and less flexible and stick to the stroma. Megakaryocytes sit against the sinusoid wall and push proplatelets into the lumen. The endothelial and perivascular cells around sinusoids also form part of the stem cell niche, making signals such as CXCL12 and stem cell factor. When the marrow is infiltrated by tumor or fibrosis, this barrier fails and immature cells leak into the blood, giving a leukoerythroblastic picture."
     },
     {
       "id": "paratrabecular-myeloid",
@@ -928,7 +933,8 @@
       "function": "Shows the normal layout: granulopoiesis starts near bone and matures toward the sinusoids.",
       "examples": [],
       "confidence": "please find one",
-      "source_note": "Not placed."
+      "source_note": "Not placed.",
+      "description": "This region shows the normal arrangement of granulocyte development in a marrow section. The earliest myeloid cells, myeloblasts and promyelocytes, tend to lie in a layer one or two cells thick directly against the bone trabeculae (the paratrabecular zone). Moving away from the bone toward the center of the marrow space, the cells become progressively more mature: myelocytes, metamyelocytes, bands and segmented neutrophils, which are close to the sinusoids where they will be released. Erythroid islands and megakaryocytes, by contrast, sit mainly in the central part of the space near sinusoids.\n\nThis layout reflects the niche: the endosteal surface and nearby stromal cells provide signals that support early myeloid precursors. Recognizing it helps judge whether marrow architecture is normal. In some disorders it is disturbed: in myelodysplastic syndromes, clusters of immature myeloid cells can appear in the center of the space, away from bone, a finding called abnormal localization of immature precursors. Some lymphomas also tend to collect along the trabeculae, so paratrabecular aggregates of lymphocytes, as in follicular lymphoma, are a different and abnormal finding."
     },
     {
       "id": "osteoblast",
@@ -940,7 +946,8 @@
       "function": "Lay down new bone matrix (osteoid) and help regulate the stem cell niche.",
       "examples": [],
       "confidence": "please find one",
-      "source_note": "Not placed."
+      "source_note": "Not placed.",
+      "description": "Osteoblasts are the bone-forming cells. They line trabecular surfaces where new bone is being laid down, forming a row of plump, cuboidal to columnar cells. Each has a round nucleus pushed to the side away from the bone and abundant blue (basophilic) cytoplasm, rich in rough endoplasmic reticulum, with a pale Golgi zone beside the nucleus. They arise from mesenchymal stromal cells under the control of transcription factors such as RUNX2. Resting bone surfaces are covered instead by flat bone lining cells.\n\nOsteoblasts secrete osteoid, the unmineralized matrix made mostly of type I collagen, and then help mineralize it with calcium phosphate (hydroxyapatite). Some become trapped in the matrix they make and turn into osteocytes. Osteoblasts also control bone breakdown by making RANKL, which activates osteoclasts, and osteoprotegerin, which blocks it. In the marrow they contribute to the endosteal stem cell niche. Osteoblasts are prominent in a child's marrow, in healing bone, and in Paget disease; their alkaline phosphatase release raises the blood level of that enzyme."
     },
     {
       "id": "osteoclast",
@@ -952,7 +959,8 @@
       "function": "Resorbs bone. Its multiple separate nuclei are the clue that tells it apart from a megakaryocyte.",
       "examples": [],
       "confidence": "please find one",
-      "source_note": "Not placed."
+      "source_note": "Not placed.",
+      "description": "Osteoclasts are the bone-resorbing cells. They are large, 50 micrometers or more, with many separate nuclei (often 5 to 50) and pink, foamy cytoplasm full of mitochondria and lysosomes. They form by fusion of precursors from the monocyte-macrophage line, driven by M-CSF and RANKL. An active osteoclast sits in a shallow pit it has dug on the bone surface, called a Howship lacuna. Where it contacts the bone it forms a sealing zone and a ruffled border, a folded membrane that pumps acid and secretes enzymes such as cathepsin K into the space beneath it.\n\nThe acid dissolves the mineral and the enzymes digest the collagen, releasing calcium and phosphate into the blood. Osteoclast activity is stimulated by parathyroid hormone (indirectly, through osteoblast RANKL) and inhibited by calcitonin and drugs such as bisphosphonates and denosumab. In a marrow section, look for multiple distinct nuclei and a position against bone to tell an osteoclast from a megakaryocyte. Defective osteoclasts cause osteopetrosis, where dense bone crowds out the marrow and causes anemia."
     },
     {
       "id": "edge-soft-tissue",
@@ -969,7 +977,8 @@
       "function": "Shows where the core begins; it is not counted when judging cellularity.",
       "examples": [],
       "confidence": "Claude, low",
-      "source_note": "Is this periosteum, muscle or other soft tissue?"
+      "source_note": "Is this periosteum, muscle or other soft tissue?",
+      "description": "This region is not bone marrow. It is a strip of soft tissue at the end of the core, made of the fibrous connective tissue and periosteum the biopsy needle passed through on its way into the bone. It consists mainly of dense, wavy pink collagen bundles with scattered flattened fibroblast nuclei, sometimes with a little skeletal muscle, fat or small blood vessels. It contains no blood-forming cells.\n\nIt matters only for reading the biopsy correctly. The pathologist identifies where the true marrow begins and excludes this tissue when estimating cellularity and looking for abnormal cells. Below the periosteum, the outer few millimeters of marrow just inside the cortex are normally less cellular than deeper marrow, especially in older adults, so a core made up mostly of this edge zone can falsely suggest an empty marrow. That is why a good diagnostic core should be at least 1.5 to 2 centimeters long. Recognizing this tissue is a skill in judging whether a sample is adequate."
     },
     {
       "id": "blood-clot",
@@ -986,7 +995,8 @@
       "function": "Shows blood pulled in with the biopsy. It is not marrow and is left out of the read.",
       "examples": [],
       "confidence": "Claude, low",
-      "source_note": "Is this blood or something else?"
+      "source_note": "Is this blood or something else?",
+      "description": "This region is not marrow tissue. It is peripheral blood, and possibly some aspirated marrow blood, that was drawn into the needle along with the core and clotted at one end. It appears as a bright red mass of tightly packed red cells with no architecture, often with strands of pink fibrin and scattered white cells caught in it. It contains no bone trabeculae, fat cells or organized hematopoietic tissue.\n\nIt is a collection artifact, not a finding about the patient's marrow. The pathologist leaves it out when judging cellularity, cell lines and architecture, because counting it would underestimate how cellular the marrow is and would mix in circulating cells. Separately from the core, the laboratory may make a clot section on purpose from aspirated marrow blood, which can contain marrow particles and is useful, but a blood clot at the end of a core like this one is simply blood. Learning to separate real marrow from blood, fibrous tissue and crush artifact is an important part of reading any biopsy."
     }
   ],
   "pathology": [],

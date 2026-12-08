@@ -130,14 +130,14 @@ function aeSetTool(t, opt = {}){
   const a = AE.anno; if (!a) return;
   if (t === 'ellipse' && !AE.tools) t = 'rect';
   if (t !== 'select' && sel == null) return askStructure(t);
-  if (tracing && t !== 'pen') { tracing = null; $('osd').classList.remove('tracing'); }
+  if (tracing && t !== 'pen') { tracing = null; $('osd').classList.remove('tracing'); traceUI(); }
   tool = t; AE.replace = (t === 'poly' || t === 'pen') && !!opt.replace;
   document.querySelectorAll('#tools [data-tool]').forEach(b => b.classList.toggle('on', b.dataset.tool === t));
   if (t === 'select') { AE.drawTool = null; a.setDrawingEnabled(false); try { a.cancelDrawing(); } catch {} return; }
   if (t === 'pen') {   // freehand: Annotorious has no freehand tool, so the pen uses the editor's own marker tracing (finishTrace)
     AE.drawTool = null; a.setDrawingEnabled(false); try { a.cancelDrawing(); } catch {} a.cancelSelected();
-    traceNew = !AE.replace || !exs(R[sel]).length; tracing = []; stroke = null; $('osd').classList.add('tracing'); drawOutline();
-    return setSt(`Pen: drag around "${R[sel].label}" like a marker; it closes itself when you let go${AE.replace ? ' (replaces this example)' : ''}. Shift+drag pans, Esc stops.`); }
+    traceNew = !AE.replace || !exs(R[sel]).length; tracing = []; traceHist = []; stroke = null; $('osd').classList.add('tracing'); drawOutline();
+    return setSt(`Pen: drag around "${R[sel].label}" like a marker; ${penClose ? 'it closes itself when you let go' : 'lift, zoom or move, and keep going; Enter finishes'}${AE.replace ? ' (replaces this example)' : ''}. Shift+drag pans, Esc stops.`); }
   AE.drawTool = AE_TOOL[t]; a.cancelSelected(); a.setDrawingMode(t === 'poly' ? 'click' : 'drag'); a.setDrawingTool(AE.drawTool); a.setDrawingEnabled(true);
   const tip = { rect: 'Rectangle: drag a box over it', ellipse: 'Ellipse: drag over it (Shift for a circle)',
     arrow: 'Arrow: drag a small box on the spot the arrow points at, then set its direction in the form',

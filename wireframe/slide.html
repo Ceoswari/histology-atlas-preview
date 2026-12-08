@@ -83,6 +83,12 @@
   #ebox .n{left:calc(50% - 6px);top:-7px;cursor:ns-resize} #ebox .s{left:calc(50% - 6px);bottom:-7px;cursor:ns-resize}
   #ebox .w{top:calc(50% - 6px);left:-7px;cursor:ew-resize} #ebox .e{top:calc(50% - 6px);right:-7px;cursor:ew-resize}
   .tracing .openseadragon-canvas{cursor:crosshair!important}
+  #traceBar{position:fixed;left:50%;top:76px;transform:translateX(-50%);z-index:61;display:flex;flex-wrap:wrap;align-items:center;gap:8px;max-width:760px;background:#fff;border:2px solid #1F2B33;border-radius:10px;padding:8px 12px;font:13.5px/1.4 system-ui;box-shadow:0 4px 18px rgba(0,0,0,.2)}
+  #traceBar[hidden]{display:none}
+  #traceBar label{display:flex;align-items:center;gap:6px;font-weight:600;cursor:pointer}
+  #traceBar button{font:600 13px system-ui;padding:5px 10px;border-radius:7px;border:1.5px solid #1F2B33;background:#fff;cursor:pointer}
+  #traceBar button[data-tb=finish]{background:#2563c9;border-color:#2563c9;color:#fff}
+  #traceBar .hint{flex-basis:100%;font-size:12.5px;color:#444}
   #classicNote{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:60;max-width:620px;background:#fff8e6;border:1px solid #d9a400;border-radius:8px;padding:10px 14px;font-size:13.5px;line-height:1.45;box-shadow:0 4px 18px rgba(0,0,0,.18)}
 #classicNote button{margin-left:8px;font:inherit;padding:2px 10px;border-radius:5px;border:1px solid #b88a00;background:#fff;cursor:pointer}
 #askS{position:absolute;left:56px;top:12px;z-index:12;background:#fff;border:1.5px solid #222;padding:10px 12px;width:270px;font-size:13px;box-shadow:0 4px 18px rgba(0,0,0,.25)}
@@ -174,6 +180,11 @@
   .exnav button{border:1.5px solid #222;background:#fff;font:inherit;padding:0 8px;cursor:pointer}
   .detail{border:1.5px solid #222;background:#f6f6f6;padding:6px 8px;margin:4px 0 6px}
   .detail dt{font-weight:700;font-size:12px;margin-top:4px}
+  details.more{border:1.5px solid #222;background:#fff;padding:4px 8px;margin:0 0 6px}
+  details.more summary{cursor:pointer;font-weight:700;font-size:13px}
+  details.more p{margin:6px 0 2px;font-size:13.5px;line-height:1.5;white-space:pre-line}
+  .pathbox{border:2px solid #b07400;background:#fff6e0;padding:6px 8px;margin:4px 0 6px;font-size:13.5px}
+  .pathbox b.pt{display:inline-block;background:#1F2B33;color:#fff;border-radius:4px;padding:0 6px;margin-right:6px;font-size:12px;letter-spacing:.03em}
   .detail dd{margin:0;color:#555;font-size:13px}
   .empty{font-style:italic;color:#888}
   .pager{display:flex;gap:4px;justify-content:center;padding:8px;border-top:2px solid #222;flex-wrap:wrap}
@@ -468,7 +479,7 @@ function markerSVG(ex, c, ghost){
 }
 function drawOutline(){
   const g = $('outlines'); g.innerHTML = '';
-  if (tracing && osd) { drawTrace(g); return; }
+  traceUI(); if (tracing && osd) { drawTrace(g); return; }
   if (!osd) return; let h = rubberSVG(); const own = ex => !ANNO() || ex.marker === 'arrow' || ex.marker === 'line';   // with Annotorious, only arrows and lines are ours
   if (ANNO()) aeFilter();
   R.forEach((r, i) => { if (markersOn.has(r.id)) exs(r).forEach((ex, j) => { if (!(i === sel && j === selEx) && own(ex)) h += Style.mk(i, ex, false); }); });
@@ -499,12 +510,17 @@ function detailHTML(r){
   const up = R.find(p => p.id === r.parent), n = exs(r).length;
   const nav = n > 1 ? `<div class="exnav"><button data-ex="-1" title="Previous example on this slide (Shift+V)">&lsaquo;</button><span>Example ${selEx+1} of ${n}</span><button data-ex="1" title="Next example on this slide (V)">&rsaquo;</button></div>` : '';
   if (editMode) return nav + editFormHTML(r);
-  return nav + (window.Nested ? Nested.upHTML(r) : '') + `<dl class="detail"><dt>Part of</dt><dd>${text(r.part_of, up ? up.label + ' (from the nesting). Write-up goes here.' : 'Write-up goes here.')}</dd>
+  return nav + (window.Nested ? Nested.upHTML(r) : '') + pathHTML(r) + `<dl class="detail"><dt>Part of</dt><dd>${text(r.part_of, up ? up.label + ' (from the nesting). Write-up goes here.' : 'Write-up goes here.')}</dd>
     <dt>How to recognize it</dt><dd>${text(r.identify, 'Write-up goes here.')}</dd>
     <dt>What it does</dt><dd>${text(r.function, 'Write-up goes here.')}</dd>
     ${osd && spotSize(exs(r)[selEx]) ? `<dt>Size on this slide</dt><dd>${spotSize(exs(r)[selEx])}</dd>` : ''}
-    ${r.lookalikes && r.lookalikes.length ? `<dt>Looks like</dt><dd>${r.lookalikes.join(', ')}</dd>` : ''}</dl>`;
+    ${r.lookalikes && r.lookalikes.length ? `<dt>Looks like</dt><dd>${r.lookalikes.join(', ')}</dd>` : ''}</dl>` + moreHTML(r);
 }
+// Dr. Maykovich, Dec 8, 2026: a longer textbook-style description behind a click, and pathology pointed out with its reason
+const isPath = r => r && r.kind === 'pathology';
+function pathHTML(r){ return isPath(r) ? `<div class="pathbox"><b class="pt">PATHOLOGY</b>This is pathology because ${r.pathology_because ? esc(r.pathology_because).replace(/^this is pathology because\s*/i, '') : '<span class="empty">reason goes here</span>'}</div>` : ''; }
+function moreHTML(r){ return r.description ? `<details class="more"><summary>More about ${esc(r.label.toLowerCase())}: what it is and what cells are in it</summary><p>${esc(r.description)}</p></details>` : ''; }
+const OPT_KEYS = new Set(['description', 'kind', 'pathology_because']);   // optional: dropped from the file when emptied
 function renderPage(){
   const b = $('pageBody'), P = D.pathology || [];
   const pages = [`${D.title.split(',')[0]} (${(D.stain||'').split(' ')[0]})`, `Pathology (${P.length})`, `Other stains (${(D.stains||[]).length})`];
@@ -694,7 +710,7 @@ document.addEventListener('keydown', e => {
     l: () => allToggle('labels'), a: () => allToggle('both'), o: () => allToggle('markers'), r: () => setRuler(!rulerOn),
     m: () => $('cover').click(), '?': () => $('keysBtn').click(), v: () => stepEx(e.shiftKey ? -1 : 1),
     Enter: () => { if (tracing) finishTrace(); },
-    Escape: () => { if (tracing) { tracing = null; traceOpen = false; $('osd').classList.remove('tracing'); drawOutline(); setSt('Tracing cancelled'); if (window.CHECK && CHECK.on) CHECK.traced(null); } else if (!$('keys').hidden) $('keys').hidden = true; else if (rA) { rA = rB = null; drawRuler(); } else setRuler(false); }
+    Escape: () => { if (tracing) { cancelTrace(); } else if (!$('keys').hidden) $('keys').hidden = true; else if (rA) { rA = rB = null; drawRuler(); } else setRuler(false); }
   };
   if (keys[k]) { e.preventDefault(); e.stopPropagation(); keys[k](); }
 }, true);
@@ -704,6 +720,26 @@ document.addEventListener('keydown', e => {
 const EDKEY = 'histo-edit-' + SID;
 const ANNO = () => !!(editMode && window.AE && AE.anno);           // Annotorious engine is live (edit mode, not &engine=classic)
 let traceOpen = false;   // tracing an open line instead of a closed outline
+// Pen: finish when the pen lifts (default), or keep the drawing open so faculty can lift, zoom or move, and carry on (Dr. Maykovich, Dec 8, 2026)
+let penClose = (() => { try { return localStorage.getItem('histo-pen-close') !== '0'; } catch { return true; } })(), traceHist = [];
+function traceUI(){
+  let b = document.getElementById('traceBar');
+  if (!tracing) { if (b) b.hidden = true; return; }
+  if (!b) { b = document.createElement('div'); b.id = 'traceBar'; document.body.append(b);
+    b.addEventListener('click', e => { const k = e.target.dataset && e.target.dataset.tb; if (!k) return;
+      if (k === 'finish') finishTrace(); else if (k === 'undo') { tracing = traceHist.length ? traceHist.pop() : []; drawOutline(); }
+      else if (k === 'cancel') cancelTrace(); });
+    b.addEventListener('change', e => { if (e.target.dataset.tb !== 'close') return; penClose = e.target.checked;
+      try { localStorage.setItem('histo-pen-close', penClose ? '1' : '0'); } catch {} traceUI(); }); }
+  const what = traceOpen ? 'line' : 'outline', n = tracing.length;
+  b.innerHTML = `<label title="Off: lift the pen, zoom or move, and keep drawing"><input type="checkbox" data-tb="close" ${penClose ? 'checked' : ''}>Finish the ${what} when I lift the pen</label>`
+    + (penClose ? '' : `<button data-tb="finish" ${n >= (traceOpen ? 2 : 3) ? '' : 'disabled'}>Finish ${what} (Enter)</button><button data-tb="undo" ${n ? '' : 'disabled'}>Undo last stroke</button>`)
+    + `<button data-tb="cancel">Cancel (Esc)</button>`
+    + `<span class="hint">${penClose ? `Drag around it like a marker; it ${traceOpen ? 'ends' : 'closes itself'} when you let go.` : `Draw a little, lift the pen, scroll to zoom or Shift+drag to move. Your line stays. Start the next stroke near either end to keep going.`}</span>`;
+  const o = $('osd').getBoundingClientRect(); b.style.top = Math.max(8, o.top + 10) + 'px'; b.style.left = (o.left + o.width / 2) + 'px'; b.style.maxWidth = Math.min(760, o.width - 24) + 'px';
+  b.hidden = false;
+}
+function cancelTrace(){ tracing = null; traceOpen = false; traceHist = []; $('osd').classList.remove('tracing'); drawOutline(); traceUI(); setSt('Tracing cancelled'); if (window.CHECK && CHECK.on) CHECK.traced(null); }
 let editMode = new URLSearchParams(location.search).get('mode') === 'edit' || CHECK.on, dirty = false, tracing = null, traceNew = false, stroke = null;
 const esc = v => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
@@ -727,7 +763,7 @@ function markDirty(){ dirty = true; if (sel != null && R[sel]) edited.add(R[sel]
 function saveSection(){
   if (sel == null) return; const r = R[sel], form = document.querySelector('.eform');
   if (form) form.querySelectorAll('[data-f]').forEach(el => { const k = el.dataset.f, v = el.value.trim();
-    if (k === 'parent') { if (v) r.parent = v; else delete r.parent; } else r[k] = v; });
+    if (k === 'parent') { if (v) r.parent = v; else delete r.parent; } else if (OPT_KEYS.has(k) && !v) delete r[k]; else r[k] = v; });
   markDirty(); justSaved = r.id; sel = null; refreshAll(); update();
   const t = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
   setSt(`Saved "${r.label}" at ${t}, in this browser. ${edited.size} edited so far. Download the slide file to share.`);
@@ -741,7 +777,7 @@ function buildViews(){ const v = $('viewSel'), keep = v.value; v.innerHTML = '';
   R.forEach((r,i) => exs(r).length && v.add(new Option(r.label, i))); v.value = keep || -1; }
 function buildTags(){ const T = $('tags'); T.innerHTML = '';
   R.forEach((r,i) => { const E = exs(r); E.forEach((ex, j) => { const t = document.createElement('div'); t.className = 'tag'; t.style.setProperty('--tc', scol(i));
-    t.textContent = E.length > 1 ? `${r.label} ${j+1}` : r.label; t.dataset.i = i; t.dataset.j = j;
+    t.textContent = (r.kind === 'pathology' ? 'Pathology: ' : '') + (E.length > 1 ? `${r.label} ${j+1}` : r.label); t.dataset.i = i; t.dataset.j = j;
     t.onclick = e => { e.stopPropagation(); pick(i, j); }; Style.tag(t, i); T.append(t); }); });
   if (osd) update(); }
 function refreshAll(){ buildViews(); buildTags(); renderPage(); if (ANNO()) aeSync(); }
@@ -782,10 +818,13 @@ $('ebox').addEventListener('pointerdown', e => {
 });
 
 // outline tracing: click points on the slide (you can still drag to pan), double-click or Enter to close, Esc to cancel
-function startTrace(asNew, open){ if (sel == null) return; traceOpen = !!open; if (ANNO() && !open) return aeSetTool('pen', { replace: !asNew && !!exs(R[sel]).length }); traceNew = !!asNew || !exs(R[sel]).length; tracing = []; stroke = null;
+function startTrace(asNew, open){ if (sel == null) return; traceOpen = !!open; if (ANNO() && !open) return aeSetTool('pen', { replace: !asNew && !!exs(R[sel]).length }); traceNew = !!asNew || !exs(R[sel]).length; tracing = []; traceHist = []; stroke = null;
   $('osd').classList.add('tracing'); placeEbox();
-  if (open) return setSt('Line: drag along the edge like a marker and let go, or click points and double-click (or Enter) to finish. Shift+drag pans, Esc cancels.');
-  setSt('Draw: drag like a marker (closes itself when you let go), or click points and click the first point again. Shift+drag pans, Esc cancels.'); }
+  drawOutline();
+  if (open) return setSt(penClose ? 'Line: drag along the edge like a marker and let go, or click points and double-click (or Enter) to finish. Shift+drag pans, Esc cancels.'
+    : 'Line: draw a little, lift, zoom or move, and keep going. Enter or Finish ends it. Shift+drag pans, Esc cancels.');
+  setSt(penClose ? 'Draw: drag like a marker (closes itself when you let go), or click points and click the first point again. Shift+drag pans, Esc cancels.'
+    : 'Draw: draw a little, lift, zoom or move, and keep going from either end. Enter or Finish closes it. Shift+drag pans, Esc cancels.'); }
 function drawTrace(g){
   const pts = tracing.map(([a,b]) => { const p = toScreen(a,b); return p.x + ',' + p.y; }).join(' '), tag = tracing.length >= 3 && !traceOpen ? 'polygon' : 'polyline';
   // the closing edge is always drawn, so it is clear the shape will be a closed loop
@@ -794,7 +833,7 @@ function drawTrace(g){
 }
 function finishTrace(){
   const t = (tracing || []).filter((p, i, a) => i === 0 || Math.hypot(p[0] - a[i-1][0], p[1] - a[i-1][1]) > 1e-4);   // drop double-click duplicates
-  const open = traceOpen; tracing = null; traceOpen = false; $('osd').classList.remove('tracing');
+  const open = traceOpen; tracing = null; traceOpen = false; traceHist = []; $('osd').classList.remove('tracing'); traceUI();
   if (t.length < (open ? 2 : 3)) { setSt(open ? 'A line needs at least 2 points' : 'Outline needs at least 3 points'); update(); return; }
   const r = R[sel], outline = [t.map(([a,b]) => [r4(a), r4(b)])], xs = t.map(p => p[0]), ys = t.map(p => p[1]);
   const box = [Math.min(...xs), Math.min(...ys), Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)].map(r4);   // box hugs the outline
@@ -851,6 +890,9 @@ function editFormHTML(r){
       ${n ? `<button class="btn" data-op="clearOutline"><i data-lucide="x"></i>Clear outline</button><button class="btn" data-op="removeSpot"><i data-lucide="trash-2"></i>Remove this example</button>` : ''}</div>
     <p class="note">${n ? `Example ${selEx + 1} of ${n}${spotSize(so) ? ': ' + spotSize(so) : ''}. Drag the dashed box to move it, the squares to resize, or draw with the tools on the slide.` : 'Not placed on this image yet.'}</p>
     ${f('part_of', 'Part of (text)')}${f('identify', 'How to recognize it')}${f('function', 'What it does')}
+    ${f('description', 'More about it: what it is and what cells are in it (longer, textbook style; students open it with a click)')}
+    <label>Normal or pathology<select data-f="kind"><option value="">Normal structure</option><option value="pathology" ${isPath(r) ? 'selected' : ''}>Pathology (labeled as pathology on the slide)</option></select></label>
+    ${isPath(r) || r.pathology_because ? f('pathology_because', 'This is pathology because...') : ''}
     <div class="savebar"><button class="btn save" data-op="save" title="Save this structure and close it (Cmd+S)"><i data-lucide="check"></i>Save</button>
       <span class="note">Saves in this browser and closes this section.</span>
       <button class="btn" data-op="deleteStructure" style="margin-left:auto"><i data-lucide="trash-2"></i>Delete</button></div></div>`;
@@ -860,8 +902,8 @@ function wireEditForm(b){
   b.querySelectorAll('.eform [data-f]').forEach(el => el.addEventListener('input', () => el.closest('.eform').classList.add('unsaved')));
   b.querySelectorAll('.eform [data-f]').forEach(el => el.onchange = () => { if (sel == null || !document.body.contains(el)) return;   // already saved and closed
     const r = R[sel], k = el.dataset.f, v = el.value.trim();
-    if (k === 'parent') { if (v) r.parent = v; else delete r.parent; } else r[k] = v;
-    markDirty(); if (k === 'label' || k === 'parent' || k === 'color') refreshAll(); });
+    if (k === 'parent') { if (v) r.parent = v; else delete r.parent; } else if (OPT_KEYS.has(k) && !v) delete r[k]; else r[k] = v;
+    markDirty(); if (k === 'label' || k === 'parent' || k === 'color' || k === 'kind') { refreshAll(); if (k === 'kind') renderPage(); } });
   b.querySelectorAll('.eform input.coloris').forEach(el => el.addEventListener('input', () => { if (sel == null) return;
     R[sel].color = el.value; drawOutline(); buildTags(); const ch = document.querySelector(`.chip[data-color="${sel}"]`); if (ch) ch.style.setProperty('--tc', el.value); if (ANNO()) aeRestyle(); }));
   b.querySelectorAll('.eform [data-mk]').forEach(el => el.onclick = () => { const o = spot(R[sel], selEx), m = el.dataset.mk;
@@ -929,7 +971,7 @@ function setTool(t){
   if (!editMode) return;
   if (t !== 'select' && sel == null) return askStructure(t);
   if (ANNO()) return aeSetTool(t);
-  if (tracing && t !== 'pen') { tracing = null; $('osd').classList.remove('tracing'); }
+  if (tracing && t !== 'pen') { tracing = null; $('osd').classList.remove('tracing'); traceUI(); }
   tool = t; document.querySelectorAll('#tools [data-tool]').forEach(b => b.classList.toggle('on', b.dataset.tool === t));
   $('osd').classList.toggle('drawing', t !== 'select' && t !== 'pen');
   const tip = { ellipse: 'Ellipse: drag a box over it (Shift for a circle)', rect: 'Rectangle: drag a box over it (Shift for a square)',
@@ -976,10 +1018,16 @@ function setupEdit(){
   osd.addHandler('canvas-release', () => { if (!drag0) return; drag0 = null; if (rubber && (rubber.moved || tool === 'arrow')) createShape(); rubber = null; drawOutline(); });
   const fr = pos => { const q = osd.viewport.viewerElementToImageCoordinates(pos); return [q.x / W, q.y / H]; };
   osd.addHandler('canvas-drag', e => { if (!tracing || e.shift) return; e.preventDefaultAction = true;
-    if (!stroke) { stroke = { last: e.position }; tracing = [fr(e.position)]; }
+    if (!stroke) { const p = fr(e.position); stroke = { last: e.position };
+      if (penClose || !tracing.length) { traceHist = tracing.length ? [tracing.slice()] : []; tracing = [p]; }
+      else { traceHist.push(tracing.slice());                                  // keep going: join the nearer end of what is already drawn
+        const d = q => Math.hypot(q[0] - p[0], (q[1] - p[1]) * H / W);
+        if (tracing.length > 1 && d(tracing[0]) < d(tracing[tracing.length - 1])) tracing.reverse();
+        tracing.push(p); } }
     if (e.position.distanceTo(stroke.last) >= 4) { tracing.push(fr(e.position)); stroke.last = e.position; drawOutline(); } });
   osd.addHandler('canvas-drag-end', e => { if (tracing && stroke) e.preventDefaultAction = true; });
   osd.addHandler('canvas-release', () => { if (!tracing || !stroke) return; const n = tracing.length; stroke = null;
+    if (!penClose) { drawOutline(); setSt(`Draw: pen lifted (${n} points so far). Zoom or move, then keep drawing, or press Enter to finish.`); return; }
     if (n >= (traceOpen ? 2 : 6)) finishTrace(); else { tracing = []; drawOutline(); setSt('That stroke was too short: drag around the whole structure'); } });
   osd.addHandler('canvas-click', e => { if (!tracing || !e.quick || stroke) return; e.preventDefaultAction = true;
     if (tracing.length >= 3 && !traceOpen) { const f = toScreen(...tracing[0]); if (Math.hypot(f.x - e.position.x, f.y - e.position.y) < 12) { finishTrace(); return; } }

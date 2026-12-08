@@ -436,7 +436,8 @@
         }
       ],
       "confidence": "Claude, medium",
-      "source_note": "Aperio 2 marrow smear, cell 126; Aperio 2 marrow smear, cell 149"
+      "source_note": "Aperio 2 marrow smear, cell 126; Aperio 2 marrow smear, cell 149",
+      "description": "The myeloblast is the earliest cell of the granulocyte line that can be recognized by its looks. It descends from the hematopoietic stem cell through the common myeloid progenitor and the granulocyte-monocyte progenitor, all of which look like nondescript blasts. A myeloblast is 12 to 20 micrometers, with a large round nucleus taking up most of the cell, fine and evenly spread (open) chromatin, and two to five nucleoli. A thin rim of blue cytoplasm, rich in free ribosomes, contains no granules or only a few.\n\nMyeloblasts divide and mature into promyelocytes under the influence of growth factors such as G-CSF and GM-CSF. In a healthy marrow they are under 5 percent of nucleated cells. Blasts above 20 percent of marrow cells define acute myeloid leukemia, and in AML the blasts may contain Auer rods, pink needle-shaped crystals made of fused primary granules. Telling a myeloblast from a lymphoblast or proerythroblast by looks alone can be hard, which is why flow cytometry and special stains like myeloperoxidase are used."
     },
     {
       "id": "promyelocyte",
@@ -853,7 +854,8 @@
         }
       ],
       "confidence": "Claude, medium",
-      "source_note": "Aperio 2 marrow smear, cell 3; Aperio 2 marrow smear, cell 78"
+      "source_note": "Aperio 2 marrow smear, cell 3; Aperio 2 marrow smear, cell 78",
+      "description": "The promyelocyte follows the myeloblast and is often the largest cell of the granulocyte series, up to about 25 micrometers. Its round to oval nucleus has chromatin that is starting to condense, and a nucleolus may still be visible. The defining feature is its cytoplasm, which is blue and packed with large purple-red azurophilic (primary) granules that often lie over the nucleus. A pale area beside the nucleus marks the Golgi apparatus, where the granules are being packaged.\n\nThe primary granules are lysosomes containing myeloperoxidase, elastase, defensins and acid hydrolases. Promyelocytes are the only stage that makes them; at each later division the existing granules are shared among daughter cells, so mature neutrophils have relatively few. Promyelocytes are clinically important because acute promyelocytic leukemia (APL), caused by the t(15;17) PML-RARA fusion, arrests cells at this stage. APL cells release granule contents that trigger disseminated intravascular coagulation, a medical emergency, but the disease responds well to all-trans retinoic acid and arsenic, which force the cells to mature."
     },
     {
       "id": "neutrophilic-myelocyte",
@@ -1270,7 +1272,8 @@
         }
       ],
       "confidence": "Claude, medium",
-      "source_note": "Aperio 2 marrow smear, cell 168; Aperio 2 marrow smear, cell 0"
+      "source_note": "Aperio 2 marrow smear, cell 168; Aperio 2 marrow smear, cell 0",
+      "description": "The myelocyte is the stage at which a granulocyte becomes committed to one type, neutrophil, eosinophil or basophil, because this is when it starts making specific (secondary) granules. A neutrophilic myelocyte is a little smaller than a promyelocyte, with a round to slightly oval, eccentric nucleus with coarser chromatin and no visible nucleolus. Its cytoplasm turns from blue to pale pink-lilac as the fine neutrophil specific granules accumulate, while the older purple primary granules become fewer. A pale Golgi zone next to the nucleus is often seen.\n\nSpecific granules contain lactoferrin, lysozyme, collagenase and components needed for the NADPH oxidase that kills bacteria. The myelocyte is the last stage able to divide, so the marrow's output of neutrophils depends heavily on how many divisions occur up to this point. Myelocytes are one of the most numerous cells on a normal marrow aspirate. In the blood they are abnormal except in severe infection or a leukoerythroblastic picture; many myelocytes and metamyelocytes in blood together with basophilia is a typical finding in chronic myeloid leukemia."
     },
     {
       "id": "neutrophilic-metamyelocyte",
@@ -1891,7 +1894,8 @@
         }
       ],
       "confidence": "Claude, high",
-      "source_note": "Aperio 2 marrow smear, cell 4; Aperio 2 marrow smear, cell 132; Aperio 2 marrow smear, cell 23"
+      "source_note": "Aperio 2 marrow smear, cell 4; Aperio 2 marrow smear, cell 132; Aperio 2 marrow smear, cell 23",
+      "description": "The metamyelocyte is the stage after the myelocyte, and it is defined by the shape of its nucleus. The nucleus is now indented into a kidney or bean shape, and the depth of the indent is less than half the width of the nucleus; if the indent goes deeper and the nucleus becomes a curved band, the cell is a band neutrophil. The chromatin is condensed and dark, and there is no nucleolus. The cytoplasm is pale pink with fine specific granules, similar to a mature neutrophil.\n\nMetamyelocytes cannot divide. From here on, maturation means only condensing and shaping the nucleus and finishing granule content, a process taking a few days. Metamyelocytes, bands and segmented neutrophils together make up the marrow storage pool, a large reserve of nearly ready cells that can be released within hours when infection demands. Metamyelocytes appearing in the blood suggest a strong left shift, as in severe bacterial infection, or marrow infiltration by tumor or fibrosis."
     },
     {
       "id": "band-neutrophil",
@@ -2308,7 +2312,8 @@
         }
       ],
       "confidence": "Claude, high",
-      "source_note": "Aperio 2 marrow smear, cell 21; Aperio 2 marrow smear, cell 105"
+      "source_note": "Aperio 2 marrow smear, cell 21; Aperio 2 marrow smear, cell 105",
+      "description": "The band neutrophil is the stage just before the mature segmented neutrophil. Its nucleus has deepened from the kidney shape of the metamyelocyte into a curved, horseshoe or C-shaped band of roughly even width, but it has not yet been pinched into separate lobes by thin chromatin strands. The chromatin is dense, and the cytoplasm is pale pink with fine specific granules, the same as a mature neutrophil.\n\nIn the marrow, bands are part of the storage pool along with metamyelocytes and segmented neutrophils, waiting to be released. The marrow holds many times more neutrophils in this pool than circulate at any time. Under stress from bacterial infection, cytokines such as G-CSF and IL-1 release cells from this pool early, so bands rise in the blood (a left shift). Bands are able to leave vessels and engulf microbes, so they are functional cells, only slightly less effective than segmented neutrophils."
     },
     {
       "id": "segmented-neutrophil",
@@ -2520,7 +2525,8 @@
       "function": "Mature neutrophils wait in the marrow storage pool and are released into blood when infection calls for them.",
       "examples": [],
       "confidence": "Claude, medium",
-      "source_note": "Aperio 2 marrow smear, cell 69"
+      "source_note": "Aperio 2 marrow smear, cell 69",
+      "description": "The segmented neutrophil is the mature end stage of the neutrophil line, here seen still in the marrow. Its nucleus is divided into 3 to 5 lobes joined by thin strands of chromatin, and its pale pink cytoplasm contains fine specific granules plus a smaller number of primary granules. It looks the same as the neutrophil on a blood smear, because it is the same cell, captured before release.\n\nAfter the last division at the myelocyte stage, a neutrophil spends about 5 to 7 days maturing and waiting in the marrow storage pool. Mature neutrophils leave the marrow by crossing the thin wall of the marrow sinusoids into the blood, a step controlled by chemokines and G-CSF; the chemokine receptor CXCR4 holds them back, and its signaling is lowered to let them go. Old neutrophils return to the marrow, spleen and liver to be removed by macrophages. In a normal marrow, the myeloid to erythroid ratio is about 2 to 4 to 1, and maturing granulocytes like these make up much of the myeloid count."
     },
     {
       "id": "eosinophilic-myelocyte",
@@ -2732,7 +2738,8 @@
       "function": "Precursor of the eosinophil; the same stages as the neutrophil line, but the specific granules are the eosinophil kind.",
       "examples": [],
       "confidence": "Claude, high",
-      "source_note": "Aperio 2 marrow smear, cell 19"
+      "source_note": "Aperio 2 marrow smear, cell 19",
+      "description": "The eosinophilic myelocyte is the eosinophil counterpart of the neutrophilic myelocyte. It is the stage at which a developing granulocyte commits to the eosinophil line by beginning to make eosinophil specific granules. It has a round, slightly eccentric nucleus with coarser chromatin and no nucleolus, and its cytoplasm is filled with large, round, orange-red specific granules. Some immature granules stain darker, blue-purple, so a mix of colors is typical at this stage.\n\nEosinophil specific granules contain major basic protein in a crystalline core, plus eosinophil peroxidase, eosinophil cationic protein and eosinophil-derived neurotoxin. The eosinophil line follows the same stages as the neutrophil line, myeloblast, promyelocyte, myelocyte, metamyelocyte, band and mature cell, and its growth is driven mainly by IL-5, with help from IL-3 and GM-CSF. Eosinophil precursors are normally a small fraction of marrow cells. Their numbers rise in allergic disease, parasitic infection, and some neoplasms; in some myeloid neoplasms abnormal eosinophilic precursors carry rearrangements of genes like PDGFRA, which respond to imatinib."
     },
     {
       "id": "eosinophil",
@@ -2944,7 +2951,8 @@
       "function": "Fights helminths and takes part in allergic reactions. Its granules hold major basic protein, which is toxic to parasites, and it helps damp down mast cell mediators.",
       "examples": [],
       "confidence": "Claude, high",
-      "source_note": "Aperio 2 marrow smear, cell 128"
+      "source_note": "Aperio 2 marrow smear, cell 128",
+      "description": "The mature eosinophil in the marrow is the same cell seen in blood: about 12 to 17 micrometers, usually with a bilobed nucleus, and cytoplasm filled with large, uniform, bright orange-red granules. Each granule has a crystalline core of major basic protein surrounded by matrix proteins including eosinophil peroxidase and eosinophil cationic protein. On the smear it is easy to spot among the paler neutrophil lineage cells.\n\nEosinophils mature in the marrow over about 8 days, driven by IL-5, then circulate for only a few hours before moving into tissues such as the gut, lungs and skin, where they may live for one to two weeks. Their main jobs are killing helminths by releasing granule proteins onto antibody-coated parasites, contributing to allergic inflammation, and modulating mast cell responses. On a marrow aspirate, mature eosinophils plus their precursors normally make up a few percent of nucleated cells; an increase points to the same causes as blood eosinophilia, such as parasites, allergic disease, drug reactions or a neoplasm."
     },
     {
       "id": "proerythroblast",
@@ -3361,7 +3369,8 @@
         }
       ],
       "confidence": "Claude, low",
-      "source_note": "Aperio 2 marrow smear, cell 194; Aperio 2 marrow smear, cell 54"
+      "source_note": "Aperio 2 marrow smear, cell 194; Aperio 2 marrow smear, cell 54",
+      "description": "The proerythroblast (also called pronormoblast or rubriblast) is the earliest erythroid cell that can be recognized by its looks. It comes from the megakaryocyte-erythroid progenitor through the burst-forming and colony-forming units of the erythroid line. It is a large cell, 14 to 20 micrometers, with a big round nucleus, fine chromatin and one or two nucleoli. The thin rim of cytoplasm is a very deep, intense blue, darker than that of a myeloblast, because it is crowded with free ribosomes. Small cytoplasmic blebs or a pale perinuclear halo may be seen.\n\nProerythroblasts express receptors for erythropoietin and for transferrin and start taking in iron. Erythropoietin, made by peritubular cells in the kidney in response to low oxygen, rescues these early erythroid cells from apoptosis and drives their expansion. A proerythroblast goes through about four divisions on the way to mature red cells, so each one yields roughly 16 red cells. Giant proerythroblasts with inclusions are a clue to parvovirus B19 infection, which targets this line and can cause transient red cell aplasia."
     },
     {
       "id": "basophilic-erythroblast",
@@ -3573,7 +3582,8 @@
       "function": "Still dividing and filling up with ribosomes; hemoglobin is being made but not yet enough to color the cytoplasm.",
       "examples": [],
       "confidence": "Claude, low",
-      "source_note": "Aperio 2 marrow smear, cell 172"
+      "source_note": "Aperio 2 marrow smear, cell 172",
+      "description": "The basophilic erythroblast follows the proerythroblast. It is smaller, about 12 to 16 micrometers, with a round nucleus whose chromatin is beginning to condense into clumps, often described as a checkerboard or cartwheel pattern. Nucleoli are no longer visible. The cytoplasm is strongly basophilic (deep blue) because it is filled with polyribosomes, which are building globin chains, the protein portion of hemoglobin.\n\nThe cell is still dividing, and hemoglobin is accumulating but not yet in amounts large enough to tint the cytoplasm pink. Iron delivered by transferrin is being incorporated into heme. Basophilic erythroblasts sit within erythroblastic islands around a central macrophage that supplies iron and other signals. This is a good example of how stain color reflects cell activity: the deep blue comes from RNA in ribosomes, not from hemoglobin, and the color will gradually shift to pink as the ribosomes give way to hemoglobin at later stages. In megaloblastic anemia from B12 or folate deficiency, erythroblasts at this and later stages have large nuclei with fine chromatin that lags behind the maturing cytoplasm."
     },
     {
       "id": "polychromatophilic-erythroblast",
@@ -3990,7 +4000,8 @@
         }
       ],
       "confidence": "Claude, medium",
-      "source_note": "Aperio 2 marrow smear, cell 43; Aperio 2 marrow smear, cell 180"
+      "source_note": "Aperio 2 marrow smear, cell 43; Aperio 2 marrow smear, cell 180",
+      "description": "The polychromatophilic erythroblast is the middle stage of red cell development. It is smaller than a basophilic erythroblast, about 10 to 12 micrometers, with a round nucleus of coarse, darkly clumped chromatin. Its name means many colors loving: its cytoplasm is a mix of gray-blue and lilac, because blue ribosomes are now mixed with enough pink hemoglobin to change the tint. The proportion shifts from blue toward pink as the cell matures.\n\nThis is the last erythroid stage that can divide. After the final division, the cell continues to accumulate hemoglobin while its ribosomes decline and its nucleus condenses further. These cells are abundant in erythroblastic islands and are among the most numerous erythroid cells on a normal marrow aspirate. In iron deficiency they look small with ragged, scanty cytoplasm because hemoglobin production cannot keep up. With an iron stain (Prussian blue), erythroblasts can show iron granules; ringed sideroblasts, with iron-loaded mitochondria encircling the nucleus, point to sideroblastic anemia."
     },
     {
       "id": "orthochromatic-erythroblast",
@@ -4611,7 +4622,8 @@
         }
       ],
       "confidence": "Claude, high",
-      "source_note": "Aperio 2 marrow smear, cell 36; Aperio 2 marrow smear, cell 161; Aperio 2 marrow smear, cell 83"
+      "source_note": "Aperio 2 marrow smear, cell 36; Aperio 2 marrow smear, cell 161; Aperio 2 marrow smear, cell 83",
+      "description": "The orthochromatic erythroblast (also called normoblast) is the last nucleated stage of the red cell line. It is about the size of a mature red cell, 8 to 10 micrometers, with a small, very dense, dark nucleus (pyknotic) that may sit off-center. Its cytoplasm is pink, nearly the same color as a mature red cell (orthochromatic means correct color), because hemoglobin now fills it, with only a faint gray tone from the last ribosomes.\n\nThis cell no longer divides. Its final step is to expel its nucleus: the condensed nucleus moves to one side, wrapped in a thin rim of cytoplasm and membrane, and is pinched off. The nucleus is then engulfed by the central macrophage of the erythroblastic island, and the remaining cell becomes a reticulocyte. Nucleated red cells are normally absent from adult blood; their appearance on a blood smear signals severe stress on the marrow, such as massive hemolysis, or marrow infiltration by tumor or fibrosis."
     },
     {
       "id": "plasma-cell",
@@ -4823,7 +4835,8 @@
       "function": "Makes and secretes antibody. Long-lived plasma cells live in the marrow. Normally a small fraction of marrow cells; sheets of them suggest a plasma cell neoplasm.",
       "examples": [],
       "confidence": "Claude, low",
-      "source_note": "Aperio 2 marrow smear, cell 137"
+      "source_note": "Aperio 2 marrow smear, cell 137",
+      "description": "The plasma cell is the terminally differentiated form of a B cell, specialized to make antibody. It is oval, 8 to 15 micrometers, with an eccentric round nucleus whose chromatin forms coarse clumps arranged around the edge, the clock-face or cartwheel pattern. Its cytoplasm is deeply blue because it is packed with rough endoplasmic reticulum, and a pale area next to the nucleus (perinuclear hof) marks a large Golgi apparatus where antibodies are packaged.\n\nPlasma cells form in lymph node and spleen germinal centers or follicle edges, and many short-lived ones die within days. Long-lived plasma cells migrate to the bone marrow, where stromal niche cells provide survival signals such as IL-6 and APRIL, and from there they can secrete antibody for years, maintaining protective immunity after infection or vaccination. They normally make up under about 3 to 5 percent of marrow cells. A clonal increase producing one immunoglobulin defines plasma cell neoplasms such as multiple myeloma, which can cause bone lesions, anemia, kidney damage and high calcium."
     },
     {
       "id": "macrophage",
@@ -5035,7 +5048,8 @@
       "function": "Eats the nuclei pushed out by red cell precursors and old cells, stores iron and passes it to developing red cells; sits at the center of erythroblastic islands.",
       "examples": [],
       "confidence": "Claude, medium",
-      "source_note": "Aperio 2 marrow smear, cell 144"
+      "source_note": "Aperio 2 marrow smear, cell 144",
+      "description": "Marrow macrophages are large resident cells, often 20 to 30 micrometers, with abundant pale, foamy or vacuolated cytoplasm and a round to oval nucleus with fine chromatin. Their cytoplasm often holds ingested material: nuclear fragments, whole cells or iron pigment. They derive from monocytes but many are long-lived residents of the marrow stroma.\n\nThey do several jobs. As the central nurse cell of erythroblastic islands, a macrophage holds developing red cell precursors with adhesion molecules, passes them iron, and eats the nuclei that orthochromatic erythroblasts expel. Macrophages also clear apoptotic cells and debris from the active marrow. They store iron as ferritin and hemosiderin, so a Prussian blue stain of the aspirate shows marrow iron stores; absent storage iron in macrophages is the gold standard for iron deficiency, while abundant iron with few iron-containing erythroblasts suggests the anemia of chronic disease. In Gaucher disease, macrophages filled with glucocerebroside develop a crinkled tissue paper look."
     },
     {
       "id": "mast-cell",
@@ -5247,7 +5261,8 @@
       "function": "Like the basophil, releases histamine and heparin when IgE is cross-linked. Normally scattered and rare in the marrow.",
       "examples": [],
       "confidence": "Claude, low",
-      "source_note": "Aperio 2 marrow smear, cell 160"
+      "source_note": "Aperio 2 marrow smear, cell 160",
+      "description": "The mast cell is a connective tissue cell that originates from a marrow progenitor. Unlike a basophil, which matures in the marrow and circulates, the mast cell leaves the marrow as an immature precursor and finishes maturing in tissues, under the influence of stem cell factor binding the KIT receptor. On a marrow smear, mast cells are round to oval or spindle shaped, with a central round nucleus that is not lobed and cytoplasm crowded with dark purple metachromatic granules. They are often larger than basophils, and the nucleus is easier to see.\n\nTheir granules contain histamine, heparin, tryptase and other proteases. When allergen cross-links IgE bound to the FcεRI receptors on their surface, mast cells degranulate and later produce prostaglandins and leukotrienes, causing allergic and anaphylactic reactions. In the marrow they are normally rare and scattered, often near blood vessels or bony trabeculae. Clusters of spindle-shaped mast cells, often with a KIT D816V mutation and a raised blood tryptase, suggest systemic mastocytosis."
     },
     {
       "id": "megakaryocyte",
@@ -6072,7 +6087,8 @@
         }
       ],
       "confidence": "faculty label",
-      "source_note": "Aperio 2, faculty label 'Megakaryocyte'; Aperio 2, faculty label 'Megakaryocyte'; Aperio 2, faculty label 'Megakaryocyte'; Aperio 2, faculty label 'Megakaryocyte'"
+      "source_note": "Aperio 2, faculty label 'Megakaryocyte'; Aperio 2, faculty label 'Megakaryocyte'; Aperio 2, faculty label 'Megakaryocyte'; Aperio 2, faculty label 'Megakaryocyte'",
+      "description": "The megakaryocyte is the largest normal cell in the bone marrow, often 50 to 100 micrometers on an aspirate, and it produces platelets. It has a single, very large, lobulated nucleus that may look like many nuclei overlapping, and abundant pink-purple granular cytoplasm. The lobed nucleus results from endomitosis: the cell copies its DNA many times without dividing, reaching 16N to 64N, which increases its size and its capacity to make proteins and membrane.\n\nAs it matures, the cytoplasm fills with alpha and dense granules and a system of internal membranes (demarcation membrane system) that will become platelet membranes. Megakaryocytes sit next to marrow sinusoids and push long cytoplasmic extensions (proplatelets) through the sinusoid wall into the blood, where the shear of flowing blood breaks them into platelets. Each megakaryocyte releases thousands. Thrombopoietin, made mainly in the liver, drives this line. Megakaryocyte numbers help explain low platelets: increased in immune thrombocytopenia (peripheral destruction) and decreased in marrow failure."
     },
     {
       "id": "young-megakaryocyte",
@@ -6693,7 +6709,8 @@
         }
       ],
       "confidence": "faculty label",
-      "source_note": "Aperio 2, faculty label 'Young megakaryocyte'; Aperio 2, faculty label 'Young megakaryocyte'; Aperio 2, faculty label 'Young megakaryocyte'"
+      "source_note": "Aperio 2, faculty label 'Young megakaryocyte'; Aperio 2, faculty label 'Young megakaryocyte'; Aperio 2, faculty label 'Young megakaryocyte'",
+      "description": "A young megakaryocyte represents the earlier stages of the platelet line, from the megakaryoblast to the promegakaryocyte. The megakaryoblast arises from the megakaryocyte-erythroid progenitor and is a fairly large cell with one round to slightly lobed nucleus, fine chromatin and a narrow rim of deep blue, agranular cytoplasm. As it matures into a promegakaryocyte, it grows larger, its nucleus begins to fold into lobes, and the cytoplasm becomes more abundant and starts to show some granules.\n\nThese cells are in the middle of endomitosis, repeatedly doubling their DNA without dividing, and have not yet built the granules and demarcation membranes needed to shed platelets. Compared with a mature megakaryocyte they are smaller, with less lobulated nuclei and bluer, less granular cytoplasm, the color change again reflecting ribosomes versus finished products. Increased young forms are seen when platelet production is ramped up. Many small, abnormal megakaryocytes with single round nuclei can be a sign of a myelodysplastic syndrome, such as the 5q deletion syndrome."
     },
     {
       "id": "megakaryocyte-emperipolesis",
@@ -6906,7 +6923,8 @@
       "function": "Other cells can pass through a megakaryocyte; it is normal in small amounts and increased in some marrow disorders.",
       "examples": [],
       "confidence": "faculty label",
-      "source_note": "Aperio 2, faculty label 'Megakaryocyte showing emperipolesis of neutrophil'"
+      "source_note": "Aperio 2, faculty label 'Megakaryocyte showing emperipolesis of neutrophil'",
+      "description": "Emperipolesis means another whole cell, most often a neutrophil but sometimes a red cell or lymphocyte, lying within the cytoplasm of a megakaryocyte. The captured cell looks intact and healthy, not partly digested. It differs from phagocytosis, in which an engulfed cell is destroyed: in emperipolesis the cell enters and can leave again. Electron microscopy shows that the cell actually sits within the demarcation membrane system of the megakaryocyte, which is connected to the outside.\n\nWhy it happens is not fully understood. It may be a route by which cells pass through megakaryocytes on their way to the sinusoids, and recent work suggests that neutrophils inside megakaryocytes may transfer membrane to them and boost platelet production. A small amount of emperipolesis is a normal finding on marrow smears. It is increased in some conditions, notably primary myelofibrosis and other myeloproliferative neoplasms, where it is thought to help release growth factors such as TGF-beta that promote fibrosis."
     },
     {
       "id": "erythroblastic-island",
@@ -6918,7 +6936,8 @@
       "function": "The unit where red cells mature: the central macrophage passes iron to the precursors and eats their extruded nuclei.",
       "examples": [],
       "confidence": "please find one",
-      "source_note": "Not placed: faculty asked to find a clear example on the smear."
+      "source_note": "Not placed: faculty asked to find a clear example on the smear.",
+      "description": "The erythroblastic island is the basic unit where red cells mature in the marrow. It consists of one central macrophage surrounded by a ring of erythroid precursors at different stages, from proerythroblasts to orthochromatic erythroblasts, often with the earliest cells closest to the macrophage and the more mature ones further out. On an aspirate it appears as a cluster of round erythroid cells with dark nuclei pressed around a larger, paler cell with abundant cytoplasm.\n\nThe central macrophage is anchored to the precursors by adhesion molecules and supports them in several ways. It passes iron to them, secretes signals that encourage division and survival, and engulfs the nuclei that orthochromatic erythroblasts expel as they become reticulocytes. Islands sit close to marrow sinusoids, so newly formed reticulocytes can cross into the blood quickly. Erythroblastic islands become more numerous when red cell production is increased, as after bleeding or in hemolysis. In the anemia of chronic disease, the macrophage holds on to iron under the influence of hepcidin, starving the surrounding precursors."
     }
   ],
   "pathology": [],

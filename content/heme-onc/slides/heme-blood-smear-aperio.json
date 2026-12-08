@@ -229,7 +229,8 @@
       "function": "Carries oxygen and carbon dioxide on hemoglobin. Its biconcave shape and flexible membrane let it fold through capillaries narrower than itself.",
       "examples": [],
       "confidence": "faculty label",
-      "source_note": "Aperio 5 faculty label at (42076, 15983)"
+      "source_note": "Aperio 5 faculty label at (42076, 15983)",
+      "description": "The red blood cell, or erythrocyte, is the most common cell on any blood smear, about 5 million per microliter. A mature red cell has no nucleus, no mitochondria and no ribosomes; it lost them all during maturation in the marrow, which leaves room for hemoglobin, the iron containing protein that fills its cytoplasm and stains it pink with eosin. Without mitochondria it makes ATP only by glycolysis, and it uses the pentose phosphate pathway to protect itself from oxidative damage.\n\nIts biconcave shape gives a large surface for gas exchange, and its membrane is held by a flexible skeleton of spectrin, ankyrin and band 3 that lets it fold through capillaries and splenic slits narrower than itself. A red cell lives about 120 days before macrophages in the spleen remove it. Size, color and shape changes on the smear point to disease: small pale cells suggest iron deficiency, large oval cells B12 or folate deficiency, and spheres without central pallor hereditary spherocytosis."
     },
     {
       "id": "reticulocyte",
@@ -441,7 +442,8 @@
       "function": "Young red cell that still has ribosomes for a day or so in the blood. The count tells you whether the marrow is answering anemia (high) or not (low).",
       "examples": [],
       "confidence": "faculty label",
-      "source_note": "Aperio 5 faculty label at (42864, 22250)"
+      "source_note": "Aperio 5 faculty label at (42864, 22250)",
+      "description": "A reticulocyte is a newly formed red cell that has just lost its nucleus and left the marrow. It still contains some ribosomes and leftover RNA, so on a Wright-stained smear it looks slightly larger than a mature red cell and faintly blue-gray, a color called polychromasia. With a supravital stain such as new methylene blue, the RNA precipitates into a dark blue network, or reticulum, which gives the cell its name.\n\nReticulocytes spend about one day maturing in the marrow and one more in the blood, where they lose their remaining RNA and shrink into mature red cells; the spleen helps remodel their membrane. Normally they are about 1 percent of red cells. The reticulocyte count is the best quick test of whether the marrow is responding to anemia: it rises after bleeding, during hemolysis, or once iron, B12 or folate is replaced, and it stays low when the marrow itself fails, as in aplastic anemia or kidney disease with too little erythropoietin."
     },
     {
       "id": "platelet",
@@ -858,7 +860,8 @@
         }
       ],
       "confidence": "faculty label",
-      "source_note": "Aperio 5 faculty label at (41367, 16255); Aperio 5 faculty label at (34427, 24403)"
+      "source_note": "Aperio 5 faculty label at (41367, 16255); Aperio 5 faculty label at (34427, 24403)",
+      "description": "Platelets, or thrombocytes, are small, flat, disc-shaped fragments of megakaryocyte cytoplasm with no nucleus, about 150,000 to 400,000 per microliter. Though tiny, they have a defined structure. The central granulomere holds purple granules: alpha granules with von Willebrand factor, fibrinogen and growth factors, and dense granules with ADP, calcium and serotonin. The pale outer hyalomere contains a ring of microtubules and actin filaments that keep the disc shape and let the platelet change shape when activated. An open canalicular system of membrane channels connects the interior with the surface.\n\nWhen a vessel is injured, platelets bind exposed collagen through von Willebrand factor (glycoprotein Ib), become activated, release their granules, and link to each other with fibrinogen bridging their GPIIb/IIIa receptors, forming the primary plug. Their membrane then provides the surface where clotting factors assemble. Platelets circulate about 7 to 10 days. On a smear, clumps can falsely lower an automated count, so a low count should always be checked by looking."
     },
     {
       "id": "neutrophil",
@@ -1479,7 +1482,8 @@
         }
       ],
       "confidence": "faculty label",
-      "source_note": "Aperio 4 faculty label at (34273, 43598); Aperio 5 faculty label at (42594, 16082); Aperio 5 faculty label at (34195, 24270)"
+      "source_note": "Aperio 4 faculty label at (34273, 43598); Aperio 5 faculty label at (42594, 16082); Aperio 5 faculty label at (34195, 24270)",
+      "description": "The neutrophil is the most common white cell in adult blood, about 40 to 70 percent. Its nucleus is divided into 3 to 5 lobes connected by thin strands of chromatin, which is why it is also called a polymorphonuclear leukocyte. The cytoplasm is pale and holds two main granule types: a smaller number of azurophilic (primary) granules, which are lysosomes containing myeloperoxidase and defensins, and many fine specific (secondary) granules with lactoferrin, lysozyme and collagenase, which give the faint lilac tint.\n\nNeutrophils circulate for only about 6 to 10 hours. At a site of infection they roll on activated endothelium, stick, and squeeze into the tissue, guided by chemokines such as IL-8. There they engulf bacteria and fungi and kill them by fusing granules with the phagosome and generating reactive oxygen species with NADPH oxidase. They die within a day or two, and dead neutrophils make up pus. More than five lobes (hypersegmentation) suggests B12 or folate deficiency, and a lack of NADPH oxidase causes chronic granulomatous disease."
     },
     {
       "id": "band-neutrophil",
@@ -1691,7 +1695,8 @@
       "function": "Young neutrophil released a little early. A rise in bands (a left shift) points to an acute infection pulling cells out of the marrow storage pool.",
       "examples": [],
       "confidence": "faculty label",
-      "source_note": "Aperio 5 faculty label at (42863, 22003)"
+      "source_note": "Aperio 5 faculty label at (42863, 22003)",
+      "description": "A band neutrophil is an immature neutrophil one step before the segmented form. Its cytoplasm and granules match those of a mature neutrophil, but the nucleus has not yet divided into lobes: it is a curved, U- or C-shaped band of fairly even width. A practical rule is that if the narrowest part of the nucleus is still more than about a third of the widest part, it is a band; once thin chromatin threads separate the lobes, it is segmented.\n\nBands are made in the marrow and are normally under about 5 percent of white cells in the blood. During an acute bacterial infection, cytokines such as G-CSF draw neutrophils out of the marrow storage pool faster than they can finish maturing, so bands, and sometimes metamyelocytes, appear in greater numbers. This is called a left shift and is a useful sign of acute infection or inflammation. Bands are fully able to move and engulf microbes, though slightly less effective than mature cells."
     },
     {
       "id": "barr-body",
@@ -1808,7 +1813,8 @@
       "function": "The inactivated second X chromosome, condensed as heterochromatin. It is a curiosity on the smear rather than a cell of its own.",
       "examples": [],
       "confidence": "faculty label",
-      "source_note": "Aperio 5 faculty label at (47162, 36773)"
+      "source_note": "Aperio 5 faculty label at (47162, 36773)",
+      "description": "The Barr body seen on a neutrophil is called a drumstick: a small, dense, dark knob about 1.5 micrometers across attached to one nuclear lobe by a thin stalk of chromatin. It is not a separate cell or a structure in the cytoplasm, but part of the nucleus. It represents an inactivated X chromosome. In cells with two X chromosomes, one is silenced early in embryonic life by the XIST RNA (lyonization) and stays condensed as heterochromatin, which is visible as this dark knob.\n\nDrumsticks show up in only a small fraction of neutrophils, usually a few percent, even in people with two X chromosomes, so you need to look at many neutrophils to find one. The number of Barr bodies is one less than the number of X chromosomes, so they are absent in typical 46,XY and 45,X (Turner syndrome) cells and present in 47,XXY (Klinefelter syndrome). Today karyotyping and genetic tests have replaced counting drumsticks, so on the smear they are a curiosity and a reminder of X inactivation, not a diagnostic tool."
     },
     {
       "id": "eosinophil",
@@ -2225,7 +2231,8 @@
         }
       ],
       "confidence": "faculty label",
-      "source_note": "Aperio 5 faculty label at (41630, 12447); Aperio 6 faculty label at (47735, 42254)"
+      "source_note": "Aperio 5 faculty label at (41630, 12447); Aperio 6 faculty label at (47735, 42254)",
+      "description": "Eosinophils make up about 1 to 4 percent of white cells in the blood. They are slightly larger than neutrophils, with a nucleus that is usually bilobed, and their cytoplasm is packed with large, uniform, refractile granules that stain bright orange-red with eosin. Each specific granule has a crystalline core of major basic protein surrounded by a matrix containing eosinophil peroxidase, eosinophil cationic protein and eosinophil-derived neurotoxin. They also make lipid mediators such as leukotrienes.\n\nEosinophils spend only a few hours in blood before moving into tissues, especially the lining of the gut, airways and skin. They attack helminths too large to be engulfed by binding antibody on the parasite surface and releasing toxic granule proteins onto it. In allergic disease they are recruited by IL-5 from Th2 cells and contribute to tissue damage, for example in asthma. They also help limit allergic reactions by degrading histamine and leukotrienes. Eosinophilia is classically caused by parasites, allergies, drug reactions, and certain cancers."
     },
     {
       "id": "basophil",
@@ -2642,7 +2649,8 @@
         }
       ],
       "confidence": "faculty label",
-      "source_note": "Aperio 4 faculty label at (48008, 22320); Aperio 6 faculty label at (67937, 66274)"
+      "source_note": "Aperio 4 faculty label at (48008, 22320); Aperio 6 faculty label at (67937, 66274)",
+      "description": "The basophil is the rarest white cell in blood, under 1 percent. It is about the size of a neutrophil, with a bilobed or S-shaped nucleus that is often hidden beneath large, coarse, dark purple-blue granules. The granules stain intensely with basic dyes because they contain heparin, a highly acidic sulfated proteoglycan; they also contain histamine. When activated, basophils also make leukotrienes and cytokines such as IL-4.\n\nBasophils have high affinity IgE receptors (FcεRI) on their surface. When an allergen cross-links IgE bound to those receptors, the cell releases its granule contents, causing vasodilation, increased vascular permeability and smooth muscle contraction, the features of type I hypersensitivity. Basophils resemble tissue mast cells in function, but they are a separate lineage: basophils mature in the marrow and circulate, while mast cells leave the marrow as precursors and mature in tissue. An increased basophil count (basophilia) is uncommon and is a classic clue to chronic myeloid leukemia and other myeloproliferative neoplasms."
     },
     {
       "id": "lymphocyte",
@@ -3059,7 +3067,8 @@
         }
       ],
       "confidence": "faculty label",
-      "source_note": "Aperio 5 faculty label at (42008, 16070); Aperio 5 faculty label at (30593, 28999)"
+      "source_note": "Aperio 5 faculty label at (42008, 16070); Aperio 5 faculty label at (30593, 28999)",
+      "description": "Lymphocytes are the second most common white cell in adult blood, about 20 to 40 percent, and the most common in young children. Most on a smear are small lymphocytes, about 7 to 9 micrometers, with a round, dark nucleus of dense chromatin that fills almost the whole cell and a thin rim of light blue cytoplasm. Larger lymphocytes with more cytoplasm are also normal.\n\nThe group includes B cells, which make antibody and become plasma cells; T cells, helper and cytotoxic, which coordinate immunity and kill infected cells; and NK cells, which kill without prior sensitization. On H&E or Wright stain these look alike; flow cytometry using surface markers such as CD19, CD3, CD4 and CD8 tells them apart. Unlike other white cells, many lymphocytes live for months to years and recirculate between blood, lymph nodes and spleen. Reactive or atypical lymphocytes, large with abundant blue cytoplasm that scallops around red cells, are typical of viral infections like infectious mononucleosis; a high count of small mature lymphocytes in an older adult suggests chronic lymphocytic leukemia."
     },
     {
       "id": "large-granular-lymphocyte",
@@ -3476,7 +3485,8 @@
         }
       ],
       "confidence": "faculty label",
-      "source_note": "Aperio 5 faculty label at (33851, 14606); Aperio 5 faculty label at (52747, 30518)"
+      "source_note": "Aperio 5 faculty label at (33851, 14606); Aperio 5 faculty label at (52747, 30518)",
+      "description": "A large granular lymphocyte (LGL) is a bigger lymphocyte, about 12 to 15 micrometers, with abundant pale blue cytoplasm and a scattering of coarse azurophilic (pink-purple) granules. Its nucleus is round to slightly kidney shaped with condensed chromatin. LGLs make up roughly 10 to 15 percent of blood lymphocytes. Most are natural killer cells (CD16 and CD56 positive), and the rest are cytotoxic CD8 T cells.\n\nThe granules are specialized lysosomes containing perforin, which punches pores in a target cell membrane, and granzymes, proteases that enter through those pores and trigger apoptosis. NK cells use them to kill virus-infected and tumor cells that have reduced their MHC class I, a sign of trouble NK cells are built to detect; they also kill antibody-coated cells through CD16 (antibody-dependent cellular cytotoxicity). Cytotoxic T cells use the same machinery after recognizing antigen on MHC class I. A persistent increase in LGLs can be a clonal disorder, T cell large granular lymphocytic leukemia, often linked to neutropenia and rheumatoid arthritis."
     },
     {
       "id": "monocyte",
@@ -3688,7 +3698,8 @@
       "function": "Circulates for a day or two, then enters tissue and becomes a macrophage or helps form dendritic cells: eats debris and microbes and presents antigen.",
       "examples": [],
       "confidence": "faculty label",
-      "source_note": "Aperio 5 faculty label at (42055, 24836)"
+      "source_note": "Aperio 5 faculty label at (42055, 24836)",
+      "description": "The monocyte is the largest white cell on a normal smear, about 15 to 20 micrometers, and makes up about 2 to 8 percent of white cells. Its nucleus is large and often kidney shaped, horseshoe shaped or folded, with chromatin that is finer and lacier than a lymphocyte's. The cytoplasm is abundant and blue-gray, with a ground glass look from many fine azurophilic granules (lysosomes), and it may contain small vacuoles.\n\nMonocytes are made in the marrow from the same progenitor as neutrophils and circulate for 1 to 3 days. They then leave the blood and differentiate into tissue macrophages or dendritic cells, which take on local names and roles: Kupffer cells in the liver, alveolar macrophages in the lung, microglia in the brain and osteoclasts in bone (after fusion). Monocytes and macrophages engulf microbes and dead cells, present antigen to T cells, and secrete cytokines such as IL-1, IL-6 and TNF. A raised monocyte count is seen in chronic infections such as tuberculosis and in recovery from bone marrow suppression."
     }
   ],
   "pathology": [],
