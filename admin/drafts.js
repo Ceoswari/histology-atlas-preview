@@ -6,16 +6,20 @@
 Admin.drafts = (() => {
   const { $, esc, icons, ok, say, thumb, color, tissue } = Admin;
   let G = null, all = [], queue = [], cur = '', doc = null, model = new URLSearchParams(location.search).get('model') || '';
+  // #139: ?need=1 shows only drafts under HIGH confidence, the ones a reviewer has to look at (like the yeast review)
+  const HIGH = 0.85;
+  let need = new URLSearchParams(location.search).get('need') === '1';
   let wantDraft = new URLSearchParams(location.search).get('draft') || '';   // #86: a task's link opens one draft
   const ED = () => Admin.canEdit(G.profile);
   const waiting = s => (s.regions || []).flatMap(r => (r.shapes || []).filter(x => x.status === 'ai_draft'));
-  const fits = x => !model || (x.source || '') === model;
+  const isHigh = x => x.confidence != null && +x.confidence >= HIGH;
+  const fits = x => (!model || (x.source || '') === model) && (!need || !isHigh(x));
   const editorUrl = (id, region, draft) => `../wireframe/slide.html?slide=${encodeURIComponent(id)}&mode=edit&backend=supabase${region ? '#s=' + encodeURIComponent(region) + (draft ? '&d=' + encodeURIComponent(draft) : '') : ''}`;
   const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
   // confidence as a short bar plus the number (never the bar alone)
   const conf = c => c == null ? '<span class="conf none">No confidence given</span>'
     : `<span class="conf" title="Model confidence"><span class="bar" aria-hidden="true"><i style="width:${Math.round(Math.max(0, Math.min(1, +c)) * 100)}%"></i></span>${Math.round(+c * 100)}% confident</span>`;
-  const url = () => { const q = new URLSearchParams(); if (cur) q.set('slide', cur); if (model) q.set('model', model);
+  const url = () => { const q = new URLSearchParams(); if (cur) q.set('slide', cur); if (model) q.set('model', model); if (need) q.set('need', '1');
     window.history.replaceState(null, '', '?' + q.toString()); };
 
   function renderModels(){
@@ -27,11 +31,11 @@ Admin.drafts = (() => {
     $('modelNote').textContent = n.size > 1 ? `${plural(n.size, 'model')} have drafts waiting` : '';
   }
   function renderQueue(){
-    $('emptyAll').classList.toggle('hidden', queue.length > 0 || !!model);
-    $('queue').classList.toggle('hidden', !queue.length && !model);
+    $('emptyAll').classList.toggle('hidden', queue.length > 0 || !!model || need);
+    $('queue').classList.toggle('hidden', !queue.length && !model && !need);
     $('slidesQ').innerHTML = queue.length ? queue.map(s => `<li data-id="${esc(s.id)}" role="button" tabindex="0"${s.id === cur ? ' class="on" aria-current="true"' : ''}>${thumb(s)}
       <span class="grow"><b>${esc(s.title || s.id)}</b><span class="note">${plural(s.n, 'draft')} waiting</span></span></li>`).join('')
-      : '<li class="empty">No drafts from this model</li>';
+      : `<li class="empty">${need ? 'No drafts left that need a look' : 'No drafts from this model'}</li>`;
     $('slidesQ').querySelectorAll('li[data-id]').forEach(li => {
       const go = () => open(li.dataset.id);
       li.onclick = go; li.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } };
@@ -65,11 +69,13 @@ Admin.drafts = (() => {
             `Review the AI outline of ${r.label || r.id} on ${doc.title || cur}`, { label: 'Assign a task' }) : ''}</div></div>`; };
     $('pBody').innerHTML = items.length ? [...groups].map(([m, l]) => `<div class="mgroup" data-model="${esc(m)}"><div class="mhead">
         <span class="model-chip">${esc(m)}</span><span class="note">${plural(l.length, 'draft')} on this slide</span>
-        ${ED() && l.length > 1 ? `<button class="btn sm" data-all="${esc(m)}"><i data-lucide="check-check"></i>Accept all from this model</button>` : ''}</div>
+        ${ED() && l.length > 1 ? `<button class="btn sm" data-all="${esc(m)}"><i data-lucide="check-check"></i>Accept all from this model</button>` : ''}
+        ${ED() && !need && l.some(x => isHigh(x.d)) && l.some(x => !isHigh(x.d)) ? `<button class="btn sm" data-high="${esc(m)}"><i data-lucide="check-check"></i>Accept all ${Math.round(HIGH * 100)}%+ from this model</button>` : ''}</div>
         ${l.map(one).join('')}</div>`).join('')
-      : `<p class="empty" style="padding:18px">${model ? 'No drafts from this model on this slide.' : 'No drafts left on this slide.'}</p>`;
+      : `<p class="empty" style="padding:18px">${need ? 'Nothing under ' + Math.round(HIGH * 100) + '% confident is waiting on this slide.' : model ? 'No drafts from this model on this slide.' : 'No drafts left on this slide.'}</p>`;
     $('pBody').querySelectorAll('[data-act]').forEach(b => b.onclick = () => decide(b.closest('[data-shape]').dataset.shape, b.dataset.act, b));
     $('pBody').querySelectorAll('[data-all]').forEach(b => b.onclick = () => acceptAll(b.dataset.all, groups.get(b.dataset.all), b));
+    $('pBody').querySelectorAll('[data-high]').forEach(b => b.onclick = () => acceptAll(b.dataset.high, groups.get(b.dataset.high).filter(x => isHigh(x.d)), b, `${Math.round(HIGH * 100)}%+ `));
     icons();
     if (wantDraft) { const el = $('pBody').querySelector(`[data-shape="${CSS.escape(wantDraft)}"]`);
       if (el) { el.classList.add('flash'); el.scrollIntoView({ block: 'center' }); el.setAttribute('tabindex', '-1'); el.focus({ preventScroll: true }); }
@@ -86,9 +92,9 @@ Admin.drafts = (() => {
     } catch (e) { box.querySelectorAll('button').forEach(x => { x.disabled = false; }); say('Could not save that decision: ' + e.message, 'err'); }
   }
   // every waiting draft from one model on this slide, each as one more example (a person can still move or delete them)
-  async function acceptAll(m, list, btn){
+  async function acceptAll(m, list, btn, which = ''){
     if (!list || !list.length) return;
-    if (!confirm(`Accept all ${list.length} drafts from ${m} on ${doc.title || cur} as examples? Each becomes one more example of its structure.`)) return;
+    if (!confirm(`Accept all ${list.length} ${which}drafts from ${m} on ${doc.title || cur} as examples? Each becomes one more example of its structure.`)) return;
     $('pBody').querySelectorAll('button').forEach(x => { x.disabled = true; });
     let n = 0;
     try { for (const { d } of list) { await Atlas.setDraftStatus(d.id, 'accepted', true); n++; }
@@ -105,7 +111,7 @@ Admin.drafts = (() => {
     } catch (e) { say('Could not open the slide: ' + e.message, 'err'); }
   }
   async function load(keep){
-    const slides = ok(await G.c.from('atlas_slides').select('id, system_id, title, stain, thumbnail, regions:atlas_regions(id, shapes:atlas_shapes(status, source))').order('id'));
+    const slides = ok(await G.c.from('atlas_slides').select('id, system_id, title, stain, thumbnail, regions:atlas_regions(id, shapes:atlas_shapes(status, source, confidence))').order('id'));
     all = (slides || []).filter(s => waiting(s).length);
     queue = all.map(s => Object.assign(s, { n: waiting(s).filter(fits).length })).filter(s => s.n > 0);
     Admin.draftBadge(G.c);
@@ -121,6 +127,7 @@ Admin.drafts = (() => {
     const imp = Admin.importer.dialog(G, async m => { model = m || ''; await load(false); });
     $('importBtn').classList.toggle('hidden', !ED()); $('importBtn').onclick = () => imp.open();
     $('modelSel').onchange = () => { model = $('modelSel').value; load(true); };
+    $('needOnly').checked = need; $('needOnly').onchange = () => { need = $('needOnly').checked; load(true); };
     try { await load(false); } catch (e) { say('Could not load the drafts: ' + e.message, 'err'); }
     icons();
   }
