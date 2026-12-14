@@ -568,3 +568,10 @@ dialog.taskdlg{width:600px;max-width:94vw;background:var(--paper-raised)}
 .flash{animation:taskflash 2.4s ease-out 1;box-shadow:0 0 0 3px var(--sec-tasks)}
 @keyframes taskflash{0%,40%{background-color:var(--sec-tasks-tint)}100%{background-color:transparent}}
 @media (prefers-reduced-motion:reduce){.flash{animation:none}}
+/* progress on outline-check tasks (tasks-core.js bar): words always shown, the bar only backs them up */
+.tprog{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:13px;color:var(--ink-muted);font-variant-numeric:tabular-nums}
+.tprog .pbar{flex:0 0 120px;height:8px;border-radius:4px;background:var(--paper-sunk);box-shadow:inset 0 0 0 1px var(--rule);overflow:hidden}
+.tprog .pbar i{display:block;height:100%;background:var(--sec-drafts)}
+.tprog.all{color:var(--ink);font-weight:600}
+.tcard .tprog .pbar{flex-basis:70px}
+.dwprog{margin:4px 0 10px}

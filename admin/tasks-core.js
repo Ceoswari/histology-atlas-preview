@@ -69,6 +69,31 @@ window.Tasks = (() => {
   const prio = p => p && p !== 'normal' ? `<span class="tprio p-${esc(p)}">${p === 'high' ? '<i data-lucide="arrow-up"></i>' : '<i data-lucide="arrow-down"></i>'}${esc(PRIORITY[p])} priority</span>` : '';
   const due = t => `<span class="tdue ${dueClass(t)}"><i data-lucide="${overdue(t) ? 'alarm-clock' : t.status === 'done' ? 'circle-check' : 'calendar'}"></i>${esc(dueText(t))}</span>`;
   // a status change: the one call both assignees and editors use (atlas_set_task_status checks who may)
+  // ---- progress on "check the unsure AI outlines" tasks: how many of the slide's unsure outlines have been decided since the
+  // task was made. A task counts as one when it links a slide and its details point at the drafts page with need=1 (#139).
+  // Unsure = an AI outline under 85% confidence; decided = no longer ai_draft, changed after the task was created.
+  const isOutlineTask = t => t.link_kind === 'slide' && !!t.link_slide && /drafts\.html[^"]*need=1/.test(String(t.details_html || ''));
+  const AI_HIGH = 0.85;
+  async function progress(c, tasks){
+    const want = (tasks || []).filter(isOutlineTask), out = {};
+    if (!want.length) return out;
+    const ids = [...new Set(want.map(t => t.link_slide))];
+    let slides = [];
+    try { slides = ok(await c.from('atlas_slides').select('id, regions:atlas_regions(shapes:atlas_shapes(status, confidence, updated_at))').in('id', ids)) || []; }
+    catch (e) { return out; }   // progress is a nicety: a failed read just leaves it off
+    const shapes = Object.fromEntries(slides.map(s => [s.id, (s.regions || []).flatMap(r => r.shapes || [])]));
+    want.forEach(t => {
+      const unsure = (shapes[t.link_slide] || []).filter(x => x.confidence != null && +x.confidence < AI_HIGH);
+      const left = unsure.filter(x => x.status === 'ai_draft').length;
+      const done = unsure.filter(x => x.status !== 'ai_draft' && String(x.updated_at || '') >= String(t.created_at || '')).length;
+      out[t.id] = { done, total: done + left, left };
+    });
+    return out;
+  }
+  // "30 of 103 checked" with a thin bar (always the words too, never the bar alone)
+  const bar = p => !p || !p.total ? '' : `<span class="tprog${p.left ? '' : ' all'}" title="${p.left ? plural(p.left, 'outline') + ' left' : 'All checked'}">
+    <span class="pbar" aria-hidden="true"><i style="width:${Math.round(p.done / p.total * 100)}%"></i></span>${p.left ? `${p.done} of ${p.total} checked, ${p.left} left` : `All ${p.total} checked`}</span>`;
+
   const setStatus = async (c, id, status) => ok(await c.rpc('atlas_set_task_status', { p_id: id, p_status: status }));
   // may this person change this task's status? editors always, anyone else only on their own task
   const canStatus = (profile, t) => !!profile && (Admin.canEdit(profile) || t.assignee === profile.user_id);
@@ -166,18 +191,18 @@ window.Tasks = (() => {
     let mine = [];
     try { await people(c); mine = (ok(await c.rpc('atlas_my_tasks', { p_today: todayIso() })) || []).filter(t => t.status !== 'done').sort(mineOrder); }
     catch (e) { el.classList.add('hidden'); return; }   // before the #86 migration: no card
-    const late = mine.filter(overdue).length, next = mine.slice(0, 3);
+    const late = mine.filter(overdue).length, next = mine.slice(0, 3), prog = await progress(c, next);
     el.classList.remove('hidden'); el.classList.toggle('has-late', late > 0);
     el.innerHTML = `<div class="cardhead"><span class="itile" aria-hidden="true"><i data-lucide="list-todo"></i></span><h3>Your tasks</h3>
         <span class="note">${mine.length ? `${plural(mine.length, 'open task')}${late ? `, <b class="late">${late} overdue</b>` : ''}` : 'Nothing assigned to you right now.'}</span>
         <a class="btn sm" href="tasks.html">${mine.length > 3 ? `See all ${mine.length}` : 'Open my tasks'}</a></div>
       ${next.length ? `<ul class="dtasks">${next.map(t => `<li class="${overdue(t) ? 'late' : ''}"><a class="tt" href="tasks.html?task=${esc(t.id)}">${esc(t.title)}</a>
-        <span class="meta">${due(t)}${prio(t.priority)}${t.status !== 'todo' ? chip(t.status) : ''}<span class="from">From ${esc(name(t.created_by))}</span></span>
+        <span class="meta">${due(t)}${prio(t.priority)}${t.status !== 'todo' ? chip(t.status) : ''}<span class="from">From ${esc(name(t.created_by))}</span>${bar(prog[t.id])}</span>
         ${linkBtn(t, 'btn sm quiet')}</li>`).join('')}</ul>` : `<p class="dnone">When someone assigns you something, it shows up here and in Tasks on the left.</p>`}`;
     icons();
   }
 
   return { STATUS, ORDER, PRIORITY, KIND, ICON, clean, todayIso, addDays, daysLeft, overdue, dueText, dueClass, dayName, mineOrder, plural, people, name, initials,
-    nameOfP, url, linkWord, linkBtn, chip, prio, due, setStatus, canStatus, quickActs, button, create, dash, toHtml, LINK_KEYS,
+    nameOfP, url, linkWord, linkBtn, chip, prio, due, setStatus, canStatus, quickActs, button, create, dash, toHtml, LINK_KEYS, progress, bar, isOutlineTask,
     get list(){ return PEOPLE || []; } };
 })();

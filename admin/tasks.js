@@ -6,7 +6,7 @@
 Admin.tasks = (() => {
   const { $, esc, icons, when, ok, say } = Admin;
   const T = Tasks, Q = new URLSearchParams(location.search);
-  let G = null, ED = false, ADMIN = false, me = '', all = [], ncom = {}, view = 'mine', openId = null, sorts = [];
+  let G = null, ED = false, ADMIN = false, me = '', all = [], ncom = {}, prog = {}, view = 'mine', openId = null, sorts = [];
   const F = { who: Q.get('who') || '', pri: Q.get('pri') || '', due: Q.get('due') || '' };
 
   function url(){
@@ -35,6 +35,7 @@ Admin.tasks = (() => {
       <span class="rail" aria-hidden="true"></span>
       <div class="tmain"><button type="button" class="tt" data-open>${esc(t.title)}</button>
         <div class="meta">${T.chip(t.status)}${T.due(t)}${T.prio(t.priority)}<span class="from">From ${esc(T.name(t.created_by))}</span>${comments(t)}</div>
+        ${t.status !== 'done' ? T.bar(prog[t.id]) : ''}
         ${t.link_kind ? `<div class="tl">${T.linkBtn(t)}</div>` : ''}</div>
       <div class="tacts">${canSt(t) ? T.quickActs(t) : ''}</div></li>`;
   }
@@ -59,6 +60,7 @@ Admin.tasks = (() => {
     return `<li class="tcard${T.overdue(t) ? ' late' : ''}${lock ? ' locked' : ''}" data-id="${esc(t.id)}" data-pri="${esc(t.priority)}">
       <button type="button" class="tt" data-open>${esc(t.title)}</button>
       <div class="meta">${T.due(t)}${T.prio(t.priority)}</div>
+      ${t.status !== 'done' ? T.bar(prog[t.id]) : ''}
       <div class="cfoot"><span class="who" title="Assigned to ${esc(T.name(t.assignee))}"><span class="av" aria-hidden="true">${esc(T.initials(t.assignee))}</span>${esc(T.name(t.assignee))}</span>
         ${t.link_kind ? `<a class="lk" href="${esc(T.url(t))}" title="${esc(T.linkWord(t) + (t.link_label ? ': ' + t.link_label : ''))}"><i data-lucide="${T.ICON[t.link_kind]}"></i><span class="sr">${esc(T.linkWord(t))}</span></a>` : ''}
         ${comments(t)}
@@ -140,6 +142,7 @@ Admin.tasks = (() => {
       G.c.from('atlas_task_comments').select('task_id').then(r => r.error ? [] : r.data || []), T.people(G.c)]);
     all = (rows || []).map(t => Object.assign(t, { sort: +t.sort || 0 }));
     ncom = {}; coms.forEach(c => { ncom[c.task_id] = (ncom[c.task_id] || 0) + 1; });
+    prog = await T.progress(G.c, all.filter(t => t.status !== 'done'));
     render();
     if (openId) { const t = all.find(x => x.id === openId); if (t) paint(t); else closeDrawer(true); }
   }
@@ -180,6 +183,7 @@ Admin.tasks = (() => {
     }
     $('dwTop').innerHTML = (ED ? `<label class="sr" for="dwName">Task title</label><textarea id="dwName" class="dwname" rows="1" maxlength="200">${esc(t.title)}</textarea>`
         : `<h2 id="dwTitle" class="dwname" tabindex="-1">${esc(t.title)}</h2>`)
+      + (t.status !== 'done' && prog[t.id] ? `<div class="dwprog">${T.bar(prog[t.id])}</div>` : '')
       + (t.link_kind ? `<div class="dwlink">${T.linkBtn(t, 'btn tlink')}</div>` : '')
       + `<div class="dwacts">${may ? T.quickActs(t) : `<p class="note">Only ${esc(T.name(t.assignee))} or an editor can change the status of this task.</p>`}</div>`;
     const ppl = T.list;
