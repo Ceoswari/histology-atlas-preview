@@ -63,6 +63,8 @@
   .panel{display:flex;flex-direction:column;min-height:0;background:#fff;overflow:hidden}
   .panel-head{padding:10px 14px;border-bottom:2px solid #222;text-align:center}
   .panel-head h2{margin:0;font-size:17px}
+  .agree{margin:0 0 10px;padding:8px;border:1.5px solid #222;background:#f4f7fb;font-size:12.5px}.agree .row2{margin-top:6px}
+  .agree .btn.on{background:#1f3b5c;color:#fff}
   .rnotes{margin:10px 0 4px;padding:8px;border:1px dashed #8a8f99;background:#fafaf7;font-size:12.5px}
   .rnotes ul{margin:4px 0 6px;padding-left:18px}.rnotes li{margin:2px 0}
   .rnotes textarea{display:block;width:100%;box-sizing:border-box;min-height:52px;margin:4px 0;font:inherit;font-size:12.5px}
@@ -445,7 +447,7 @@ function fitCapped(x, y, w, h, pad){
   osd.viewport.fitBounds(r); }
 function zoomToMag(mag){ const iz = mag * mpp / 10; osd.viewport.zoomTo(osd.viewport.imageToViewportZoom(iz)); }
 function pick(i, j = 0){
-  if (i !== sel) detailOpen = true;
+  if (i !== sel) { commitForm(); detailOpen = true; }   // moving on keeps what was typed (it saves itself)
   const r = R[i], E = exs(r); labelsOn.add(r.id); markersOn.add(r.id); saveVis(); sel = i; selEx = E.length ? ((j % E.length) + E.length) % E.length : 0; page = 0; renderPage();
   $('viewSel').value = i;
   if (osd && E.length) { const [x,y,w,h] = E[selEx].box, pad = 0.6;
@@ -585,7 +587,7 @@ MAGS.forEach(m => { const b = document.createElement('button'); b.textContent = 
 const toggle = (btn, on) => { btn.classList.toggle('on', on); btn.setAttribute('aria-pressed', String(on)); };
 $('zin').onclick = () => osd && osd.viewport.zoomBy(2);
 $('zout').onclick = () => osd && osd.viewport.zoomBy(0.5);
-$('home').onclick = () => { sel = null; $('viewSel').value = -1; osd && osd.viewport.goHome(); renderPage(); };
+$('home').onclick = () => { commitForm(); sel = null; $('viewSel').value = -1; osd && osd.viewport.goHome(); renderPage(); };
 $('viewSel').onchange = () => { const v = +$('viewSel').value; v < 0 ? $('home').onclick() : pick(v); };
 const step = d => { const o = [...$('viewSel').options], k = o.findIndex(x => x.value == $('viewSel').value) + d; if (o[k]) { $('viewSel').value = o[k].value; $('viewSel').onchange(); } };
 $('vPrev').onclick = () => step(-1); $('vNext').onclick = () => step(1);
@@ -785,6 +787,33 @@ function setSt(t){ $('editSt').textContent = t; }
 function markDirty(){ dirty = true; if (sel != null && R[sel]) edited.add(R[sel].id); SDB.touched();
   try { localStorage.setItem(EDKEY, JSON.stringify(D)); localStorage.setItem(EDSET, JSON.stringify([...edited])); } catch {}
   setSt(`${edited.size} structure(s) edited, kept in this browser. Download the slide file to share.`); }
+// what is typed in the open form goes into the structure (no Save needed before moving on; Caleb, Dec 15, 2026)
+function commitForm(){
+  if (!editMode || sel == null || !R[sel]) return false; const r = R[sel], form = document.querySelector('.eform'); if (!form) return false;
+  let ch = false;
+  form.querySelectorAll('[data-f]').forEach(el => { const k = el.dataset.f, v = el.value.trim(), old = k === 'parent' ? (r.parent || '') : (r[k] == null ? '' : String(r[k]));
+    if (k === 'color' || v === old) return; ch = true;
+    if (k === 'parent') { if (v) r.parent = v; else delete r.parent; } else if (OPT_KEYS.has(k) && !v) delete r[k]; else r[k] = v; });
+  const t = form.querySelector('[data-rnote]'), nv = t ? t.value.trim().replace(/\u2014/g, ', ') : '';
+  if (nv) { (r.review_notes = r.review_notes || []).push({ note: nv, by: noteBy(), at: new Date().toISOString() }); t.value = ''; ch = true; }
+  if (ch) markDirty(); return ch;
+}
+// Caleb, Dec 15, 2026: a structure counts as checked only when someone presses I agree or I disagree (editing alone does not)
+function agreeHTML(r){
+  const c = r.check || {}, v = c.verdict, when = c.at ? new Date(c.at).toLocaleDateString([], { month: 'short', day: 'numeric' }) : '';
+  const said = v === 'ok' ? 'Agreed' : v ? 'Disagreed' : '';
+  return `<div class="agree"><div><b>Is this structure right?</b> <span class="note">${said ? `${said}${c.by ? ' by ' + esc(c.by) : ''}${when ? ', ' + when : ''}${c.note ? ': "' + esc(c.note) + '"' : ''}. Pressing again replaces it.` : 'Not checked yet. Only these buttons mark it as checked.'}</span></div>
+    <div class="row2"><button class="btn${v === 'ok' ? ' on' : ''}" data-agree="ok" type="button"><i data-lucide="thumbs-up"></i>I agree</button>
+    <button class="btn${v && v !== 'ok' ? ' on' : ''}" data-agree="fix" type="button"><i data-lucide="thumbs-down"></i>I disagree</button></div></div>`;
+}
+function answerCheck(v){
+  if (sel == null) return; const r = R[sel], form = document.querySelector('.eform'), t = form && form.querySelector('[data-rnote]');
+  const note = t ? t.value.trim().replace(/\u2014/g, ', ') : '';
+  commitForm();   // also files the note under Note for Claude
+  r.check = Object.assign({ verdict: v, via: 'editor', by: noteBy(), at: new Date().toISOString() }, note ? { note } : {});
+  markDirty(); if (SDB.active()) SDB.saveNow(`${v === 'ok' ? 'agreed' : 'disagreed'}: ${r.id}`);
+  renderPage(); setSt(`${v === 'ok' ? 'Agreed with' : 'Disagreed with'} "${r.label}".${v === 'fix' && !note ? ' Add a Note for Claude saying what is wrong, if you can.' : ''}`);
+}
 // Save: take every field in the open form, store the draft, fold the section closed, show where it went
 function saveSection(){
   if (sel == null) return; const r = R[sel], form = document.querySelector('.eform');
@@ -904,7 +933,7 @@ function editFormHTML(r){
   const n = exs(r).length, parents = R.filter(p => p.id !== r.id).map(p => `<option value="${esc(p.id)}" ${p.id === r.parent ? 'selected' : ''}>${esc(p.label)}</option>`).join('');
   const f = (k, lbl) => `<label>${lbl}<textarea data-f="${k}">${esc(r[k])}</textarea></label>`;
   const so = n ? spot(r, selEx) : null, mk = so ? (so.marker || (so.outline ? 'outline' : 'circle')) : null;
-  return `<div class="eform"><label>Label<input data-f="label" value="${esc(r.label)}"></label>
+  return `<div class="eform">${agreeHTML(r)}<label>Label<input data-f="label" value="${esc(r.label)}"></label>
     <div class="colorrow"><span class="note">Color</span><input class="coloris" data-f="color" value="${esc(scol(sel))}" title="Pick this structure's color">
       ${n ? `<span class="mk" role="group" aria-label="Marker">${[['circle','circle','Circle'],['rect','square','Box'],['outline','pen-tool','Outline'],['line','spline','Line'],['arrow','arrow-up-left','Arrow']].map(([m,ic,t]) =>
         `<button data-mk="${m}" class="${mk === m ? 'on' : ''}" title="Mark this example with ${t === 'Outline' ? 'a drawn outline' : t === 'Box' ? 'a rectangle' : 'a ' + t.toLowerCase()}"><i data-lucide="${ic}"></i>${t}</button>`).join('')}</span>` : ''}</div>
@@ -921,7 +950,7 @@ function editFormHTML(r){
     ${isPath(r) || r.pathology_because ? f('pathology_because', 'This is pathology because...') : ''}
     ${notesHTML(r)}
     <div class="savebar"><button class="btn save" data-op="save" title="Save this structure and close it (Cmd+S)"><i data-lucide="check"></i>Save</button>
-      <span class="note">Saves in this browser and closes this section.</span>
+      <span class="note">Edits save on their own; Save just closes this section.</span>
       <button class="btn" data-op="deleteStructure" style="margin-left:auto"><i data-lucide="trash-2"></i>Delete</button></div></div>`;
 }
 function wireEditForm(b){
@@ -943,6 +972,7 @@ function wireEditForm(b){
   b.querySelectorAll('.eform [data-op]').forEach(el => el.onclick = () => ops[el.dataset.op]());
   if (window.Style) Style.wireForm(b);   // #37 Style section (slide-style.js)
   const ef = b.querySelector('.eform'); if (ef && sel != null) wireNotes(ef, sel);
+  b.querySelectorAll('.eform [data-agree]').forEach(x => x.onclick = e => { e.preventDefault(); answerCheck(x.dataset.agree); });
 }
 function renameInline(el, i){
   // swap the name for a text box while renaming (Enter keeps, Esc cancels, clicking away keeps)

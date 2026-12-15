@@ -36,6 +36,10 @@ window.SDB = (() => {
       else st(`Signed in as ${S.profile.email || 'editor'} (${S.profile.role})`);
     } catch (e) { st(`Database unreachable: ${e.message}`, 'err'); }
     el('dbSave').disabled = !S.canSave;
+    const out = () => { if (S.canSave && (S.unsynced || S.timer) && !S.busy) flush().catch(() => {}); };
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') out(); });
+    window.addEventListener('pagehide', out);
+    if (S.canSave && S.unsynced) queue('edits kept in this browser');
   }
 
   // AI drafts ride on the database doc as region.ai_drafts; keep them out of D (never saved, never exported)
@@ -49,6 +53,8 @@ window.SDB = (() => {
     takeDrafts(d); S.base = JSON.parse(JSON.stringify(d));             // what the database had when this page opened (for merging)
     const dr = loadDraft(); let use = false;
     try { use = sessionStorage.getItem(USE()) === '1'; sessionStorage.removeItem(USE()); } catch {}
+    const strip = x => JSON.stringify(Object.assign({}, x, { regions: (x.regions || []).map(r => { const o = Object.assign({}, r); delete o.ai_drafts; return o; }) }));
+    if (dr && !use && strip(dr) === strip(S.base)) { ls(EDKEY); ls(TKEY()); return d; }   // nothing unsaved after all
     if (dr && use) { takeDrafts(dr, false); dirty = true; S.unsynced = true; return dr; }
     if (dr) offer();
     return d;
@@ -70,12 +76,13 @@ window.SDB = (() => {
   }
 
   // ---- saving: Save / Cmd+S queue a save (debounced); the whole document goes to atlas_save_slide ----
-  function touched(){ if (!active()) return; S.unsynced = true; ls(TKEY(), String(Date.now())); }
+  // every edit saves itself to the database a moment later (Caleb, Dec 15, 2026: no Save or Discard before moving on)
+  function touched(){ if (!active()) return; S.unsynced = true; ls(TKEY(), String(Date.now())); if (S.canSave) queue(); }
   function queue(note){
     if (!active()) return;
     if (!S.canSave) { st(signInLink()); return; }
     if (note) S.notes.push(note);
-    st('Saving...'); clearTimeout(S.timer); S.timer = setTimeout(() => flush().catch(() => {}), 600);   // the error is shown in #dbSt
+    st('Saving...'); clearTimeout(S.timer); S.timer = setTimeout(() => flush().catch(() => {}), 800);   // the error is shown in #dbSt
   }
   // Someone else may have saved this slide since this page opened (Dec 8, 2026: an editor open since the morning saved its old
   // copy over new descriptions). Before every save, read the database copy; if it moved, merge three ways (what this page
@@ -98,17 +105,8 @@ window.SDB = (() => {
       if (!br || !same(r, br)) regs.push(r); });                       // added there, or changed there after being deleted here
     out.regions = regs; return out;
   }
-  // Faculty fixing a structure in the full editor has looked at it: count that as an answer, so it leaves "Structures to check"
-  // (Dr. Maykovich, Dec 8, 2026). Admins (the builders) editing do not count. A structure already answered keeps its answer.
-  function markFixed(){
-    const p = S.profile; if (!p || p.role === 'admin') return false;
-    const B = {}; (S.base.regions || []).forEach(r => B[r.id] = r); let n = 0;
-    const strip = r => { const o = Object.assign({}, r); delete o.check; delete o.review_notes; return o; };   // a note alone is not a fix
-    (D.regions || []).forEach(r => { if (r.check && r.check.verdict) return; const b = B[r.id]; if (b && same(strip(r), strip(b))) return;
-      const shapes = !b || !same([r.box, r.outline, r.examples, r.marker], [b.box, b.outline, b.examples, b.marker]);
-      r.check = { verdict: 'fix', via: 'editor', redrawn: shapes, by: p.display_name || p.username || 'faculty', at: new Date().toISOString() }; n++; });
-    return n > 0;
-  }
+  // Caleb, Dec 15, 2026: only I agree / I disagree (slide.html, agreeHTML) marks a structure as checked. Editing it no longer
+  // counts as an answer (that was the Dec 8 markFixed rule).
   // an answered structure closes the open tasks that point at it
   async function closeTasks(ids){
     if (!ids.length) return;
@@ -126,7 +124,6 @@ window.SDB = (() => {
         Object.keys(D).forEach(k => { if (!(k in mg)) delete D[k]; }); Object.assign(D, mg); R = D.regions;   // the page shows the merged copy
         snap = JSON.stringify(D); try { refreshAll(); } catch {} }
     } catch (e) { /* could not read the current copy: save as before */ } }
-    if (S.base && markFixed()) snap = JSON.stringify(D);
     const answered = S.base ? (D.regions || []).filter(r => r.check && r.check.verdict && !same(r.check, ((S.base.regions || []).find(x => x.id === r.id) || {}).check)).map(r => r.id) : [];
     S.busy = Atlas.saveSlide(JSON.parse(snap), note).then(res => {
       closeTasks(answered);
