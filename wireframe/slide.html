@@ -63,6 +63,9 @@
   .panel{display:flex;flex-direction:column;min-height:0;background:#fff;overflow:hidden}
   .panel-head{padding:10px 14px;border-bottom:2px solid #222;text-align:center}
   .panel-head h2{margin:0;font-size:17px}
+  .rnotes{margin:10px 0 4px;padding:8px;border:1px dashed #8a8f99;background:#fafaf7;font-size:12.5px}
+  .rnotes ul{margin:4px 0 6px;padding-left:18px}.rnotes li{margin:2px 0}
+  .rnotes textarea{display:block;width:100%;box-sizing:border-box;min-height:52px;margin:4px 0;font:inherit;font-size:12.5px}
   .panel-body{flex:1;overflow:auto;padding:10px 14px;font-size:14px}
   .tree,.tree ul{list-style:none;margin:0;padding-left:0}
   .tree ul{padding-left:16px;border-left:1px solid #bbb;margin-left:4px}
@@ -520,6 +523,28 @@ function detailHTML(r){
 const isPath = r => r && r.kind === 'pathology';
 function pathHTML(r){ return isPath(r) ? `<div class="pathbox"><b class="pt">PATHOLOGY</b>This is pathology because ${r.pathology_because ? esc(r.pathology_because).replace(/^this is pathology because\s*/i, '') : '<span class="empty">reason goes here</span>'}</div>` : ''; }
 function moreHTML(r){ return r.description ? `<details class="more"><summary>More about ${esc(r.label.toLowerCase())}: what it is and what cells are in it</summary><p>${esc(r.description)}</p></details>` : ''; }
+// Caleb, Dec 15, 2026: while reviewing AI drafts or editing, leave a note about a structure that may be called wrong
+// (e.g. "a myeloblast can't be told from a lymphoblast without an Auer rod"). Kept on the region as review_notes
+// [{note, by, at, draft?}], never shown to students; Claude reads them and answers by fixing the slide.
+function noteBy(){ const p = window.SDB && SDB.state && SDB.state.profile; return p ? (p.display_name || p.username || p.email || 'editor') : 'this browser'; }
+function notesHTML(r, draftId){
+  const N = r.review_notes || [];
+  return `<div class="rnotes"><b>Note for Claude</b>${N.length ? `<ul>${N.map(n => `<li>${esc(n.note)}<span class="note"> (${esc(n.by || '')}${n.at ? ', ' + esc(n.at.slice(0, 10)) : ''}${n.draft ? ', on an AI draft' : ''})</span></li>`).join('')}</ul>` : ''}
+    <textarea data-rnote placeholder="Something that may be wrong or can't be called from this slide, e.g. a myeloblast looks like a lymphoblast unless there is an Auer rod"></textarea>
+    <button class="btn" data-rnote-save type="button">Save note</button><span class="note" data-rnote-st></span></div>`;
+}
+function wireNotes(box, i, draftId){
+  const t = box.querySelector('[data-rnote]'), b = box.querySelector('[data-rnote-save]'), st = box.querySelector('[data-rnote-st]'); if (!t || !b) return;
+  t.addEventListener('keydown', e => e.stopPropagation());   // typing here never reaches the slide's shortcuts
+  b.onclick = async e => { e.preventDefault(); e.stopPropagation(); const v = t.value.trim().replace(/\u2014/g, ', '); if (!v) { t.focus(); return; }
+    const r = R[i]; (r.review_notes = r.review_notes || []).push(Object.assign({ note: v, by: noteBy(), at: new Date().toISOString() }, draftId ? { draft: draftId } : {}));
+    const keep = sel; sel = i; markDirty(); sel = keep; t.value = '';
+    const db = window.SDB && SDB.active(), ok = db ? await SDB.saveNow(`note on ${r.id}`) : false;
+    const msg = ok ? ' Saved.' : db ? ' Not saved to the database yet (sign in as an editor).' : ' Kept with your edits in this browser.';
+    const html = notesHTML(r, draftId), tmp = document.createElement('div'); tmp.innerHTML = html;
+    box.querySelector('.rnotes').replaceWith(tmp.firstElementChild); wireNotes(box, i, draftId);
+    const s2 = box.querySelector('[data-rnote-st]'); if (s2) s2.textContent = msg; };
+}
 const OPT_KEYS = new Set(['description', 'kind', 'pathology_because']);   // optional: dropped from the file when emptied
 function renderPage(){
   const b = $('pageBody'), P = D.pathology || [];
@@ -741,6 +766,7 @@ function traceUI(){
 }
 function cancelTrace(){ tracing = null; traceOpen = false; traceHist = []; $('osd').classList.remove('tracing'); drawOutline(); traceUI(); setSt('Tracing cancelled'); if (window.CHECK && CHECK.on) CHECK.traced(null); }
 let editMode = new URLSearchParams(location.search).get('mode') === 'edit' || CHECK.on, dirty = false, tracing = null, traceNew = false, stroke = null;
+document.body.classList.toggle('editing', editMode);   // Caleb, Dec 15, 2026: editors get a compact slide header (theme-atlas.css)
 const esc = v => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
 const r4 = v => +v.toFixed(4);
@@ -893,6 +919,7 @@ function editFormHTML(r){
     ${f('description', 'More about it: what it is and what cells are in it (longer, textbook style; students open it with a click)')}
     <label>Normal or pathology<select data-f="kind"><option value="">Normal structure</option><option value="pathology" ${isPath(r) ? 'selected' : ''}>Pathology (labeled as pathology on the slide)</option></select></label>
     ${isPath(r) || r.pathology_because ? f('pathology_because', 'This is pathology because...') : ''}
+    ${notesHTML(r)}
     <div class="savebar"><button class="btn save" data-op="save" title="Save this structure and close it (Cmd+S)"><i data-lucide="check"></i>Save</button>
       <span class="note">Saves in this browser and closes this section.</span>
       <button class="btn" data-op="deleteStructure" style="margin-left:auto"><i data-lucide="trash-2"></i>Delete</button></div></div>`;
@@ -915,6 +942,7 @@ function wireEditForm(b){
     clearOutline: () => { spot(R[sel], selEx).outline = null; markDirty(); update(); if (ANNO()) aeSync(); } };
   b.querySelectorAll('.eform [data-op]').forEach(el => el.onclick = () => ops[el.dataset.op]());
   if (window.Style) Style.wireForm(b);   // #37 Style section (slide-style.js)
+  const ef = b.querySelector('.eform'); if (ef && sel != null) wireNotes(ef, sel);
 }
 function renameInline(el, i){
   // swap the name for a text box while renaming (Enter keeps, Esc cancels, clicking away keeps)

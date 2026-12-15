@@ -103,7 +103,7 @@ window.SDB = (() => {
   function markFixed(){
     const p = S.profile; if (!p || p.role === 'admin') return false;
     const B = {}; (S.base.regions || []).forEach(r => B[r.id] = r); let n = 0;
-    const strip = r => { const o = Object.assign({}, r); delete o.check; return o; };
+    const strip = r => { const o = Object.assign({}, r); delete o.check; delete o.review_notes; return o; };   // a note alone is not a fix
     (D.regions || []).forEach(r => { if (r.check && r.check.verdict) return; const b = B[r.id]; if (b && same(strip(r), strip(b))) return;
       const shapes = !b || !same([r.box, r.outline, r.examples, r.marker], [b.box, b.outline, b.examples, b.marker]);
       r.check = { verdict: 'fix', via: 'editor', redrawn: shapes, by: p.display_name || p.username || 'faculty', at: new Date().toISOString() }; n++; });
@@ -173,7 +173,9 @@ window.SDB = (() => {
         : '<button class="btn" data-a="spot">Accept as the spot</button>'}
         <button class="btn" data-a="rej">Reject</button><button class="btn" data-a="close">Close</button></div>
       ${S.only ? `<div class="note" style="margin-top:6px">Showing only this draft. <a href="#" data-a="showall">Show all ${all().length} AI drafts</a></div>` : ''}
-      <div class="note" style="margin-top:6px">To fix the shape, accept it, then drag its points or redraw it with the pen.</div></div>`);
+      <div class="note" style="margin-top:6px">To fix the shape, accept it, then drag its points or redraw it with the pen.</div>
+      ${typeof notesHTML === 'function' ? notesHTML(r, d.id) : ''}</div>`);
+    if (typeof wireNotes === 'function') wireNotes(el('dpanel'), i, d.id);
     el('dpanel').querySelectorAll('[data-a]').forEach(b => { b.disabled = b.dataset.a !== 'close' && !S.canSave;
       b.onclick = e => { e.preventDefault(); ({ ex: () => decide(d, 'accepted', true), spot: () => decide(d, 'accepted', false), rej: () => decide(d, 'rejected'), close: closePanel,
         showall: () => { S.only = null; S.dkey = ''; pickDraft(d.id); } })[b.dataset.a](); }; });

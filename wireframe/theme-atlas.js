@@ -25,9 +25,12 @@
     const h = document.querySelector('.panel-head'), img = D.image || {}, n = STRIP.findIndex(s => s[0] === D.id) + 1;
     h.insertAdjacentHTML('afterbegin', `<div class="plate-no">Plate ${n || ''} · ${(D.system || '').replace('-', '/')}</div>`);
     const src = (img.source || '').split(',')[0];
-    h.insertAdjacentHTML('beforeend', `<dl class="record"><dt>Stain</dt><dd>${D.stain || ''}</dd>
+    // editing (AI drafts, full slide edits): the record folds under a one-line "Slide info" so the panel below has room (Caleb, Dec 15, 2026)
+    const ed = document.body.classList.contains('editing');
+    h.insertAdjacentHTML('beforeend', `${ed ? '<details class="rec-fold"><summary>Slide info</summary>' : ''}<dl class="record"><dt>Stain</dt><dd>${D.stain || ''}</dd>
       <dt>Scan</dt><dd>${img.objective || ''}${img.microns_per_pixel ? ', ' + img.microns_per_pixel + ' µm per pixel' : ''}</dd>
-      <dt>Lectures</dt><dd>${(D.lectures || []).join(', ')}</dd><dt>Source</dt><dd>${src}</dd></dl>`);
+      <dt>Lectures</dt><dd>${(D.lectures || []).join(', ')}</dd><dt>Source</dt><dd>${src}</dd></dl>${ed ? '</details>' : ''}`);
+    if (ed) { const t = h.querySelector('h2'); if (t) t.title = t.textContent; }
   }
   function strip() {
     if (document.querySelector('.filmstrip') || typeof D === 'undefined' || !D || !STRIP) return;
