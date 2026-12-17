@@ -28,7 +28,8 @@
       "outline": null,
       "part_of": "",
       "identify": "",
-      "function": ""
+      "function": "",
+      "group": "Blood-forming cells"
     },
     {
       "id": "erythroid-precursors",
@@ -37,7 +38,8 @@
       "outline": null,
       "part_of": "",
       "identify": "",
-      "function": ""
+      "function": "",
+      "group": "Blood-forming cells"
     },
     {
       "id": "myeloid-precursors",
@@ -46,7 +48,8 @@
       "outline": null,
       "part_of": "",
       "identify": "",
-      "function": ""
+      "function": "",
+      "group": "Blood-forming cells"
     },
     {
       "id": "adipocyte",
@@ -55,7 +58,8 @@
       "outline": null,
       "part_of": "",
       "identify": "",
-      "function": ""
+      "function": "",
+      "group": "Stroma"
     },
     {
       "id": "sinusoid",
@@ -64,7 +68,8 @@
       "outline": null,
       "part_of": "",
       "identify": "",
-      "function": ""
+      "function": "",
+      "group": "Stroma"
     },
     {
       "id": "plasma-cell",
@@ -73,7 +78,8 @@
       "outline": null,
       "part_of": "",
       "identify": "",
-      "function": ""
+      "function": "",
+      "group": "Other cells"
     }
   ],
   "pathology": [

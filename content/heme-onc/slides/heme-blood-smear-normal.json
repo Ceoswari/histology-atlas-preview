@@ -26,7 +26,8 @@
       "outline": null,
       "part_of": "",
       "identify": "",
-      "function": ""
+      "function": "",
+      "group": "Red cells"
     },
     {
       "id": "neutrophil",
@@ -35,7 +36,8 @@
       "outline": null,
       "part_of": "",
       "identify": "",
-      "function": ""
+      "function": "",
+      "group": "Granulocytes"
     },
     {
       "id": "band-neutrophil",
@@ -44,7 +46,8 @@
       "outline": null,
       "part_of": "",
       "identify": "",
-      "function": ""
+      "function": "",
+      "group": "Granulocytes"
     },
     {
       "id": "eosinophil",
@@ -53,7 +56,8 @@
       "outline": null,
       "part_of": "",
       "identify": "",
-      "function": ""
+      "function": "",
+      "group": "Granulocytes"
     },
     {
       "id": "basophil",
@@ -62,7 +66,8 @@
       "outline": null,
       "part_of": "",
       "identify": "",
-      "function": ""
+      "function": "",
+      "group": "Granulocytes"
     },
     {
       "id": "lymphocyte",
@@ -71,7 +76,8 @@
       "outline": null,
       "part_of": "",
       "identify": "",
-      "function": ""
+      "function": "",
+      "group": "Agranulocytes"
     },
     {
       "id": "monocyte",
@@ -80,7 +86,8 @@
       "outline": null,
       "part_of": "",
       "identify": "",
-      "function": ""
+      "function": "",
+      "group": "Agranulocytes"
     },
     {
       "id": "platelet",
@@ -89,7 +96,8 @@
       "outline": null,
       "part_of": "",
       "identify": "",
-      "function": ""
+      "function": "",
+      "group": "Platelets"
     }
   ],
   "pathology": [

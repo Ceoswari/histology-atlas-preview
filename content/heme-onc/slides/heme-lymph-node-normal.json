@@ -34,7 +34,8 @@
       "outline": null,
       "part_of": "Connective tissue framework of the node, which also sends trabeculae inward.",
       "identify": "Thin band of dense irregular connective tissue (pink, with a few flat fibroblast nuclei) wrapping the node. Afferent lymphatic vessels pierce it on the convex side.",
-      "function": "Encloses and supports the node and anchors the trabeculae and the reticular fiber network that holds the lymphocytes in place."
+      "function": "Encloses and supports the node and anchors the trabeculae and the reticular fiber network that holds the lymphocytes in place.",
+      "group": "Organization"
     },
     {
       "id": "subcapsular-sinus",
@@ -43,7 +44,8 @@
       "outline": null,
       "part_of": "The lymph sinus system (subcapsular, trabecular and medullary sinuses).",
       "identify": "Pale, loosely cellular space just under the capsule, crossed by a fine meshwork of reticular cells with scattered macrophages and lymphocytes.",
-      "function": "First space that afferent lymph enters. Macrophages in the sinus capture particles and antigen, and the lymph then flows along the trabecular sinuses toward the medulla."
+      "function": "First space that afferent lymph enters. Macrophages in the sinus capture particles and antigen, and the lymph then flows along the trabecular sinuses toward the medulla.",
+      "group": "Organization"
     },
     {
       "id": "lymphoid-follicle-and-germinal-center",
@@ -57,7 +59,8 @@
       "outline": null,
       "part_of": "Outer (superficial) cortex, the B cell zone.",
       "identify": "Round, dark blue clusters of small lymphocytes. A secondary follicle has a paler germinal center of larger activated cells and tingible-body macrophages, ringed by a darker mantle zone.",
-      "function": "Where B cells meet antigen held on follicular dendritic cells. In the germinal center they proliferate, mutate their antibody genes, switch class, and are selected to become plasma cells and memory B cells."
+      "function": "Where B cells meet antigen held on follicular dendritic cells. In the germinal center they proliferate, mutate their antibody genes, switch class, and are selected to become plasma cells and memory B cells.",
+      "group": "Structures"
     },
     {
       "id": "mantle-zone",
@@ -71,7 +74,8 @@
       "outline": null,
       "part_of": "The secondary lymphoid follicle, in the outer cortex.",
       "identify": "Dense rim of small, dark, resting B lymphocytes crowded around the paler germinal center, usually thickest on the side facing the capsule.",
-      "function": "Holds naive B cells pushed aside by the expanding germinal center. They keep recirculating or join a later response."
+      "function": "Holds naive B cells pushed aside by the expanding germinal center. They keep recirculating or join a later response.",
+      "group": "Structures"
     },
     {
       "id": "paracortex",
@@ -85,7 +89,8 @@
       "outline": null,
       "part_of": "Deep (inner) cortex, the T cell zone, between the follicles and the medulla.",
       "identify": "Diffuse sheet of lymphocytes with no follicles, deep to and between the follicles, containing high endothelial venules.",
-      "function": "Where T cells meet antigen presented by dendritic cells that arrived in afferent lymph. It is the thymus-dependent zone, so it enlarges in T cell responses and is thin when the thymus is absent (DiGeorge syndrome)."
+      "function": "Where T cells meet antigen presented by dendritic cells that arrived in afferent lymph. It is the thymus-dependent zone, so it enlarges in T cell responses and is thin when the thymus is absent (DiGeorge syndrome).",
+      "group": "Structures"
     },
     {
       "id": "blood-vessels",
@@ -93,7 +98,8 @@
       "part_of": "The node's blood supply: an artery enters at the hilum, branches through the medulla and trabeculae to capillary beds in the cortex, and veins drain back out the hilum.",
       "identify": "Round or oval spaces lined by a thin layer of flat endothelial cells, often holding red cells. Arterioles have a ring of smooth muscle in the wall; venules have a thin wall and a wider lumen.",
       "function": "Bring oxygen and nutrients to the node and carry blood away. Small venules in the paracortex are also where lymphocytes leave the blood to enter the node.",
-      "description": "A lymph node has two separate circulations: lymph, which flows in through the afferent vessels and the sinuses, and blood, which arrives and leaves through the hilum. Small arteries enter at the hilum, run through the medulla alongside the trabeculae, and branch into capillary networks in the cortex and paracortex. The capillaries drain into postcapillary venules, which join larger veins that leave at the hilum.\n\nOn the slide, look for round or oval spaces outlined by flat endothelium, usually with a few red cells inside; a vessel with smooth muscle around it is an arteriole or small artery.\n\nSome of the postcapillary venules in the paracortex are high endothelial venules (HEVs). Their lining cells are plump and cuboidal instead of flat, and they are the main entry point for naive B and T cells coming from the blood: lymphocytes bind the endothelium through L-selectin, cross the wall, and settle in the paracortex (T cells) or move on to the follicles (B cells). HEVs are hard to pick out reliably on routine H&E, so they are described here rather than pointed out on the slide."
+      "description": "A lymph node has two separate circulations: lymph, which flows in through the afferent vessels and the sinuses, and blood, which arrives and leaves through the hilum. Small arteries enter at the hilum, run through the medulla alongside the trabeculae, and branch into capillary networks in the cortex and paracortex. The capillaries drain into postcapillary venules, which join larger veins that leave at the hilum.\n\nOn the slide, look for round or oval spaces outlined by flat endothelium, usually with a few red cells inside; a vessel with smooth muscle around it is an arteriole or small artery.\n\nSome of the postcapillary venules in the paracortex are high endothelial venules (HEVs). Their lining cells are plump and cuboidal instead of flat, and they are the main entry point for naive B and T cells coming from the blood: lymphocytes bind the endothelium through L-selectin, cross the wall, and settle in the paracortex (T cells) or move on to the follicles (B cells). HEVs are hard to pick out reliably on routine H&E, so they are described here rather than pointed out on the slide.",
+      "group": "Organization"
     },
     {
       "id": "medullary-cords",
@@ -107,7 +113,8 @@
       "outline": null,
       "part_of": "The medulla, near the hilum.",
       "identify": "Branching cords of lymphocytes, plasma cells and macrophages, separated by paler medullary sinuses.",
-      "function": "Plasma cells formed in the follicles collect here and secrete antibody into the lymph leaving the node."
+      "function": "Plasma cells formed in the follicles collect here and secrete antibody into the lymph leaving the node.",
+      "group": "Structures"
     },
     {
       "id": "medullary-sinuses",
@@ -121,7 +128,8 @@
       "outline": null,
       "part_of": "The lymph sinus system, continuous with the trabecular sinuses and the efferent lymphatic at the hilum.",
       "identify": "Pale, wide channels between the medullary cords, crossed by reticular fibers and holding many macrophages.",
-      "function": "Carry lymph to the efferent lymphatic at the hilum while macrophages make a last pass at filtering it."
+      "function": "Carry lymph to the efferent lymphatic at the hilum while macrophages make a last pass at filtering it.",
+      "group": "Structures"
     },
     {
       "id": "small-lymphocyte",
@@ -153,7 +161,8 @@
             0.00243
           ]
         }
-      ]
+      ],
+      "group": "Cells"
     },
     {
       "id": "germinal-center-b-cell",
@@ -185,7 +194,8 @@
             0.00365
           ]
         }
-      ]
+      ],
+      "group": "Cells"
     },
     {
       "id": "tingible-body-macrophage",
@@ -209,7 +219,8 @@
             0.0045
           ]
         }
-      ]
+      ],
+      "group": "Cells"
     }
   ],
   "pathology": [

@@ -3748,7 +3748,8 @@
       ],
       "marker": "outline",
       "examples": [],
-      "color": "#0b8f8f"
+      "color": "#0b8f8f",
+      "group": "Organization"
     },
     {
       "id": "trabeculae",
@@ -20286,7 +20287,8 @@
           ]
         }
       ],
-      "color": "#0b8f8f"
+      "color": "#0b8f8f",
+      "group": "Organization"
     },
     {
       "id": "white-pulp",
@@ -51200,7 +51202,8 @@
             ]
           ]
         }
-      ]
+      ],
+      "group": "Structures"
     },
     {
       "id": "periarteriolar-lymphoid-sheath",
@@ -51215,7 +51218,8 @@
       "identify": "A cuff of small, tightly packed lymphocytes hugging the central artery and following it along its length.",
       "function": "The splenic T cell zone, where T cells meet antigen presented by dendritic cells. Like the lymph node paracortex, it depends on the thymus.",
       "parent": "white-pulp",
-      "description": "The periarteriolar lymphoid sheath (PALS) is the cuff of lymphocytes wrapped directly around each central artery in the white pulp. It follows the artery along its course, so in cross section it appears as a ring around the vessel, and in longitudinal section as a sleeve. Most of its cells are small T lymphocytes, mainly CD4 helper cells with fewer CD8 cells, held on a reticular fiber network built by fibroblastic reticular cells. Interdigitating dendritic cells sit among the T cells and display antigen they picked up in the marginal zone.\n\nThe PALS is the spleen's equivalent of the lymph node paracortex: T cells meet antigen here, become activated and divide, and some move to the edge of the adjacent lymphoid nodule to help B cells. Plasmablasts can also appear at the junction of the PALS and red pulp early in a response. Because its T cells come from the thymus, the PALS is thymus dependent and is thin in DiGeorge syndrome and other T cell deficiencies. Its tight packing around the artery distinguishes it from the B cell nodules, which bulge off to one side."
+      "description": "The periarteriolar lymphoid sheath (PALS) is the cuff of lymphocytes wrapped directly around each central artery in the white pulp. It follows the artery along its course, so in cross section it appears as a ring around the vessel, and in longitudinal section as a sleeve. Most of its cells are small T lymphocytes, mainly CD4 helper cells with fewer CD8 cells, held on a reticular fiber network built by fibroblastic reticular cells. Interdigitating dendritic cells sit among the T cells and display antigen they picked up in the marginal zone.\n\nThe PALS is the spleen's equivalent of the lymph node paracortex: T cells meet antigen here, become activated and divide, and some move to the edge of the adjacent lymphoid nodule to help B cells. Plasmablasts can also appear at the junction of the PALS and red pulp early in a response. Because its T cells come from the thymus, the PALS is thymus dependent and is thin in DiGeorge syndrome and other T cell deficiencies. Its tight packing around the artery distinguishes it from the B cell nodules, which bulge off to one side.",
+      "group": "Structures"
     },
     {
       "id": "central-artery",
@@ -51230,7 +51234,8 @@
       "identify": "A small muscular artery with a thick pink wall inside the white pulp, usually off to one side of a follicle rather than in its exact center.",
       "function": "Brings blood into the white pulp. Its small branches open into the marginal zone, where blood first meets the spleen's immune cells.",
       "parent": "periarteriolar-lymphoid-sheath",
-      "description": "The central artery is a small muscular artery or arteriole that runs through the white pulp. It arises when a trabecular artery leaves its trabecula and enters the pulp, where its outer coat (adventitia) is replaced by the cuff of lymphocytes forming the periarteriolar lymphoid sheath. The wall has an endothelium, an internal elastic lamina, and one or a few layers of smooth muscle, so it looks like a small, thick-walled pink ring. Although named central, it is usually off-center in a white pulp island, because lymphoid nodules grow out to one side of it.\n\nThe central artery gives off small radial branches that supply the white pulp and end in the marginal zone sinuses, so blood is exposed to marginal zone macrophages and B cells before entering the red pulp. After leaving the white pulp the artery divides into straight penicillar arterioles, some with a sheath of macrophages, which open into the red pulp cords. Clinically, in lupus the central arteries can show concentric periarterial fibrosis described as an onion skin lesion, a classic finding in the spleen."
+      "description": "The central artery is a small muscular artery or arteriole that runs through the white pulp. It arises when a trabecular artery leaves its trabecula and enters the pulp, where its outer coat (adventitia) is replaced by the cuff of lymphocytes forming the periarteriolar lymphoid sheath. The wall has an endothelium, an internal elastic lamina, and one or a few layers of smooth muscle, so it looks like a small, thick-walled pink ring. Although named central, it is usually off-center in a white pulp island, because lymphoid nodules grow out to one side of it.\n\nThe central artery gives off small radial branches that supply the white pulp and end in the marginal zone sinuses, so blood is exposed to marginal zone macrophages and B cells before entering the red pulp. After leaving the white pulp the artery divides into straight penicillar arterioles, some with a sheath of macrophages, which open into the red pulp cords. Clinically, in lupus the central arteries can show concentric periarterial fibrosis described as an onion skin lesion, a classic finding in the spleen.",
+      "group": "Structures"
     },
     {
       "id": "marginal-zone",
@@ -51245,7 +51250,8 @@
       "identify": "A paler, looser band of lymphocytes and macrophages around the white pulp, just outside the darker mantle of the follicles.",
       "function": "Blood from the central artery branches enters here first. Macrophages and marginal zone B cells catch blood-borne antigens, especially from encapsulated bacteria, and hand them on to the white pulp.",
       "parent": "white-pulp",
-      "description": "The marginal zone is a band of looser, paler lymphoid tissue between the white pulp and the red pulp. It lies just outside the mantle of the nodules and around the PALS. It receives blood from small branches of the central artery, which open into marginal sinuses at its inner edge, so it is the first place blood meets the spleen's immune cells.\n\nSeveral cell types work here. Marginal zone B cells are medium sized with a bit more pale cytoplasm than mantle cells; they respond quickly, often without T cell help, to polysaccharide antigens on encapsulated bacteria and make IgM. Specialized macrophages (marginal zone and metallophilic macrophages) trap particles and microbes from the blood. Dendritic cells pick up antigen and carry it into the PALS, and some red cells and other blood cells pass through. Because this zone is so important for clearing encapsulated organisms such as Streptococcus pneumoniae, Haemophilus influenzae and Neisseria meningitidis, people who lose the spleen need vaccines against them. Marginal zone B cells can also give rise to splenic marginal zone lymphoma, a low grade B cell lymphoma."
+      "description": "The marginal zone is a band of looser, paler lymphoid tissue between the white pulp and the red pulp. It lies just outside the mantle of the nodules and around the PALS. It receives blood from small branches of the central artery, which open into marginal sinuses at its inner edge, so it is the first place blood meets the spleen's immune cells.\n\nSeveral cell types work here. Marginal zone B cells are medium sized with a bit more pale cytoplasm than mantle cells; they respond quickly, often without T cell help, to polysaccharide antigens on encapsulated bacteria and make IgM. Specialized macrophages (marginal zone and metallophilic macrophages) trap particles and microbes from the blood. Dendritic cells pick up antigen and carry it into the PALS, and some red cells and other blood cells pass through. Because this zone is so important for clearing encapsulated organisms such as Streptococcus pneumoniae, Haemophilus influenzae and Neisseria meningitidis, people who lose the spleen need vaccines against them. Marginal zone B cells can also give rise to splenic marginal zone lymphoma, a low grade B cell lymphoma.",
+      "group": "Structures"
     },
     {
       "id": "red-pulp",
@@ -81740,7 +81746,8 @@
         ]
       ],
       "marker": "outline",
-      "examples": []
+      "examples": [],
+      "group": "Structures"
     },
     {
       "id": "red-pulp-cords",
@@ -82127,7 +82134,8 @@
             0.4756
           ]
         ]
-      ]
+      ],
+      "group": "Structures"
     },
     {
       "id": "splenic-sinusoids",
@@ -83748,7 +83756,8 @@
             ]
           ]
         }
-      ]
+      ],
+      "group": "Structures"
     },
     {
       "id": "small-lymphocyte",
@@ -83789,7 +83798,8 @@
           ]
         }
       ],
-      "description": "The small lymphocyte is the cell that gives the white pulp its dark blue color. It measures about the size of a red cell, 6 to 8 micrometers, and is nearly all nucleus: a round nucleus with dense, clumped chromatin and only a thin rim of pale blue cytoplasm. It has few organelles because it is a resting cell.\n\nIn the spleen, where it sits tells you what it is. Small lymphocytes in the periarteriolar lymphoid sheath are mostly T cells, while those in the lymphoid nodules and mantle zones are mostly naive B cells; marginal zone B cells are a bit larger with more cytoplasm. Small lymphocytes arrive in the spleen through the blood, entering the white pulp at the marginal zone (the spleen has no high endothelial venules), search for antigen for a few hours, and leave through the red pulp and splenic vein. A lymphocyte that meets its antigen enlarges into a blast and divides. The spleen holds a large share of the body's recirculating lymphocytes at any moment. Small lymphocytic lymphoma and other low grade lymphomas commonly expand the white pulp into large, merged nodules, causing splenomegaly."
+      "description": "The small lymphocyte is the cell that gives the white pulp its dark blue color. It measures about the size of a red cell, 6 to 8 micrometers, and is nearly all nucleus: a round nucleus with dense, clumped chromatin and only a thin rim of pale blue cytoplasm. It has few organelles because it is a resting cell.\n\nIn the spleen, where it sits tells you what it is. Small lymphocytes in the periarteriolar lymphoid sheath are mostly T cells, while those in the lymphoid nodules and mantle zones are mostly naive B cells; marginal zone B cells are a bit larger with more cytoplasm. Small lymphocytes arrive in the spleen through the blood, entering the white pulp at the marginal zone (the spleen has no high endothelial venules), search for antigen for a few hours, and leave through the red pulp and splenic vein. A lymphocyte that meets its antigen enlarges into a blast and divides. The spleen holds a large share of the body's recirculating lymphocytes at any moment. Small lymphocytic lymphoma and other low grade lymphomas commonly expand the white pulp into large, merged nodules, causing splenomegaly.",
+      "group": "Cells"
     },
     {
       "id": "primary-lymphoid-nodule",
@@ -83799,7 +83809,9 @@
       "part_of": "The white pulp, attached to the periarteriolar lymphoid sheath beside a central artery.",
       "identify": "Round, evenly dark blue cluster of tightly packed small lymphocytes with no pale center, bulging off one side of the PALS next to the central artery.",
       "function": "Holds resting naive B cells and follicular dendritic cells in the white pulp before blood-borne antigen arrives; it becomes a secondary nodule when those B cells are activated.",
-      "description": "In the spleen, a primary lymphoid nodule is a B cell follicle in the white pulp that has not yet responded to antigen. It sits against the periarteriolar lymphoid sheath, usually pushing the central artery off to one side, and it looks like an evenly dark blue ball with no pale center. The cells are almost all small, resting, naive B cells with round dense nuclei and very little cytoplasm. Between them runs a network of follicular dendritic cells, stromal cells whose long processes hold antigen for B cells to inspect, supported by reticular cells and reticular fibers. Outside the nodule lies the marginal zone, which separates it from the red pulp.\n\nB cells are attracted into the nodule by the chemokine CXCL13 and leave again if they meet nothing. Antigen reaches the white pulp only through the blood, mainly via the marginal zone. When a B cell recognizes antigen and gets help from a T cell at the PALS edge, a germinal center forms and the nodule becomes secondary. A spleen whose white pulp has mostly primary nodules is in an immunologically quiet state."
+      "description": "In the spleen, a primary lymphoid nodule is a B cell follicle in the white pulp that has not yet responded to antigen. It sits against the periarteriolar lymphoid sheath, usually pushing the central artery off to one side, and it looks like an evenly dark blue ball with no pale center. The cells are almost all small, resting, naive B cells with round dense nuclei and very little cytoplasm. Between them runs a network of follicular dendritic cells, stromal cells whose long processes hold antigen for B cells to inspect, supported by reticular cells and reticular fibers. Outside the nodule lies the marginal zone, which separates it from the red pulp.\n\nB cells are attracted into the nodule by the chemokine CXCL13 and leave again if they meet nothing. Antigen reaches the white pulp only through the blood, mainly via the marginal zone. When a B cell recognizes antigen and gets help from a T cell at the PALS edge, a germinal center forms and the nodule becomes secondary. A spleen whose white pulp has mostly primary nodules is in an immunologically quiet state.",
+      "group": "Structures",
+      "parent": "white-pulp"
     },
     {
       "id": "secondary-lymphoid-nodule",
@@ -83809,7 +83821,9 @@
       "part_of": "The white pulp, attached to the periarteriolar lymphoid sheath beside a central artery.",
       "identify": "White pulp nodule with a pale central germinal center, ringed by a dark mantle zone and then the paler marginal zone; the central artery sits off to one side.",
       "function": "Site of the germinal center reaction to blood-borne antigen: B cells divide, mutate their antibody genes, switch class, and are selected to become plasma cells and memory B cells.",
-      "description": "A secondary lymphoid nodule in the spleen is a white pulp follicle that has met antigen and built a germinal center. It forms after blood-borne antigen is caught in the marginal zone and a B cell, helped by a T cell at the edge of the periarteriolar lymphoid sheath, moves into the nodule and starts dividing. The result has three rings: a pale germinal center, a dark mantle zone of small resting naive B cells pushed aside by the growing center, and outside that the paler marginal zone bordering the red pulp. The central artery usually lies at the edge of the nodule, not in its middle.\n\nInside the germinal center, large dividing centroblasts mutate their antibody genes, then become smaller centrocytes that test their antibody against antigen held on follicular dendritic cells. T follicular helper cells give survival signals to the best binders, and tingible body macrophages clear the many B cells that die by apoptosis. Survivors become plasma cells, which move to the red pulp cords or the bone marrow, or memory B cells. Prominent germinal centers are seen during infections and in autoimmune disease such as lupus."
+      "description": "A secondary lymphoid nodule in the spleen is a white pulp follicle that has met antigen and built a germinal center. It forms after blood-borne antigen is caught in the marginal zone and a B cell, helped by a T cell at the edge of the periarteriolar lymphoid sheath, moves into the nodule and starts dividing. The result has three rings: a pale germinal center, a dark mantle zone of small resting naive B cells pushed aside by the growing center, and outside that the paler marginal zone bordering the red pulp. The central artery usually lies at the edge of the nodule, not in its middle.\n\nInside the germinal center, large dividing centroblasts mutate their antibody genes, then become smaller centrocytes that test their antibody against antigen held on follicular dendritic cells. T follicular helper cells give survival signals to the best binders, and tingible body macrophages clear the many B cells that die by apoptosis. Survivors become plasma cells, which move to the red pulp cords or the bone marrow, or memory B cells. Prominent germinal centers are seen during infections and in autoimmune disease such as lupus.",
+      "group": "Structures",
+      "parent": "white-pulp"
     }
   ],
   "pathology": [],

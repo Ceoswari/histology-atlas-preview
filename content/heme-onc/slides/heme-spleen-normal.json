@@ -35,7 +35,8 @@
       "part_of": "The connective tissue framework of the spleen.",
       "identify": "Dense irregular connective tissue (pink, with spindle-shaped nuclei) covering the organ as the capsule and running inward as branching trabeculae that carry trabecular arteries and veins.",
       "function": "Supports the soft pulp and carries the larger vessels in and out. In humans it holds only a little smooth muscle, so the spleen does not squeeze out stored blood the way it does in some animals.",
-      "parent": null
+      "parent": null,
+      "group": "Organization"
     },
     {
       "id": "white-pulp",
@@ -50,7 +51,8 @@
       "part_of": "The lymphoid tissue of the spleen, scattered as islands through the red pulp.",
       "identify": "Round to oval dark blue islands of densely packed small lymphocytes, each built around a central artery, often with a paler germinal center.",
       "function": "Where antigens in the blood are presented to lymphocytes: T cells in the periarteriolar sheath and B cells in the follicles, which give rise to antibody-secreting plasma cells.",
-      "parent": null
+      "parent": null,
+      "group": "Structures"
     },
     {
       "id": "periarteriolar-lymphoid-sheath",
@@ -65,7 +67,8 @@
       "part_of": "The white pulp, wrapped directly around the central artery.",
       "identify": "A cuff of small, tightly packed lymphocytes hugging the central artery and following it along its length.",
       "function": "The splenic T cell zone, where T cells meet antigen presented by dendritic cells. Like the lymph node paracortex, it depends on the thymus.",
-      "parent": "white-pulp"
+      "parent": "white-pulp",
+      "group": "Structures"
     },
     {
       "id": "central-artery",
@@ -80,7 +83,8 @@
       "part_of": "A branch of a trabecular artery running through the white pulp.",
       "identify": "A small muscular artery with a thick pink wall inside the white pulp, usually off to one side of a follicle rather than in its exact center.",
       "function": "Brings blood into the white pulp. Its small branches open into the marginal zone, where blood first meets the spleen's immune cells.",
-      "parent": "periarteriolar-lymphoid-sheath"
+      "parent": "periarteriolar-lymphoid-sheath",
+      "group": "Structures"
     },
     {
       "id": "marginal-zone",
@@ -95,7 +99,8 @@
       "part_of": "The border between the white pulp and the red pulp.",
       "identify": "A paler, looser band of lymphocytes and macrophages around the white pulp, just outside the darker mantle of the follicles.",
       "function": "Blood from the central artery branches enters here first. Macrophages and marginal zone B cells catch blood-borne antigens, especially from encapsulated bacteria, and hand them on to the white pulp.",
-      "parent": "white-pulp"
+      "parent": "white-pulp",
+      "group": "Structures"
     },
     {
       "id": "red-pulp",
@@ -110,7 +115,8 @@
       "parent": null,
       "part_of": "The bulk of the spleen, filling the space between the white pulp islands.",
       "identify": "Red, blood-filled tissue made of splenic cords and sinusoids, forming most of the section.",
-      "function": "Filters the blood: its macrophages remove old, stiff or damaged red cells and recycle their iron. It also holds a reserve of platelets and monocytes."
+      "function": "Filters the blood: its macrophages remove old, stiff or damaged red cells and recycle their iron. It also holds a reserve of platelets and monocytes.",
+      "group": "Structures"
     },
     {
       "id": "red-pulp-cords",
@@ -125,7 +131,8 @@
       "part_of": "The red pulp, between the sinusoids.",
       "identify": "Strands of reticular tissue packed with red cells, macrophages, plasma cells and other blood cells, lying between open sinusoids (the splenic cords of Billroth).",
       "function": "Blood pours into the cords (open circulation) and has to squeeze back into the sinusoids. Red cells too stiff to make it through are eaten by the cord macrophages.",
-      "parent": "red-pulp"
+      "parent": "red-pulp",
+      "group": "Structures"
     },
     {
       "id": "splenic-sinusoids",
@@ -140,7 +147,8 @@
       "part_of": "The red pulp, draining into the splenic veins.",
       "identify": "Wide, thin-walled channels lined by long endothelial cells with slits between them, wrapped by incomplete rings of basement membrane like barrel hoops.",
       "function": "Collect blood back from the cords. Red cells must bend to slip through the slits between the endothelial cells, which tests how flexible they are.",
-      "parent": "red-pulp"
+      "parent": "red-pulp",
+      "group": "Structures"
     },
     {
       "id": "small-lymphocyte",
@@ -180,7 +188,8 @@
             0.00273
           ]
         }
-      ]
+      ],
+      "group": "Cells"
     }
   ],
   "pathology": [],
