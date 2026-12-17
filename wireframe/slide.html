@@ -422,6 +422,9 @@
   #setPop .srow2{display:flex;align-items:center;gap:8px}#setPop input[type=range]{flex:1;accent-color:var(--accent,#1f4e5f)}
   #setPop output{min-width:52px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
   #setPop .note{margin:6px 0 0;font-size:12px;color:var(--ink-muted,#666)}
+  /* tree pill with its outline on: tinted in its color, ringed dot, bold (student view) */
+  html.ui .tpane .nd.item.lit{background:color-mix(in srgb,var(--tc) 14%,#fff);border-color:var(--tc);font-weight:600}
+  html.ui .tpane .nd.item.lit .chip{box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--tc)}
 </style>
 </head>
 <body>
@@ -573,8 +576,13 @@ if (new URLSearchParams(location.search).get('mode') !== 'edit' || Atlas.asStude
   if (Atlas.asStudent) { const u = new URL(location.href); if (u.searchParams.get('mode') === 'edit') { u.searchParams.delete('mode'); history.replaceState(null, '', u); } return; }
   Promise.resolve(Atlas.staff && Atlas.staff()).then(p => show(!!p)).catch(() => {}); })();
 const saveVis = () => { try { localStorage.setItem(LKEY, JSON.stringify([...labelsOn])); localStorage.setItem(MKEY, JSON.stringify([...markersOn])); } catch {} };
+// Thirth, Dec 17, 2026: a label is never on while its outline is off. Turning a label on turns the outline on;
+// turning an outline off turns the label off.
 function setVis(which, ids, on){ const sets = which === 'labels' ? [labelsOn] : which === 'markers' ? [markersOn] : [labelsOn, markersOn];
-  sets.forEach(S => ids.forEach(id => on ? S.add(id) : S.delete(id))); saveVis(); update(); renderPage(); }
+  sets.forEach(S => ids.forEach(id => on ? S.add(id) : S.delete(id)));
+  if (which === 'labels' && on) ids.forEach(id => markersOn.add(id));
+  if (which === 'markers' && !on) ids.forEach(id => labelsOn.delete(id));
+  saveVis(); update(); renderPage(); }
 const placed = () => R.filter(r => exs(r).length).map(r => r.id);
 function allToggle(w){ const ids = placed(), on = ids.every(id => (w !== 'markers' ? labelsOn.has(id) : true) && (w !== 'labels' ? markersOn.has(id) : true)); setVis(w, ids, !on); }
 // size of a spot on this slide, in microns (ImageScope shows length and area per annotation)
@@ -649,7 +657,7 @@ function update(){
   const one = labelPick();
   document.querySelectorAll('.tag').forEach(t => { const lp = labelPos(exs(R[t.dataset.i])[t.dataset.j]);
     t.style.left = lp.x + 'px'; t.style.top = lp.y + 'px'; t.style.transform = lp.tf; t.classList.toggle('sel', +t.dataset.i === sel && +t.dataset.j === selEx);
-    t.classList.toggle('on', labelsOn.has(R[t.dataset.i].id) && one.get(+t.dataset.i) === +t.dataset.j); });
+    t.classList.toggle('on', labelsOn.has(R[t.dataset.i].id) && markersOn.has(R[t.dataset.i].id) && one.get(+t.dataset.i) === +t.dataset.j); });
   declutter(); inView();
   drawOutline(); drawRuler(); showCount(); placeEbox();
   try { history.replaceState(null, '', `${location.search || '?slide=' + SID}#z=${m.toFixed(1)}${sel!=null ? '&s=' + R[sel].id + (selEx ? '&e=' + (selEx+1) : '') : ''}`); } catch {}
@@ -679,10 +687,10 @@ function fitCapped(x, y, w, h, pad){
   if (s > 1) { const cx = r.x + r.width/2, cy = r.y + r.height/2; r = new OpenSeadragon.Rect(cx - r.width*s/2, cy - r.height*s/2, r.width*s, r.height*s); }
   osd.viewport.fitBounds(r); }
 function zoomToMag(mag){ const iz = mag * mpp / 10; osd.viewport.zoomTo(osd.viewport.imageToViewportZoom(iz)); }
-function pick(i, j = 0){
+function pick(i, j = 0, label = true){
   pin = null;
   if (i !== sel) { commitForm(); detailOpen = true; }   // moving on keeps what was typed (it saves itself)
-  const r = R[i], E = exs(r); labelsOn.add(r.id); markersOn.add(r.id); saveVis(); sel = i; selEx = E.length ? ((j % E.length) + E.length) % E.length : 0; page = 0; renderPage();
+  const r = R[i], E = exs(r); if (label) labelsOn.add(r.id); markersOn.add(r.id); saveVis(); sel = i; selEx = E.length ? ((j % E.length) + E.length) % E.length : 0; page = 0; renderPage();
   $('viewSel').value = i;
   if (osd && E.length) { const [x,y,w,h] = E[selEx].box, pad = 0.6;
     fitCapped(x, y, w, h, pad); }
@@ -837,7 +845,8 @@ function studentTree(){
   const kidsOf = i => R.map((r, k) => k).filter(k => R[k].parent === R[i].id && k !== i && (!useGroups || gk(k) === gk(i)));
   const item = (i, depth) => { if (depth > 12) return ''; TORDER.push(i); const r = R[i], K = kidsOf(i), off = !exs(r).length, cid = r.id, open = !collapsed.has(cid);
     const pickable = !off || editMode, ed = editMode && edited.has(r.id) ? `<span class="edm" title="Edited in this browser">&#10003;</span>` : '';
-    return `<li><div class="nd item${i === sel ? ' sel' : ''}${off ? ' off' : ''}" style="--tc:${scol(i)}" data-row="${i}" ${pickable ? `data-i="${i}"` : ''} title="${off ? 'Not marked on this slide yet' : esc(r.label)}"${STAFF_MARKS && !editMode ? ` data-edit="structure:${esc(SID)}/${esc(r.id)}"` : ''}>`
+    const lit = !off && markersOn.has(r.id);
+    return `<li><div class="nd item${i === sel ? ' sel' : ''}${off ? ' off' : ''}${lit ? ' lit' : ''}" style="--tc:${scol(i)}" data-row="${i}" ${pickable ? `data-i="${i}"` : ''} aria-pressed="${lit}" title="${off ? 'Not marked on this slide yet' : esc(r.label) + (editMode ? '' : lit ? ': outline on (click to hide)' : ': click to outline it and read about it')}"${STAFF_MARKS && !editMode ? ` data-edit="structure:${esc(SID)}/${esc(r.id)}"` : ''}>`
       + `<span class="chip" style="--tc:${scol(i)}"></span><span class="lbl">${isPath(r) ? 'Pathology: ' : ''}${esc(r.label)}</span>${ed}`
       + (K.length ? `<button class="chev" data-tog="${esc(cid)}" title="${open ? 'Fold' : 'Unfold'}" aria-expanded="${open}"><i data-lucide="${open ? 'chevron-up' : 'chevron-down'}"></i></button>` : '')
       + `</div>${K.length ? `<ul class="stack"${open ? '' : ' hidden'}>${K.map(k => item(k, depth + 1)).join('')}</ul>` : ''}</li>`; };
@@ -921,7 +930,11 @@ function renderSplit(){
   if (sel != null && lastSel !== sel) { const row = b.querySelector(`.tpane .nd[data-row="${sel}"], .tpane .srow[data-row="${sel}"]`); if (row) row.scrollIntoView({ block: 'nearest', inline: 'center' }); }
   lastSel = sel;
   // tree: hover lights up, click picks (editors can pick a structure that is not drawn yet, to draw it)
-  b.querySelectorAll('.nd.item[data-i]').forEach(x => x.onclick = e => { if (e.target.closest('[data-tog]')) return; const i = +x.dataset.i; if (editMode && i === sel) return; page = 0; pick(i, nearestSpot(i)); });
+  b.querySelectorAll('.nd.item[data-i]').forEach(x => x.onclick = e => { if (e.target.closest('[data-tog]')) return; const i = +x.dataset.i; if (editMode && i === sel) return; page = 0;
+    if (editMode) return pick(i, nearestSpot(i));
+    const id = R[i].id;   // students (Thirth, Dec 17, 2026): the tree switches the outline; turning it on also opens and finds the structure
+    if (markersOn.has(id)) { markersOn.delete(id); labelsOn.delete(id); saveVis(); update(); renderPage(); return; }
+    pick(i, nearestSpot(i), false); });
   // arrange list: the editor's original behaviour (click the open one again to rename in place)
   b.querySelectorAll('.arrange [data-i]').forEach(x => x.onclick = e => { const i = +x.dataset.i;
     if (x.isContentEditable) { e.preventDefault(); return; } if (i === sel) return renameInline(x, i); pick(i, nearestSpot(i)); });
@@ -1672,8 +1685,9 @@ function mergeShapes(i, a, b){
   setSt(`Merged two pieces of "${r.label}" into one shape. If the join is not right, click it and use Retrace this.`);
 }
 let slideClickT = 0;
-// double-click a structure on the slide (students): open its write-up, outlined, without moving the slide
-function openFromSlide(h){ clearTimeout(slideClickT); const r = R[h.i]; markersOn.add(r.id); saveVis(); sel = h.i; selEx = h.j >= 0 ? h.j : 0; detailOpen = true; page = 0;
+// double-click a structure on the slide (students): open its write-up without moving the slide; the outline stays as it was
+// (Thirth, Dec 17, 2026: double-click must not turn the outline on; a single click does that)
+function openFromSlide(h){ clearTimeout(slideClickT); sel = h.i; selEx = h.j >= 0 ? h.j : 0; detailOpen = true; page = 0;
   $('viewSel').value = h.i; renderPage(); update(); hlTree(h.i); }
 function closeRchip(){ const c = document.getElementById('rchip'); if (c) c.remove(); }
 function retraceClick(e){
@@ -1683,7 +1697,7 @@ function retraceClick(e){
   // students and staff (Thirth, Dec 17, 2026): a click switches that structure's outline on or off (no label, no write-up);
   // a double-click opens its write-up. The click waits a beat so the two clicks of a double-click do not also toggle it.
   if (!editMode) { pin = null; hoverOff(); clearTimeout(slideClickT);
-    if (hit) { const h = hit; slideClickT = setTimeout(() => { const id = R[h.i].id; markersOn.has(id) ? markersOn.delete(id) : markersOn.add(id); saveVis(); update(); renderPage(); }, 280); } }
+    if (hit) { const h = hit; slideClickT = setTimeout(() => { const id = R[h.i].id; if (markersOn.has(id)) { markersOn.delete(id); labelsOn.delete(id); } else markersOn.add(id); saveVis(); update(); renderPage(); }, 280); } }
   if (mergeFrom && editMode) { const m = mergeFrom; mergeFrom = null;
     if (hit && hit.i === m.i && hit.j >= 0 && hit.j !== m.j) { mergeShapes(m.i, m.j, hit.j); return; }
     setSt(hit && hit.i !== m.i ? 'Merge cancelled: that shape belongs to a different structure.' : 'Merge cancelled.'); }
