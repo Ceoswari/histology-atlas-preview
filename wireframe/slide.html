@@ -85,6 +85,8 @@
   #rchip b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
   #rchip span{opacity:.65} #rchip button{font:inherit;cursor:pointer;border:1px solid #2f80ed;background:#2f80ed;color:#fff;border-radius:6px;padding:4px 8px;white-space:nowrap}
   #rchip button[data-a=close]{background:none;color:#111;border:none;font-size:16px;padding:0 2px}
+  #hovtip{position:absolute;z-index:8;pointer-events:none;background:rgba(17,17,17,.88);color:#fff;font-size:13px;padding:4px 8px;border-radius:6px;white-space:nowrap;max-width:240px;overflow:hidden;text-overflow:ellipsis}
+  #hovtip[hidden]{display:none}
   #ebox[hidden]{display:none} #tools button[hidden]{display:none}
   #ebox i{position:absolute;width:12px;height:12px;background:#fff;border:2px solid #111}
   #ebox .nw{left:-7px;top:-7px;cursor:nwse-resize} #ebox .ne{right:-7px;top:-7px;cursor:nesw-resize}
@@ -341,11 +343,15 @@ const exs = r => [{ box: r.box, outline: r.outline, marker: r.marker, angle: r.a
 const PAL = ['#0b8f8f', '#d99a00', '#2563c9', '#2e9e4f', '#e8711a', '#0fb2d0', '#8fa000', '#5b6b82', '#c27c0e', '#1f7a5a'];
 const scol = i => (R[i] && R[i].color) || PAL[i % PAL.length];
 const icons = () => { if (window.lucide) lucide.createIcons(); };
+let hov = null, pin = null, hovRaf = 0;   // pointer-over shape and clicked shape (hover names, Dec 17, 2026)
 let hoverI = null, collapsed = new Set(); const CKEY = 'histo-collapsed-' + SID;
 try { collapsed = new Set(JSON.parse(localStorage.getItem(CKEY) || '[]')); } catch {}
 // what shows on the slide: per-structure labels and markers (clicking a structure turns both on; Hide all clears)
 let labelsOn = new Set(), markersOn = new Set(), detailOpen = true; const LKEY = 'histo-labels-' + SID, MKEY = 'histo-markers-' + SID;
 try { labelsOn = new Set(JSON.parse(localStorage.getItem(LKEY) || '[]')); markersOn = new Set(JSON.parse(localStorage.getItem(MKEY) || '[]')); } catch {}
+// Caleb, Dec 17, 2026: a slide opens clean (no labels or markers); pointing names a structure, clicking opens it.
+// Show all still works. The editor keeps its saved choices.
+if (new URLSearchParams(location.search).get('mode') !== 'edit') { labelsOn = new Set(); markersOn = new Set(); }
 const saveVis = () => { try { localStorage.setItem(LKEY, JSON.stringify([...labelsOn])); localStorage.setItem(MKEY, JSON.stringify([...markersOn])); } catch {} };
 function setVis(which, ids, on){ const sets = which === 'labels' ? [labelsOn] : which === 'markers' ? [markersOn] : [labelsOn, markersOn];
   sets.forEach(S => ids.forEach(id => on ? S.add(id) : S.delete(id))); saveVis(); update(); renderPage(); }
@@ -388,7 +394,8 @@ function init(d){
   osd = OpenSeadragon({ element: $('osd'), tileSources: `../images/${img.file}`, prefixUrl: 'https://cdnjs.cloudflare.com/ajax/libs/openseadragon/4.1.0/images/',
     showNavigationControl: false, showNavigator: true, navigatorPosition: 'TOP_LEFT', navigatorSizeRatio: 0.16,
     maxZoomPixelRatio: 2.2, visibilityRatio: 0.5, crossOriginPolicy: 'Anonymous', gestureSettingsMouse: { clickToZoom: false } });
-  osd.addHandler('canvas-click', retraceClick); osd.addHandler('pan', closeRchip); osd.addHandler('zoom', closeRchip);   // Caleb, Dec 17, 2026: click any outline to retrace it
+  osd.addHandler('canvas-click', retraceClick); osd.addHandler('pan', closeRchip); osd.addHandler('zoom', closeRchip);
+  $('osd').addEventListener('pointermove', hoverMove); $('osd').addEventListener('pointerleave', () => { if (hov) { hov = null; hideTip(); drawOutline(); } $('osd').style.cursor = ''; });   // Caleb, Dec 17, 2026: click any outline to retrace it
   // overlay layer sits above the canvas
   osd.addHandler('open', () => {
     const sz = osd.world.getItemAt(0).getContentSize(); W = sz.x; H = sz.y;
@@ -452,6 +459,7 @@ function fitCapped(x, y, w, h, pad){
   osd.viewport.fitBounds(r); }
 function zoomToMag(mag){ const iz = mag * mpp / 10; osd.viewport.zoomTo(osd.viewport.imageToViewportZoom(iz)); }
 function pick(i, j = 0){
+  pin = null;
   if (i !== sel) { commitForm(); detailOpen = true; }   // moving on keeps what was typed (it saves itself)
   const r = R[i], E = exs(r); labelsOn.add(r.id); markersOn.add(r.id); saveVis(); sel = i; selEx = E.length ? ((j % E.length) + E.length) % E.length : 0; page = 0; renderPage();
   $('viewSel').value = i;
@@ -495,6 +503,8 @@ function drawOutline(){
   R.forEach((r, i) => { if (markersOn.has(r.id)) exs(r).forEach((ex, j) => { if (!(i === sel && j === selEx) && own(ex)) h += Style.mk(i, ex, false); }); });
   if (hoverI != null && hoverI !== sel && R[hoverI] && !markersOn.has(R[hoverI].id)) exs(R[hoverI]).forEach(ex => h += Style.mk(hoverI, ex, true));
   if (sel != null && R[sel] && markersOn.has(R[sel].id)) { const ex = exs(R[sel])[selEx]; if (ex && own(ex)) h += Style.mk(sel, ex, false); }
+  if (pin && R[pin.i] && !(pin.i === sel && markersOn.has(R[pin.i].id) && pin.j === selEx)) h += Style.mk(pin.i, pin.ex, false);   // what was clicked
+  if (hov && R[hov.i] && !(pin && pin.i === hov.i && pin.j === hov.j)) h += Style.mk(hov.i, hov.ex, true);           // what the pointer is on
   if (SDB.active()) h += SDB.svg();                                   // AI drafts, dashed (edit mode, database only)
   g.innerHTML = h;
 }
@@ -1113,25 +1123,48 @@ document.addEventListener('keydown', e => { if (editMode && (e.metaKey || e.ctrl
 // the ability to click on it and retrace it"). Any shown marker is clickable. In the editor the click selects that exact
 // shape and offers Retrace (redraw just this shape) or Move or resize; on the student view, signed-in staff get a button
 // that opens the editor on that shape with the pen already on (#s=<id>&e=<n>&retrace=1). Students never see the chip.
-function hitShape(fx, fy){
+// Caleb, Dec 17, 2026: every structure is findable by pointing, shown or not, plus hidden cell tags (region.instances:
+// shapes with no label, e.g. every red cell on a smear, so the slide knows what each cell is)
+function hitShape(fx, fy, any = true){
   let best = null;
   const inPoly = (P, x, y) => { let c = false; for (let a = 0, b = P.length - 1; a < P.length; b = a++) {
     const [xa, ya] = P[a], [xb, yb] = P[b]; if ((ya > y) !== (yb > y) && x < (xb - xa) * (y - ya) / (yb - ya) + xa) c = !c; } return c; };
-  R.forEach((r, i) => { if (!markersOn.has(r.id) && i !== sel) return;
-    exs(r).forEach((ex, j) => { const [x, y, w, h] = ex.box, pad = Math.max(w, h) * 0.04;
+  R.forEach((r, i) => { if (!any && !markersOn.has(r.id) && i !== sel) return;
+    const test = (ex, j) => { if (!ex || !ex.box) return; const [x, y, w, h] = ex.box, pad = Math.max(w, h) * 0.04;
       let hit = false;
       if (ex.outline && ex.outline.length && ex.marker !== 'line') hit = ex.outline.some(P => P.length > 2 && inPoly(P, fx, fy));
       else hit = fx >= x - pad && fx <= x + w + pad && fy >= y - pad && fy <= y + h + pad;
-      if (hit && (!best || w * h < best.a)) best = { i, j, a: w * h }; }); });
+      if (hit && (!best || w * h < best.a)) best = { i, j, ex, a: w * h }; };
+    exs(r).forEach(test); (r.instances || []).forEach((ex, k) => test(ex, -1 - k)); });
   return best;
+}
+function hideTip(){ const t = document.getElementById('hovtip'); if (t) t.hidden = true; }
+function hoverMove(e){
+  if (!osd || !W || tracing || stroke || (editMode && tool !== 'select') || e.buttons) { if (hov) { hov = null; hideTip(); drawOutline(); } return; }
+  if (hovRaf) return; hovRaf = requestAnimationFrame(() => { hovRaf = 0;
+    const [fx, fy] = fracAt(e), hit = hitShape(fx, fy), same = hov && hit && hov.i === hit.i && hov.j === hit.j;
+    let t = document.getElementById('hovtip');
+    if (!t) { t = document.createElement('div'); t.id = 'hovtip'; t.hidden = true; osd.canvas.parentNode.appendChild(t); }
+    if (!hit) { if (hov) { hov = null; hideTip(); drawOutline(); } $('osd').style.cursor = ''; return; }
+    const rc = $('osd').getBoundingClientRect();
+    t.textContent = R[hit.i].label || R[hit.i].id; t.hidden = false;
+    Object.assign(t.style, { left: Math.min(e.clientX - rc.left + 14, rc.width - 200) + 'px', top: (e.clientY - rc.top + 14) + 'px' });
+    $('osd').style.cursor = 'pointer';
+    if (!same) { hov = hit; drawOutline(); } });
 }
 function closeRchip(){ const c = document.getElementById('rchip'); if (c) c.remove(); }
 function retraceClick(e){
   if (!e.quick || tracing || stroke || (editMode && tool !== 'select') || !W) return;
   const q = osd.viewport.viewerElementToImageCoordinates(e.position), hit = hitShape(q.x / W, q.y / H);
-  closeRchip(); if (!hit) return;
+  closeRchip();
+  if (!editMode) { pin = hit; hov = null; hideTip();            // students and staff: open what was clicked, no zoom jump
+    if (!hit) { drawOutline(); return; }
+    if (sel !== hit.i) { sel = hit.i; detailOpen = true; page = 0; } selEx = hit.j >= 0 ? hit.j : 0;
+    $('viewSel').value = hit.i; renderPage(); drawOutline();
+    const row = document.querySelector(`#pageBody [data-row="${hit.i}"]`); if (row) row.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+  if (!hit) return;
   const staff = !!window.AtlasEdit;
-  if (!editMode && !staff) return;                      // students: clicks do what they always did
+  if ((!editMode && !staff) || hit.j < 0) return;       // the staff chip is for real shapes, not hidden cell tags
   const r = R[hit.i], ex = exs(r)[hit.j];
   if (editMode) { if (sel !== hit.i || selEx !== hit.j) { if (hit.i !== sel) { commitForm(); detailOpen = true; }
       sel = hit.i; selEx = hit.j; labelsOn.add(r.id); markersOn.add(r.id); saveVis(); $('viewSel').value = hit.i; page = 0; renderPage(); update(); if (ANNO()) aeSelect(); } }
