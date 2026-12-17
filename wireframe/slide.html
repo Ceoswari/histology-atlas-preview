@@ -81,6 +81,10 @@
   .editbar b{margin-right:4px}
   .editbar .st{margin-left:auto;color:#555}
   #ebox{position:absolute;border:2px dashed #111;box-shadow:0 0 0 2px #fff,inset 0 0 0 1px #fff;z-index:7;cursor:move;touch-action:none}
+  #rchip{position:absolute;z-index:9;display:flex;align-items:center;gap:8px;background:#fff;color:#111;border:1px solid #111;border-radius:8px;padding:6px 8px;font-size:13px;box-shadow:0 3px 12px rgba(0,0,0,.25);max-width:340px}
+  #rchip b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+  #rchip span{opacity:.65} #rchip button{font:inherit;cursor:pointer;border:1px solid #2f80ed;background:#2f80ed;color:#fff;border-radius:6px;padding:4px 8px;white-space:nowrap}
+  #rchip button[data-a=close]{background:none;color:#111;border:none;font-size:16px;padding:0 2px}
   #ebox[hidden]{display:none} #tools button[hidden]{display:none}
   #ebox i{position:absolute;width:12px;height:12px;background:#fff;border:2px solid #111}
   #ebox .nw{left:-7px;top:-7px;cursor:nwse-resize} #ebox .ne{right:-7px;top:-7px;cursor:nesw-resize}
@@ -384,6 +388,7 @@ function init(d){
   osd = OpenSeadragon({ element: $('osd'), tileSources: `../images/${img.file}`, prefixUrl: 'https://cdnjs.cloudflare.com/ajax/libs/openseadragon/4.1.0/images/',
     showNavigationControl: false, showNavigator: true, navigatorPosition: 'TOP_LEFT', navigatorSizeRatio: 0.16,
     maxZoomPixelRatio: 2.2, visibilityRatio: 0.5, crossOriginPolicy: 'Anonymous', gestureSettingsMouse: { clickToZoom: false } });
+  osd.addHandler('canvas-click', retraceClick); osd.addHandler('pan', closeRchip); osd.addHandler('zoom', closeRchip);   // Caleb, Dec 17, 2026: click any outline to retrace it
   // overlay layer sits above the canvas
   osd.addHandler('open', () => {
     const sz = osd.world.getItemAt(0).getContentSize(); W = sz.x; H = sz.y;
@@ -396,7 +401,7 @@ function init(d){
     if (CHECK.on) { setTimeout(() => CHECK.begin(HASH0), 200); return; }
     const m = HASH0.match(/s=([\w-]+)/), mj = HASH0.match(/e=(\d+)/), md = HASH0.match(/d=([\w-]+)/); const i = m ? R.findIndex(r => r.id === m[1]) : -1;
     if (md && editMode && SDB.active()) setTimeout(() => SDB.focus(md[1], i), 300);          // from AI drafts: open on that one draft
-    else if (i >= 0) setTimeout(() => pick(i, mj ? +mj[1] - 1 : 0), 300); else update();
+    else if (i >= 0) { setTimeout(() => pick(i, mj ? +mj[1] - 1 : 0), 300); if (editMode && /retrace=1/.test(HASH0)) setTimeout(() => startTrace(false), 900); } else update();
   });
   osd.addHandler('animation', update); osd.addHandler('update-viewport', update); osd.addHandler('resize', update);
   setupTools(); setupEdit();
@@ -1103,6 +1108,46 @@ $('exDiscard').onclick = () => { if (!confirm('Throw away your edits to this sli
   try { localStorage.removeItem(EDKEY); localStorage.removeItem(EDSET); localStorage.removeItem('histo-edit-at-' + SID); } catch {} location.reload(); };
 document.addEventListener('keydown', e => { if (editMode && (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
   e.preventDefault(); if (sel != null) saveSection(); else if (SDB.active()) SDB.saveNow('saved from the editor'); else setSt('Nothing open to save'); } });
+
+// ---- Click an outline to retrace it (Caleb, Dec 17, 2026: "if there is something that is incorrectly outlined, give us
+// the ability to click on it and retrace it"). Any shown marker is clickable. In the editor the click selects that exact
+// shape and offers Retrace (redraw just this shape) or Move or resize; on the student view, signed-in staff get a button
+// that opens the editor on that shape with the pen already on (#s=<id>&e=<n>&retrace=1). Students never see the chip.
+function hitShape(fx, fy){
+  let best = null;
+  const inPoly = (P, x, y) => { let c = false; for (let a = 0, b = P.length - 1; a < P.length; b = a++) {
+    const [xa, ya] = P[a], [xb, yb] = P[b]; if ((ya > y) !== (yb > y) && x < (xb - xa) * (y - ya) / (yb - ya) + xa) c = !c; } return c; };
+  R.forEach((r, i) => { if (!markersOn.has(r.id) && i !== sel) return;
+    exs(r).forEach((ex, j) => { const [x, y, w, h] = ex.box, pad = Math.max(w, h) * 0.04;
+      let hit = false;
+      if (ex.outline && ex.outline.length && ex.marker !== 'line') hit = ex.outline.some(P => P.length > 2 && inPoly(P, fx, fy));
+      else hit = fx >= x - pad && fx <= x + w + pad && fy >= y - pad && fy <= y + h + pad;
+      if (hit && (!best || w * h < best.a)) best = { i, j, a: w * h }; }); });
+  return best;
+}
+function closeRchip(){ const c = document.getElementById('rchip'); if (c) c.remove(); }
+function retraceClick(e){
+  if (!e.quick || tracing || stroke || (editMode && tool !== 'select') || !W) return;
+  const q = osd.viewport.viewerElementToImageCoordinates(e.position), hit = hitShape(q.x / W, q.y / H);
+  closeRchip(); if (!hit) return;
+  const staff = !!window.AtlasEdit;
+  if (!editMode && !staff) return;                      // students: clicks do what they always did
+  const r = R[hit.i], ex = exs(r)[hit.j];
+  if (editMode) { if (sel !== hit.i || selEx !== hit.j) { if (hit.i !== sel) { commitForm(); detailOpen = true; }
+      sel = hit.i; selEx = hit.j; labelsOn.add(r.id); markersOn.add(r.id); saveVis(); $('viewSel').value = hit.i; page = 0; renderPage(); update(); if (ANNO()) aeSelect(); } }
+  const c = document.createElement('div'); c.id = 'rchip';
+  const n = exs(r).length, which = n > 1 ? ` (${hit.j === 0 ? 'main spot' : 'example ' + (hit.j + 1)})` : '';
+  c.innerHTML = `<b title="${esc(r.label || r.id)}">${esc(r.label || r.id)}</b><span>${which}</span>`
+    + (editMode ? `<button data-a="retrace">Retrace this</button><button data-a="close" title="Close">&times;</button>`
+      : `<button data-a="edit">Retrace in the editor</button><button data-a="close" title="Close">&times;</button>`);
+  const p = toScreen(ex.box[0] + ex.box[2], ex.box[1]);
+  Object.assign(c.style, { left: Math.min(p.x + 8, $('osd').clientWidth - 340) + 'px', top: Math.max(p.y - 8, 8) + 'px' });
+  osd.canvas.parentNode.appendChild(c);
+  c.addEventListener('pointerdown', ev => ev.stopPropagation());
+  c.querySelectorAll('button').forEach(b => b.onclick = ev => { ev.stopPropagation(); const a = b.dataset.a; closeRchip();
+    if (a === 'retrace') { startTrace(false); setSt(`Retrace "${r.label}": drag along its edge. Lift to pause and zoom; Enter finishes; Esc cancels.`); }
+    else if (a === 'edit') location.href = `slide.html?slide=${encodeURIComponent(SID)}&mode=edit&backend=supabase#s=${encodeURIComponent(r.id)}&e=${hit.j + 1}&retrace=1`; });
+}
 
 function nearestSpot(i){
   if (window.Nested) return Nested.spotFor(i);   // #51: the copy inside the parent copy you are on (slide-nested.js)
