@@ -152,7 +152,11 @@
     getSystem: id => dbr(c => c.from('atlas_systems').select('id, title, year, sort, intro, visible').eq('id', id).maybeSingle()).then(ok),
     getContent: kind => dbr(c => c.from('atlas_content').select('data, visible').eq('kind', kind).order('sort')).then(ok)
       .then(rows => rows.map(r => (r.visible === false ? { ...r.data, visible: false } : r.data))),   // hidden rows reach staff only
-    saveSlide: (doc, note) => db(c => c.rpc('atlas_save_slide', { p_doc: doc, p_note: note || null })).then(ok),
+    // ai_drafts are read-only extras from atlas_get_slide; if one rides along in a save, the database keeps it as a
+    // frozen copy that hides the live draft list (the Dec 2026 marrow core bug), so every save drops them here.
+    saveSlide: (doc, note) => db(c => c.rpc('atlas_save_slide', { p_doc: Object.assign({}, doc, {
+      regions: (doc.regions || []).map(r => { if (!r || typeof r !== 'object' || !('ai_drafts' in r)) return r; const o = Object.assign({}, r); delete o.ai_drafts; return o; }) }),
+      p_note: note || null })).then(ok),
     // accept ('accepted', as the spot or as one more example) or reject an AI draft shape; returns the slide (editors)
     setDraftStatus: (shapeId, status, asExample) => db(c => c.rpc('atlas_set_draft_status',
       { p_shape: shapeId, p_status: status, p_as_example: asExample !== false })).then(ok),
