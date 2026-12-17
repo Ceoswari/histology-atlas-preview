@@ -92,15 +92,12 @@
       "description": "The paracortex, or deep cortex, is the band of diffusely packed lymphocytes between the outer cortex follicles and the medulla. It has no follicles of its own; instead it is the T cell zone. Most of its small lymphocytes are naive CD4 and CD8 T cells, held on the reticular fiber network built by fibroblastic reticular cells, which also secrete the chemokines (CCL19, CCL21) that keep T cells and dendritic cells there.\n\nMixed among the T cells are interdigitating dendritic cells with pale, folded nuclei, which migrated in from the tissues through the afferent lymph carrying processed antigen on MHC molecules. A T cell that recognizes its antigen is activated here, divides, and either leaves to fight in the tissues or moves to the follicle edge to help B cells. The paracortex also contains high endothelial venules, the entry point for lymphocytes from the blood. Because T cells mature in the thymus, this zone is called thymus dependent: it expands during viral infections and some drug reactions, and it is poorly developed in DiGeorge syndrome, where the thymus fails to form."
     },
     {
-      "id": "high-endothelial-venule",
-      "label": "High endothelial venule",
-      "box": null,
-      "part_of": "Postcapillary venules of the paracortex.",
-      "identify": "Small venules lined by plump cuboidal endothelial cells instead of flat ones, often with lymphocytes caught crossing the wall.",
-      "function": "Main door for blood lymphocytes into the node: naive B and T cells bind the specialized endothelium (L-selectin on the lymphocyte) and migrate through it.",
-      "outline": null,
-      "examples": [],
-      "description": "High endothelial venules (HEVs) are postcapillary venules found mainly in the paracortex. They are named for their unusual lining: instead of the thin, flat endothelium of most venules, their endothelial cells are plump and cuboidal, so the wall looks thick and the lumen small. In section you often see small lymphocytes squeezed between or inside the endothelial cells, caught in the middle of crossing the wall, along with a few red cells in the lumen.\n\nHEVs are the main gate through which naive B and T cells enter the node from the blood. Lymphocytes roll along the endothelium using L-selectin, which binds sugar ligands the high endothelial cells display, then are activated by chemokines, stick firmly through integrins, and crawl out into the paracortex. T cells stay there, and B cells continue on to the follicles. Lymphocytes leave the node later through the efferent lymphatic, and this constant traffic lets a small number of antigen specific cells search many nodes. HEV-like vessels can also form in chronically inflamed tissue, where they help sustain the inflammation."
+      "id": "blood-vessels",
+      "label": "Blood vessels",
+      "part_of": "The node's blood supply: an artery enters at the hilum, branches through the medulla and trabeculae to capillary beds in the cortex, and veins drain back out the hilum.",
+      "identify": "Round or oval spaces lined by a thin layer of flat endothelial cells, often holding red cells. Arterioles have a ring of smooth muscle in the wall; venules have a thin wall and a wider lumen.",
+      "function": "Bring oxygen and nutrients to the node and carry blood away. Small venules in the paracortex are also where lymphocytes leave the blood to enter the node.",
+      "description": "A lymph node has two separate circulations: lymph, which flows in through the afferent vessels and the sinuses, and blood, which arrives and leaves through the hilum. Small arteries enter at the hilum, run through the medulla alongside the trabeculae, and branch into capillary networks in the cortex and paracortex. The capillaries drain into postcapillary venules, which join larger veins that leave at the hilum.\n\nOn the slide, look for round or oval spaces outlined by flat endothelium, usually with a few red cells inside; a vessel with smooth muscle around it is an arteriole or small artery.\n\nSome of the postcapillary venules in the paracortex are high endothelial venules (HEVs). Their lining cells are plump and cuboidal instead of flat, and they are the main entry point for naive B and T cells coming from the blood: lymphocytes bind the endothelium through L-selectin, cross the wall, and settle in the paracortex (T cells) or move on to the follicles (B cells). HEVs are hard to pick out reliably on routine H&E, so they are described here rather than pointed out on the slide."
     },
     {
       "id": "medullary-cords",
@@ -216,18 +213,6 @@
       "description": "The tingible body macrophage is a resident macrophage of the germinal center. It is a large cell with abundant pale cytoplasm and an oval, lightly stained nucleus, and its cytoplasm contains several dark, round, dense fragments called tingible bodies. These are the condensed nuclear remnants of apoptotic B cells it has engulfed. A clear halo often surrounds each fragment.\n\nIn the germinal center, B cells that fail selection (their antibody binds poorly or reacts with self) are programmed to die, and many die every hour. Tingible body macrophages clear them quickly, before their contents can spill out and provoke inflammation or autoimmunity. Scattered evenly among the dark centroblasts, the pale macrophages produce a starry sky pattern at low power. Their presence is a sign of a normal, polyclonal reactive germinal center. In follicular lymphoma, where the B cells are protected from apoptosis by BCL2 overexpression from a t(14;18) translocation, tingible body macrophages are scarce, which is one of the clues used to tell neoplastic follicles from reactive ones. Burkitt lymphoma also shows a starry sky, but there the macrophages lie among sheets of tumor cells rather than in follicles."
     },
     {
-      "id": "high-endothelial-cell",
-      "label": "High endothelial cell",
-      "parent": "high-endothelial-venule",
-      "box": null,
-      "part_of": "The wall of a high endothelial venule in the paracortex.",
-      "identify": "Plump, cube-shaped lining cells with an oval, pale nucleus that bulge into the lumen, unlike the flat endothelium of other vessels.",
-      "function": "Carries adhesion molecules that let naive lymphocytes stick and leave the blood to enter the node.",
-      "examples": [],
-      "outline": null,
-      "description": "The high endothelial cell is the specialized lining cell of a high endothelial venule. Unlike ordinary flat endothelium, it is tall and cuboidal to columnar, with a large, oval, pale nucleus with fine chromatin and a visible nucleolus, and cytoplasm rich in rough endoplasmic reticulum and Golgi. That machinery reflects its job: it continuously makes and exports glycoproteins and chemokines to its surface.\n\nOn its luminal surface the cell displays sulfated sugar ligands (peripheral node addressin) that bind L-selectin on naive lymphocytes, and it presents chemokines that switch on lymphocyte integrins so the cells stop and stick. The lymphocyte then crawls between, and sometimes through, the endothelial cells into the surrounding paracortex. High endothelial cells keep their plump shape only while they receive signals from the lymph flow and from dendritic cells; if afferent lymph is cut off, they flatten. These cells are a good example of how structure follows function: the height of the cell is a direct visual clue to an active trafficking site, and their appearance outside lymphoid organs marks chronic inflammation."
-    },
-    {
       "id": "primary-lymphoid-nodule",
       "label": "Primary lymphoid nodule",
       "box": null,
@@ -306,13 +291,6 @@
   ],
   "stains": [],
   "quiz": [
-    {
-      "type": "identify",
-      "region": "high-endothelial-venule",
-      "prompt": "Name the vessel at the arrow, with plump cuboidal lining cells.",
-      "answer": "High endothelial venule",
-      "why": "Cuboidal endothelium in a paracortical venule is the giveaway. This is where blood lymphocytes enter the node."
-    },
     {
       "type": "identify",
       "region": "lymphoid-follicle-and-germinal-center",

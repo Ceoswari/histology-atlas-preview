@@ -88,18 +88,12 @@
       "function": "Where T cells meet antigen presented by dendritic cells that arrived in afferent lymph. It is the thymus-dependent zone, so it enlarges in T cell responses and is thin when the thymus is absent (DiGeorge syndrome)."
     },
     {
-      "id": "high-endothelial-venule",
-      "label": "High endothelial venule",
-      "box": [
-        0.4,
-        0.465,
-        0.025,
-        0.025
-      ],
-      "outline": null,
-      "part_of": "Postcapillary venules of the paracortex.",
-      "identify": "Small venules lined by plump cuboidal endothelial cells instead of flat ones, often with lymphocytes caught crossing the wall.",
-      "function": "Main door for blood lymphocytes into the node: naive B and T cells bind the specialized endothelium (L-selectin on the lymphocyte) and migrate through it."
+      "id": "blood-vessels",
+      "label": "Blood vessels",
+      "part_of": "The node's blood supply: an artery enters at the hilum, branches through the medulla and trabeculae to capillary beds in the cortex, and veins drain back out the hilum.",
+      "identify": "Round or oval spaces lined by a thin layer of flat endothelial cells, often holding red cells. Arterioles have a ring of smooth muscle in the wall; venules have a thin wall and a wider lumen.",
+      "function": "Bring oxygen and nutrients to the node and carry blood away. Small venules in the paracortex are also where lymphocytes leave the blood to enter the node.",
+      "description": "A lymph node has two separate circulations: lymph, which flows in through the afferent vessels and the sinuses, and blood, which arrives and leaves through the hilum. Small arteries enter at the hilum, run through the medulla alongside the trabeculae, and branch into capillary networks in the cortex and paracortex. The capillaries drain into postcapillary venules, which join larger veins that leave at the hilum.\n\nOn the slide, look for round or oval spaces outlined by flat endothelium, usually with a few red cells inside; a vessel with smooth muscle around it is an arteriole or small artery.\n\nSome of the postcapillary venules in the paracortex are high endothelial venules (HEVs). Their lining cells are plump and cuboidal instead of flat, and they are the main entry point for naive B and T cells coming from the blood: lymphocytes bind the endothelium through L-selectin, cross the wall, and settle in the paracortex (T cells) or move on to the follicles (B cells). HEVs are hard to pick out reliably on routine H&E, so they are described here rather than pointed out on the slide."
     },
     {
       "id": "medullary-cords",
@@ -216,38 +210,6 @@
           ]
         }
       ]
-    },
-    {
-      "id": "high-endothelial-cell",
-      "label": "High endothelial cell",
-      "parent": "high-endothelial-venule",
-      "box": [
-        0.41375,
-        0.47097,
-        0.00308,
-        0.00324
-      ],
-      "part_of": "The wall of a high endothelial venule in the paracortex.",
-      "identify": "Plump, cube-shaped lining cells with an oval, pale nucleus that bulge into the lumen, unlike the flat endothelium of other vessels.",
-      "function": "Carries adhesion molecules that let naive lymphocytes stick and leave the blood to enter the node.",
-      "examples": [
-        {
-          "box": [
-            0.40854,
-            0.47847,
-            0.00308,
-            0.00324
-          ]
-        },
-        {
-          "box": [
-            0.41021,
-            0.48321,
-            0.00308,
-            0.00324
-          ]
-        }
-      ]
     }
   ],
   "pathology": [
@@ -303,13 +265,6 @@
   ],
   "stains": [],
   "quiz": [
-    {
-      "type": "identify",
-      "region": "high-endothelial-venule",
-      "prompt": "Name the vessel at the arrow, with plump cuboidal lining cells.",
-      "answer": "High endothelial venule",
-      "why": "Cuboidal endothelium in a paracortical venule is the giveaway. This is where blood lymphocytes enter the node."
-    },
     {
       "type": "identify",
       "region": "lymphoid-follicle-and-germinal-center",
