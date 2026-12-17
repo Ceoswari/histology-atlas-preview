@@ -1083,7 +1083,7 @@ function createShape(){
 document.querySelectorAll('#tools [data-tool]').forEach(b => b.onclick = () => setTool(b.dataset.tool));
 document.addEventListener('keydown', e => { if (!editMode || e.target.closest('input,select,textarea,[contenteditable=true]')) return;
   const t = { F2: 'pen', F5: 'rect', F6: 'ellipse', F7: 'arrow', F8: 'poly' }[e.key];
-  if (t) { e.preventDefault(); setTool(t); } else if (e.key === 'Escape' && tool !== 'select') setTool('select'); }, true);
+  if (t) { e.preventDefault(); setTool(t); } else if (e.key === 'Escape' && mergeFrom) { mergeFrom = null; setSt('Merge cancelled.'); } else if (e.key === 'Escape' && tool !== 'select') setTool('select'); }, true);
 function setupEdit(){
   osd.addHandler('canvas-press', e => { if (!['ellipse', 'rect', 'arrow'].includes(tool)) return; drag0 = true; rubber = null; rubber = { a: { x: e.position.x, y: e.position.y }, b: { x: e.position.x, y: e.position.y }, shift: e.shift, moved: false }; });
   osd.addHandler('canvas-drag', e => { if (!drag0 || !rubber) return; e.preventDefaultAction = true; rubber.b = { x: e.position.x, y: e.position.y }; rubber.shift = e.shift; rubber.moved = true; drawOutline(); });
@@ -1154,6 +1154,48 @@ function hoverMove(e){
     $('osd').style.cursor = 'pointer';
     if (!same) { hov = hit; drawOutline(); } });
 }
+let mergeFrom = null;
+// Merge two shapes of one structure into one outline (Caleb, Dec 17, 2026): both are painted onto a grid, a small gap
+// between them is closed just enough to join them, and the border of the result is traced back into an outline.
+function mergeShapes(i, a, b){
+  const r = R[i], E = exs(r), A = E[Math.min(a, b)], B = E[Math.max(a, b)];
+  const ringsOf = ex => ex.outline && ex.outline.length ? ex.outline : (() => { const [x, y, w, h] = ex.box, n = 40;   // a circle marker
+    return [Array.from({ length: n }, (_, k) => [x + w / 2 + w / 2 * Math.cos(2 * Math.PI * k / n), y + h / 2 + h / 2 * Math.sin(2 * Math.PI * k / n)])]; })();
+  const RA = ringsOf(A), RB = ringsOf(B), all = [...RA, ...RB].flat();
+  let x0 = Math.min(...all.map(p => p[0])) * W, y0 = Math.min(...all.map(p => p[1])) * H, x1 = Math.max(...all.map(p => p[0])) * W, y1 = Math.max(...all.map(p => p[1])) * H;
+  const span = Math.max(x1 - x0, y1 - y0), cell = Math.max(span / 1200, 0.5), pad = 50;
+  x0 -= pad * cell; y0 -= pad * cell; const gw = Math.ceil((x1 - x0) / cell) + pad, gh = Math.ceil((y1 - y0) / cell) + pad;
+  const cv = document.createElement('canvas'); cv.width = gw; cv.height = gh; const g = cv.getContext('2d'); g.fillStyle = '#000';
+  for (const RS of [RA, RB]) { g.beginPath(); RS.forEach(P => P.forEach(([px, py], k) => { const X = (px * W - x0) / cell, Y = (py * H - y0) / cell; k ? g.lineTo(X, Y) : g.moveTo(X, Y); })); g.closePath(); g.fill('evenodd'); }
+  const px = g.getImageData(0, 0, gw, gh).data; let M = new Uint8Array(gw * gh); for (let k = 0; k < M.length; k++) M[k] = px[k * 4 + 3] > 127 ? 1 : 0;
+  const parts = m => { const seen = new Uint8Array(m.length); let n = 0; for (let k = 0; k < m.length; k++) if (m[k] && !seen[k]) { n++; const st = [k]; seen[k] = 1;
+      while (st.length) { const q = st.pop(), qx = q % gw; for (const nb of [q - 1, q + 1, q - gw, q + gw]) if (nb >= 0 && nb < m.length && m[nb] && !seen[nb] && Math.abs((nb % gw) - qx) <= 1) { seen[nb] = 1; st.push(nb); } } } return n; };
+  const grow = (m, keep) => { const o = new Uint8Array(m.length); for (let k = 0; k < m.length; k++) { const x = k % gw; let v = m[k];
+      if (v !== keep) for (const nb of [k - 1, k + 1, k - gw, k + gw]) if (nb >= 0 && nb < m.length && Math.abs((nb % gw) - x) <= 1 && m[nb] === keep) { v = keep; break; } o[k] = v; } return o; };
+  let k = 0; while (parts(M) > 1 && k < 45) { M = grow(M, 1); k++; }          // dilate until the two pieces touch
+  if (parts(M) > 1) { setSt('Those two pieces are too far apart to merge. Move one closer, or retrace them as one.'); return; }
+  for (let t = 0; t < k; t++) M = grow(M, 0);                                  // then erode back: the gap is closed, the rest keeps its size
+  // trace the pixel borders into closed rings (filled side on the right)
+  const on = (x, y) => x >= 0 && y >= 0 && x < gw && y < gh && M[y * gw + x] === 1, nxt = new Map(), key = (x, y) => x + ',' + y;
+  for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) if (on(x, y)) {
+    if (!on(x, y - 1)) nxt.set(key(x, y), [x + 1, y]); if (!on(x + 1, y)) nxt.set(key(x + 1, y), [x + 1, y + 1]);
+    if (!on(x, y + 1)) nxt.set(key(x + 1, y + 1), [x, y + 1]); if (!on(x - 1, y)) nxt.set(key(x, y + 1), [x, y]); }
+  const rings = [];
+  for (const [s0] of nxt) { if (!nxt.has(s0)) continue; const ring = []; let c = s0;
+    while (nxt.has(c)) { const [x, y] = c.split(',').map(Number); ring.push([x, y]); const n2 = nxt.get(c); nxt.delete(c); c = key(n2[0], n2[1]); }
+    if (ring.length > 8) rings.push(ring); }
+  const simp = (P, tol) => { if (P.length < 4) return P; const d = (p, a, b) => { const [ax, ay] = a, [bx, by] = b, L = Math.hypot(bx - ax, by - ay) || 1; return Math.abs((bx - ax) * (ay - p[1]) - (ax - p[0]) * (by - ay)) / L; };
+    const rec = (s, e, out) => { let m = -1, md = 0; for (let q = s + 1; q < e; q++) { const dd = d(P[q], P[s], P[e]); if (dd > md) { md = dd; m = q; } }
+      if (md > tol) { rec(s, m, out); out.push(P[m]); rec(m, e, out); } }; const out = [P[0]]; rec(0, P.length - 1, out); out.push(P[P.length - 1]); return out; };
+  const outline = rings.map(P => simp(P, 0.8).map(([x, y]) => [+(((x * cell) + x0) / W).toFixed(5), +(((y * cell) + y0) / H).toFixed(5)]));
+  const xs = outline.flat().map(p => p[0]), ys = outline.flat().map(p => p[1]);
+  const box = [Math.min(...xs), Math.min(...ys), Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)].map(v => +v.toFixed(5));
+  const lo = Math.min(a, b), hi = Math.max(a, b), o = spot(r, lo);
+  o.outline = outline; o.box = box; delete o.marker; delete o.angle;
+  r.examples.splice(hi - 1, 1);
+  selEx = lo; markersOn.add(r.id); saveVis(); markDirty(); refreshAll(); update(); renderPage();
+  setSt(`Merged two pieces of "${r.label}" into one shape. If the join is not right, click it and use Retrace this.`);
+}
 function closeRchip(){ const c = document.getElementById('rchip'); if (c) c.remove(); }
 function retraceClick(e){
   if (!e.quick || tracing || stroke || (editMode && tool !== 'select') || !W) return;
@@ -1164,6 +1206,9 @@ function retraceClick(e){
     if (sel !== hit.i) { sel = hit.i; detailOpen = true; page = 0; } selEx = hit.j >= 0 ? hit.j : 0;
     $('viewSel').value = hit.i; renderPage(); drawOutline();
     const row = document.querySelector(`#pageBody [data-row="${hit.i}"]`); if (row) row.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+  if (mergeFrom && editMode) { const m = mergeFrom; mergeFrom = null;
+    if (hit && hit.i === m.i && hit.j >= 0 && hit.j !== m.j) { mergeShapes(m.i, m.j, hit.j); return; }
+    setSt(hit && hit.i !== m.i ? 'Merge cancelled: that shape belongs to a different structure.' : 'Merge cancelled.'); }
   if (!hit) return;
   const staff = !!window.AtlasEdit;
   if ((!editMode && !staff) || hit.j < 0) return;       // the staff chip is for real shapes, not hidden cell tags
@@ -1173,13 +1218,14 @@ function retraceClick(e){
   const c = document.createElement('div'); c.id = 'rchip';
   const n = exs(r).length, which = n > 1 ? ` (${hit.j === 0 ? 'main spot' : 'example ' + (hit.j + 1)})` : '';
   c.innerHTML = `<b title="${esc(r.label || r.id)}">${esc(r.label || r.id)}</b><span>${which}</span>`
-    + (editMode ? `<button data-a="retrace">Retrace this</button><button data-a="close" title="Close">&times;</button>`
+    + (editMode ? `<button data-a="retrace">Retrace this</button>${n > 1 ? '<button data-a="merge" title="Join this shape with another shape of the same structure">Merge</button>' : ''}<button data-a="close" title="Close">&times;</button>`
       : `<button data-a="edit">Retrace in the editor</button><button data-a="close" title="Close">&times;</button>`);
   const p = toScreen(ex.box[0] + ex.box[2], ex.box[1]);
   Object.assign(c.style, { left: Math.min(p.x + 8, $('osd').clientWidth - 340) + 'px', top: Math.max(p.y - 8, 8) + 'px' });
   osd.canvas.parentNode.appendChild(c);
   c.addEventListener('pointerdown', ev => ev.stopPropagation());
   c.querySelectorAll('button').forEach(b => b.onclick = ev => { ev.stopPropagation(); const a = b.dataset.a; closeRchip();
+    if (a === 'merge') { mergeFrom = { i: hit.i, j: hit.j }; setSt(`Merge: click the other piece of "${r.label}" to join it with this one. Esc cancels.`); return; }
     if (a === 'retrace') { startTrace(false); setSt(`Retrace "${r.label}": drag along its edge. Lift to pause and zoom; Enter finishes; Esc cancels.`); }
     else if (a === 'edit') location.href = `slide.html?slide=${encodeURIComponent(SID)}&mode=edit&backend=supabase#s=${encodeURIComponent(r.id)}&e=${hit.j + 1}&retrace=1`; });
 }
