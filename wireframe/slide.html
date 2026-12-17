@@ -1125,6 +1125,7 @@ document.addEventListener('keydown', e => { if (editMode && (e.metaKey || e.ctrl
 // that opens the editor on that shape with the pen already on (#s=<id>&e=<n>&retrace=1). Students never see the chip.
 // Caleb, Dec 17, 2026: every structure is findable by pointing, shown or not, plus hidden cell tags (region.instances:
 // shapes with no label, e.g. every red cell on a smear, so the slide knows what each cell is)
+function polyArea(rings){ return Math.abs(rings.reduce((t, P) => t + P.reduce((s, p, k) => { const q = P[(k + 1) % P.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0) / 2, 0)); }
 function hitShape(fx, fy, any = true){
   let best = null;
   const inPoly = (P, x, y) => { let c = false; for (let a = 0, b = P.length - 1; a < P.length; b = a++) {
@@ -1132,9 +1133,10 @@ function hitShape(fx, fy, any = true){
   R.forEach((r, i) => { if (!any && !markersOn.has(r.id) && i !== sel) return;
     const test = (ex, j) => { if (!ex || !ex.box) return; const [x, y, w, h] = ex.box, pad = Math.max(w, h) * 0.04;
       let hit = false;
-      if (ex.outline && ex.outline.length && ex.marker !== 'line') hit = ex.outline.some(P => P.length > 2 && inPoly(P, fx, fy));
+      if (ex.outline && ex.outline.length && ex.marker !== 'line') hit = ex.outline.filter(P => P.length > 2 && inPoly(P, fx, fy)).length % 2 === 1;   // even-odd, like the drawing: a ring's hole is not inside
       else hit = fx >= x - pad && fx <= x + w + pad && fy >= y - pad && fy <= y + h + pad;
-      if (hit && (!best || w * h < best.a)) best = { i, j, ex, a: w * h }; };
+      const ar = ex.outline && ex.outline.length ? polyArea(ex.outline) : w * h;   // true area, so a thin ring around the slide does not beat what sits inside it
+      if (hit && (!best || ar < best.a)) best = { i, j, ex, a: ar }; };
     exs(r).forEach(test); (r.instances || []).forEach((ex, k) => test(Array.isArray(ex) ? { box: ex } : ex, -1 - k)); });   // instances: [x,y,w,h] or {box}
   return best;
 }
