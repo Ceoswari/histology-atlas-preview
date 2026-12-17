@@ -121,6 +121,10 @@ Admin.drafts = (() => {
     await open(queue.some(s => s.id === want) ? want : queue[0].id);
   }
   async function start(){
+    // Caleb, Dec 17, 2026: task links (one draft, or "the ones that need a look") open the minimal outline check instead.
+    // ?full=1 keeps this page.
+    const q = new URLSearchParams(location.search);
+    if (q.get('full') !== '1' && q.get('slide') && (q.get('draft') || q.get('need') === '1')) { location.replace('review.html' + location.search); return; }
     G = await Admin.gate(); if (!G) return;
     $('app').classList.remove('hidden');
     if (!ED()) say(Admin.ROLE_NOTE.reviewer, 'warn');

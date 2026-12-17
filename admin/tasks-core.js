@@ -48,17 +48,18 @@ window.Tasks = (() => {
   const E = encodeURIComponent;
   function url(t){
     const s = E(t.link_slide || '');
+    if (isOutlineTask(t)) return `review.html?slide=${s}&need=1`;   // outline checks open the minimal task screen
     switch (t.link_kind) {
       case 'slide': return `slide.html?id=${s}`;
       case 'structure': return `slide.html?id=${s}&tab=structures&region=${E(t.link_region || '')}`;
       case 'module': return `module-edit.html?id=${E(t.link_module || '')}${t.link_step ? '&step=' + t.link_step : ''}`;
       case 'quiz_item': return `quizzes.html?slide=${s}&item=${t.link_item}`;
-      case 'ai_draft': return `drafts.html?slide=${s}&draft=${E(t.link_shape || '')}`;
+      case 'ai_draft': return `review.html?slide=${s}&draft=${E(t.link_shape || '')}`;
       default: return '';
     }
   }
   const OPEN = { slide: 'Open the slide', structure: 'Open the structure', module: 'Open the module', quiz_item: 'Open the quiz question', ai_draft: 'Open the AI draft' };
-  const linkWord = t => t.link_kind === 'module' && t.link_step ? 'Open the module step' : OPEN[t.link_kind] || '';
+  const linkWord = t => isOutlineTask(t) ? 'Check the outlines' : t.link_kind === 'module' && t.link_step ? 'Open the module step' : OPEN[t.link_kind] || '';
   const ICON = { slide: 'microscope', structure: 'crosshair', module: 'list-ordered', quiz_item: 'list-checks', ai_draft: 'sparkles' };
   // the link as a button: "Open the structure: White pulp, Spleen"
   const linkBtn = (t, cls = 'btn sm') => t.link_kind ? `<a class="${cls} tlink" href="${esc(url(t))}" data-kind="${esc(t.link_kind)}"><i data-lucide="${ICON[t.link_kind]}"></i>
