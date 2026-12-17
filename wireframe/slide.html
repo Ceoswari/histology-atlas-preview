@@ -1135,7 +1135,7 @@ function hitShape(fx, fy, any = true){
       if (ex.outline && ex.outline.length && ex.marker !== 'line') hit = ex.outline.some(P => P.length > 2 && inPoly(P, fx, fy));
       else hit = fx >= x - pad && fx <= x + w + pad && fy >= y - pad && fy <= y + h + pad;
       if (hit && (!best || w * h < best.a)) best = { i, j, ex, a: w * h }; };
-    exs(r).forEach(test); (r.instances || []).forEach((ex, k) => test(ex, -1 - k)); });
+    exs(r).forEach(test); (r.instances || []).forEach((ex, k) => test(Array.isArray(ex) ? { box: ex } : ex, -1 - k)); });   // instances: [x,y,w,h] or {box}
   return best;
 }
 function hideTip(){ const t = document.getElementById('hovtip'); if (t) t.hidden = true; }

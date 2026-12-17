@@ -90,3 +90,10 @@ at textbook depth (about 120 to 200 words, own words). The short `part_of`, `ide
 the write-up opens with "This is pathology because <pathology_because>". Pointing it out with the reason is enough; a full
 list of features is not needed. The validator requires `pathology_because` whenever `kind` is set, and allows no other
 `kind` value. The older top-level `pathology` list (separate images compared with a normal structure) is unchanged.
+
+## Hidden cell tags: `instances` (Caleb, Dec 17, 2026)
+
+A region may carry `instances`: a list of `[x, y, w, h]` boxes (slide fractions) marking every other copy of that
+structure on the slide, with no label and no marker. Pointing at one names the structure; clicking opens its
+write-up. Used on the blood smear for every red cell and platelet (`tools/images/tag_smear_cells.py`). Students
+never see them drawn until they point.
