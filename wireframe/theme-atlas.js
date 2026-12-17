@@ -10,9 +10,28 @@
   let STRIP = null;
   const short = t => (t || '').split(/[,:]/)[0];
   const loadStrip = () => Atlas.listSlides((typeof D !== 'undefined' && D && D.system) || 'heme-onc')
-    .then(slides => { STRIP = slides.map(s => [s.id, short(s.title), s.image.thumbnail ? '../' + s.image.thumbnail : null]); })
+    .then(slides => { STRIP = slides.map(s => [s.id, short(s.title), s.image && s.image.thumbnail ? '../' + s.image.thumbnail : null, (s.image && s.image.file) || '']); })
     .catch(() => { STRIP = []; });
   let loading = null;
+  // Thirth, Dec 17, 2026: a slide with no saved thumbnail still gets a picture, drawn from its own tiled image: the largest
+  // pyramid level that fits in one tile and is at most 512 px (<name>_files/<level>/0_0.<format>), the same rule as the
+  // admin slide library (#129). Works for every slide the visitor can see (signed in: hidden ones too). A plain figure file
+  // is used as it is. Any error keeps the striped box.
+  function thumbFor(file){
+    if (/\.(png|jpe?g|webp|gif|avif)$/i.test(file)) return Promise.resolve('../' + file);
+    if (!/\.dzi$/i.test(file)) return Promise.reject();
+    return fetch('../' + file).then(r => r.ok ? r.text() : Promise.reject()).then(x => {
+      const d = new DOMParser().parseFromString(x, 'application/xml'), I = d.querySelector('Image'), S = d.querySelector('Size'); if (!I || !S) throw 0;
+      const W = +S.getAttribute('Width'), H = +S.getAttribute('Height'), ts = +I.getAttribute('TileSize') || 256, fmt = I.getAttribute('Format') || 'jpg';
+      const top = Math.ceil(Math.log2(Math.max(W, H, 1))), cap = Math.min(ts, 512); let lv = top;
+      while (lv > 0 && Math.max(Math.ceil(W / 2 ** (top - lv)), Math.ceil(H / 2 ** (top - lv))) > cap) lv--;
+      return '../' + file.replace(/\.dzi$/i, '_files/') + lv + '/0_0.' + fmt; });
+  }
+  function fillThumbs(f){
+    f.querySelectorAll('a[data-file]:not([data-tried])').forEach(a => { a.dataset.tried = '1';
+      thumbFor(a.dataset.file).then(src => new Promise((ok, no) => { const im = new Image(); im.alt = ''; im.decoding = 'async'; im.onload = () => ok(im); im.onerror = no; im.src = src; }))
+        .then(im => { a.classList.remove('none'); a.prepend(im); }).catch(() => {}); });
+  }
 
   function paint() {
     if (typeof R === 'undefined' || !R.length) return;
@@ -25,8 +44,8 @@
     const h = document.querySelector('.panel-head'), img = D.image || {}, n = STRIP.findIndex(s => s[0] === D.id) + 1;
     h.insertAdjacentHTML('afterbegin', `<div class="plate-no">Plate ${n || ''} · ${(D.system || '').replace('-', '/')}</div>`);
     const src = (img.source || '').split(',')[0];
-    // editing (AI drafts, full slide edits): the record folds under a one-line "Slide info" so the panel below has room (Caleb, Dec 15, 2026)
-    const ed = document.body.classList.contains('editing');
+    // the record folds under a one-line "Slide info", closed by default (Caleb, Dec 15, 2026, for editors; Thirth, Dec 17, 2026, for students too)
+    const ed = true;
     h.insertAdjacentHTML('beforeend', `${ed ? '<details class="rec-fold"><summary>Slide info</summary>' : ''}<dl class="record"><dt>Stain</dt><dd>${D.stain || ''}</dd>
       <dt>Scan</dt><dd>${img.objective || ''}${img.microns_per_pixel ? ', ' + img.microns_per_pixel + ' µm per pixel' : ''}</dd>
       <dt>Lectures</dt><dd>${(D.lectures || []).join(', ')}</dd><dt>Source</dt><dd>${src}</dd></dl>${ed ? '</details>' : ''}`);
@@ -35,15 +54,15 @@
   function strip() {
     if (document.querySelector('.filmstrip') || typeof D === 'undefined' || !D || !STRIP) return;
     const f = document.createElement('nav'); f.className = 'filmstrip'; f.setAttribute('aria-label', 'Slides in this system');
-    f.innerHTML = `<button class="fs-tog" type="button"></button>` + STRIP.map(([id, t, th]) => `<a href="?slide=${id}&theme=atlas" class="${id === D.id ? 'here' : ''} ${th ? '' : 'none'}">
+    f.innerHTML = `<button class="fs-tog" type="button"></button>` + STRIP.map(([id, t, th, file]) => `<a href="?slide=${id}&theme=atlas" class="${id === D.id ? 'here' : ''} ${th ? '' : 'none'}"${!th && file ? ` data-file="${file.replace(/"/g, '&quot;')}"` : ''}>
       ${th ? `<img src="${th}" alt="">` : ''}<span>${t}</span></a>`).join('');
     document.querySelector('.viewwrap').after(f);
     // the strip folds to a slim bar for a bigger slide (remembered)
-    const tog = f.querySelector('.fs-tog'), apply = () => { const min = localStorage.getItem('histo-strip-min') === '1'; f.classList.toggle('min', min);
+    const tog = f.querySelector('.fs-tog'), apply = () => { const min = localStorage.getItem('histo-strip-min') !== '0'; f.classList.toggle('min', min);   // collapsed unless you opened it (Thirth, Dec 17, 2026)
       tog.innerHTML = `<i data-lucide="${min ? 'chevrons-up' : 'chevrons-down'}"></i><span>${min ? 'Slides' : ''}</span>`;
       tog.title = min ? 'Show the slide strip' : 'Hide the slide strip'; if (window.lucide) lucide.createIcons(); };
-    tog.onclick = () => { try { localStorage.setItem('histo-strip-min', f.classList.contains('min') ? '0' : '1'); } catch {} apply(); };
-    apply();
+    tog.onclick = () => { try { localStorage.setItem('histo-strip-min', f.classList.contains('min') ? '0' : '1'); } catch {} apply(); if (!f.classList.contains('min')) fillThumbs(f); };
+    apply(); if (!f.classList.contains('min')) fillThumbs(f);   // pictures load when the strip is open
   }
   const start = () => {
     const tick = () => { if (!STRIP && !loading && typeof D !== 'undefined' && D) loading = loadStrip(); plate(); strip(); paint(); };

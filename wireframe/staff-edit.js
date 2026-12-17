@@ -117,7 +117,9 @@ window.AtlasEdit = (() => {
     t.type = 'button'; t.className = 'atlas-student-toggle'; t.setAttribute('aria-pressed', String(on));
     t.textContent = on ? 'Viewing as student' : 'View as student';
     t.title = on ? 'You see only what students see. Click to see everything again.' : 'Show this page exactly as a student sees it (shown modules, shown slides, released lectures)';
-    t.onclick = () => { try { if (on) sessionStorage.removeItem('atlas-as-student'); else sessionStorage.setItem('atlas-as-student', '1'); } catch (x) { /* storage blocked */ } location.reload(); };
+    // turning it on leaves any editor (?mode=edit) for the plain student page (Thirth, Dec 17, 2026)
+    t.onclick = () => { try { if (on) sessionStorage.removeItem('atlas-as-student'); else sessionStorage.setItem('atlas-as-student', '1'); } catch (x) { /* storage blocked */ }
+      const u = new URL(location.href); if (!on && u.searchParams.has('mode')) { u.searchParams.delete('mode'); location.href = u.toString(); } else location.reload(); };
     bar.append(t);
   }
   // (Dec 5, 2026) the floating "Faculty view ... Hide edit buttons" pill covered slide labels; removed at Caleb's ask

@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="shell.css">
 <script src="site-nav.js"></script>
 <script src="atlas-config.js"></script><script src="atlas-data.js"></script><script src="slide-db.js"></script><script src="slide-check.js"></script>
-<script src="slide-nested.js"></script>
+<script src="slide-nested.js"></script><script src="slide-arrange.js"></script>
 <script src="slide-photo.js"></script><link rel="stylesheet" href="slide-photo.css">
 <script src="slide-style.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/openseadragon/4.1.0/openseadragon.min.js"></script>
@@ -214,6 +214,214 @@
   .keys table{border-collapse:collapse;width:100%}
   .keys td{padding:2px 6px;border-bottom:1px solid #ccc;vertical-align:top}
   .keys kbd{border:1.5px solid #222;border-bottom-width:3px;padding:0 5px;font:600 12px system-ui;background:#fff}
+  /* Thirth, Dec 17, 2026: viewer tools on the slide's left edge (minimap moves to the bottom right), no credit line on the slide */
+  #vbar{top:10px;left:10px;right:auto;max-height:calc(100% - 96px)}
+  .tools{left:64px} #askS{left:110px}
+  .credit{display:none}
+  /* student sidebar: structure tree on top, the picked structure's write-up below, a drag handle between them */
+  #pageBody.split{display:flex;flex-direction:column;overflow:hidden;padding:0}
+  .tpane{flex:0 0 var(--th,52%);display:flex;flex-direction:column;overflow:hidden;padding:6px 0 0;min-height:70px}
+  .tpane .tvbar{padding:0 14px}.tpane .arrange{flex:1 1 0;min-height:0;overflow:auto;padding:0 14px 12px}
+  .ipane{flex:1 1 0;overflow:auto;padding:10px 16px 14px;min-height:60px}
+  .hsplit{flex:none;height:10px;cursor:row-resize;border-top:1px solid var(--hair,#ccc);border-bottom:1px solid var(--hair,#ccc);
+    background:var(--paper,#fafafa) radial-gradient(circle,var(--ink2,#888) 1.1px,transparent 1.4px) center/7px 7px repeat-x;background-size:7px 7px;
+    background-repeat:no-repeat;background-position:center;position:relative}
+  .hsplit::before{content:'';position:absolute;left:calc(50% - 16px);top:3px;width:32px;height:2px;border-top:1px solid var(--ink2,#888);border-bottom:1px solid var(--ink2,#888)}
+  .hsplit:hover{background-color:#efede7}
+  .resizing-v,.resizing-v *{cursor:row-resize!important;user-select:none}
+  .tpane .treehead{margin:4px 0 6px}
+  /* the tree, top-down like the Bug Key: the slide on top, branches with rounded elbows going down (Thirth, Dec 17, 2026).
+     It shrinks to fit the pane (zoom); drag empty space to pan, - / Fit / + to zoom. */
+  .tvbar{display:flex;align-items:center;gap:4px;margin:4px 0 6px;flex-wrap:wrap;row-gap:4px}
+  .tvbar b{margin-right:auto;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink2,#555)}
+  .tvbar .btn{font-size:11px;padding:2px 7px;margin:0}
+  .tvbar .zm{display:inline-flex;gap:2px}.tvbar .zm .btn{min-width:24px;justify-content:center}
+  .seg{display:inline-flex;border:1px solid var(--hair,#ccc)}.seg .btn{border:none;border-radius:0}.seg .btn.on{background:var(--ink,#111);color:#fff}
+  .vtwrap{flex:1 1 0;min-height:0;overflow:auto;cursor:grab;padding:6px 12px 24px;scrollbar-width:none}.vtwrap::-webkit-scrollbar{display:none}
+  .vtwrap.panning{cursor:grabbing;user-select:none}.vtwrap .vt{margin:0 auto}
+  .vt{--ln:var(--ink2,#8a8f99);display:flex;justify-content:center;min-width:max-content;font:600 12px var(--ui,system-ui)}
+  .vt ul{list-style:none;margin:0;padding:0;position:relative}
+  .vt ul[hidden]{display:none}
+  .vt>ul>li{display:flex;flex-direction:column;align-items:center}.vt>ul>li.lst{align-items:flex-start}
+  /* groups spread across under the slide name */
+  .vt ul.cols{display:flex;flex-direction:row;align-items:flex-start;padding-top:14px}
+  .vt ul.cols::before{content:'';position:absolute;left:50%;top:0;height:14px;border-left:var(--lw,1.5px) solid var(--ln)}
+  .vt ul.cols>li{position:relative;padding:14px 10px 0 8px}
+  .vt ul.cols>li::before{content:'';position:absolute;top:0;left:0;width:20px;height:14px;border-top:var(--lw,1.5px) solid var(--ln)}
+  .vt ul.cols>li::after{content:'';position:absolute;top:0;left:20px;right:0;height:14px;border-top:var(--lw,1.5px) solid var(--ln);border-left:var(--lw,1.5px) solid var(--ln)}
+  .vt ul.cols>li:first-child::before{display:none}.vt ul.cols>li:first-child::after{border-radius:8px 0 0 0}
+  .vt ul.cols>li:last-child::after{display:none}
+  .vt ul.cols>li:last-child::before{border-right:var(--lw,1.5px) solid var(--ln);border-radius:0 8px 0 0}
+  .vt ul.cols>li:only-child::before{display:none}.vt ul.cols>li:only-child::after{display:block;border-top:0;border-radius:0}
+  /* each group's structures hang straight down from it, with rounded elbows */
+  .vt ul.stack{margin-left:12px;padding-top:4px}
+  .vt ul.stack::before{content:'';position:absolute;left:0;top:0;height:4px;border-left:var(--lw,1.5px) solid var(--ln)}
+  .vt ul.stack>li{position:relative;padding:3px 0 3px 16px}
+  .vt ul.stack>li::before{content:'';position:absolute;left:0;top:0;bottom:0;border-left:var(--lw,1.5px) solid var(--ln)}
+  .vt ul.stack>li::after{content:'';position:absolute;left:0;top:15px;width:14px;border-top:var(--lw,1.5px) solid var(--ln)}
+  .vt ul.stack>li:last-child::before{bottom:auto;height:15px;width:14px;border-bottom:var(--lw,1.5px) solid var(--ln);border-bottom-left-radius:8px}
+  .vt ul.stack>li:last-child::after{display:none}
+  .nd{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:24px;box-sizing:border-box;cursor:pointer;position:relative;z-index:1}
+  .nd.root{font:700 15px/1.2 var(--read,Georgia,serif);color:var(--ink,#111);cursor:default;padding:4px 12px;border:1px solid var(--ink,#111);background:var(--paper,#fff);border-radius:3px}
+  .nd.grp{font:600 10px var(--ui,system-ui);letter-spacing:.1em;text-transform:uppercase;color:var(--ink2,#555);padding:3px 8px;border:1px dashed var(--ink2,#999);border-radius:12px;background:var(--paper,#fff)}
+  .nd.grp:hover{border-style:solid;color:var(--ink,#111)}
+  .nd.item{padding:3px 9px;border:1px solid var(--hair,#ccc);border-radius:12px;background:#fff;color:var(--ink,#111);
+    box-shadow:0 1px 2px rgba(0,0,0,.08);text-align:left;max-width:124px;line-height:1.2}
+  .nd.item:hover{border-color:var(--tc,#111);box-shadow:0 0 0 1px var(--tc,#111)}
+  .nd.item.sel{border-color:var(--tc,#111);box-shadow:0 0 0 2px var(--tc,#111)}
+  .nd.item.off{color:#9a9da4;border-style:dashed;box-shadow:none}
+  body:not(.editing) .nd.item.off{cursor:default}
+  .nd .chip{width:8px;height:8px;border-radius:50%;flex:none}
+  .nd .lbl{white-space:normal;overflow-wrap:anywhere}
+  .nd .chev{width:14px;height:14px;margin:0 -4px 0 -2px;flex:none}.nd .chev svg.lucide{width:12px;height:12px}
+  .nd .n{font-weight:500;color:var(--ink2,#777);letter-spacing:0}
+  .nd .edm{color:#1a7f37;font-size:11px}
+  .arrange .tree{margin-top:2px}
+  /* the write-up of the picked structure */
+  .ihead{display:flex;align-items:center;gap:8px;margin:0 0 4px}
+  .ihead h3{margin:0;font:700 18px/1.2 var(--read,Georgia,serif);flex:1;min-width:0}
+  .ihead .chip{width:12px;height:12px;border-radius:50%}
+  .ihead .tgs{margin-left:0}
+  .ihead .x{border:none;background:none;cursor:pointer;color:#888;padding:2px;display:inline-flex}.ihead .x:hover{color:#111}
+  .ipane .hint{font:italic 13px var(--read,Georgia,serif);color:var(--ink2,#666);margin-top:10px}
+  .ipane .kicker{font:600 10px var(--ui,system-ui);letter-spacing:.14em;text-transform:uppercase;color:var(--ink2,#666);margin:0 0 4px}
+  /* live list of the structures on screen (top right of the slide) */
+  #inview{position:absolute;top:54px;right:10px;z-index:7;width:210px;max-height:calc(100% - 250px);min-height:0;display:flex;flex-direction:column;
+    background:rgba(251,250,247,.96);border:1px solid var(--ink,#222);box-shadow:3px 3px 0 rgba(0,0,0,.08);font:12.5px var(--ui,system-ui)}
+  #inview[hidden]{display:none}
+  #inview .ivh{display:flex;align-items:center;gap:6px;width:100%;border:none;background:none;cursor:pointer;padding:5px 8px;
+    font:600 10.5px var(--ui,system-ui);letter-spacing:.1em;text-transform:uppercase;color:var(--ink,#222);text-align:left}
+  #inview .ivh .c{margin-left:auto;font-weight:700;letter-spacing:0}
+  #inview ul{list-style:none;margin:0;padding:2px 4px 5px;overflow:auto;border-top:1px solid var(--hair,#ccc)}
+  #inview.min ul{display:none}
+  #inview li button{display:flex;align-items:center;gap:7px;width:100%;border:none;background:none;cursor:pointer;padding:3px 5px;border-radius:3px;
+    font:inherit;color:var(--ink,#222);text-align:left}
+  #inview li button:hover,#inview li button.sel{background:rgba(0,0,0,.06)}
+  #inview li .chip{width:9px;height:9px;border-radius:50%}
+  #inview .none{padding:4px 8px 6px;color:#888;font-style:italic}
+  /* ---- one look for the whole viewer (Thirth, Dec 17, 2026): every floating panel, button, label and list uses the atlas
+     tokens from atlas-ui.css (paper, rule, ink, accent, --r, --r-card, --shadow). html.ui wins over theme-atlas.css's older
+     square, all-caps plate style. No colored side stripes: a structure's color is a dot. ---- */
+  .views[hidden]{display:none!important}
+  html.ui #vbar,html.ui #inview,html.ui .scalebar,html.ui .openseadragon-container .navigator{background:rgba(255,255,255,.97);border:1px solid var(--rule)!important;
+    border-radius:var(--r-card);box-shadow:var(--shadow)}
+  html.ui .openseadragon-container .navigator{overflow:hidden;margin:0 10px 10px 0!important}
+  html.ui #vbar{padding:5px;gap:3px}
+  html.ui #vbar hr{border-top-color:var(--rule)}
+  html.ui #vbar .mag{font:600 13px var(--sans);color:var(--ink)}
+  html.ui #vbar #mags button{font:500 12px var(--sans);letter-spacing:0;text-transform:none}
+  html.ui #vbar button svg.lucide{width:16px;height:16px}
+  html.ui .scalebar{font:500 11.5px var(--sans);color:var(--ink-muted);padding:5px 9px}
+  html.ui .scalebar .line{background:var(--ink);height:4px;border-radius:2px}
+  html.ui #hovtip{background:var(--ink);border-radius:var(--r);font:500 12.5px var(--sans);box-shadow:var(--shadow)}
+  html.ui #rchip{border-color:var(--rule);border-radius:var(--r-card);box-shadow:var(--shadow);font-family:var(--sans)}
+  html.ui #rchip button{background:var(--accent);border-color:var(--accent);border-radius:var(--r)}
+  /* section headings in panels: one small-caps label style */
+  html.ui .tvbar b,html.ui #inview .ivh,html.ui .ipane .kicker,html.ui .plate-no,html.ui .rec-fold summary,html.ui .nd.grp{
+    font:600 10.5px var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--ink-muted)}
+  html.ui #inview{width:220px}
+  html.ui #inview .ivh{padding:7px 10px;color:var(--ink-muted)}html.ui #inview .ivh .c{color:var(--ink)}
+  html.ui #inview ul{border-top-color:var(--rule);padding:4px}
+  html.ui #inview li button{font:500 13px var(--sans);border-radius:var(--r);padding:4px 6px}
+  html.ui #inview li button:hover,html.ui #inview li button.sel{background:var(--paper-sunk)}
+  html.ui #inview{top:10px}
+  /* labels on the slide: white pill, color dot, the same type as the lists */
+  html.ui .tag{border:1px solid var(--rule);border-radius:999px;background:rgba(255,255,255,.97);color:var(--ink);font:600 12px var(--sans);
+    letter-spacing:0;padding:2px 9px 2px 20px;box-shadow:0 1px 4px rgba(31,29,26,.3)}
+  html.ui .tag::before{content:'';position:absolute;left:8px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:var(--tc,#333)}
+  html.ui .tag.sel{background:#fff;color:var(--ink);border-color:var(--tc,#333);box-shadow:0 0 0 2px var(--tc,#333),0 1px 4px rgba(31,29,26,.3)}
+  /* sidebar: tree, split handle, write-up */
+  html.ui .tvbar .btn{min-height:28px;padding:0 9px;font:500 12.5px var(--sans);text-transform:none;letter-spacing:0;border-radius:var(--r);margin:0}
+  html.ui .tvbar .zm{border:1px solid var(--rule);border-radius:var(--r);overflow:hidden;gap:0}
+  html.ui .tvbar .zm .btn,html.ui .seg .btn{border:none;border-radius:0;min-width:28px}
+  html.ui .tvbar .zm .btn.on{background:var(--paper-sunk)}
+  html.ui .seg{border:1px solid var(--rule);border-radius:var(--r);overflow:hidden}
+  html.ui .seg .btn.on{background:var(--accent);color:#fff}
+  html.ui .vt{--ln:var(--rule-strong);font:600 12px var(--sans)}
+  html.ui .nd.root{font:600 15px/1.2 var(--serif);border:1px solid var(--rule-strong);border-radius:var(--r);background:var(--paper-raised);padding:5px 12px}
+  html.ui .nd.grp{border:1px solid var(--rule);border-radius:999px;background:var(--paper-raised);padding:3px 9px}
+  html.ui .nd.grp:hover{border-color:var(--ink-muted);color:var(--ink)}
+  html.ui .nd.item{border-color:var(--rule);font-weight:500;box-shadow:none}
+  html.ui .nd.item.sel{font-weight:600}
+  html.ui .hsplit{background-color:var(--paper);border-color:var(--rule)}html.ui .hsplit::before{border-color:var(--rule-strong)}
+  html.ui .hsplit:hover{background-color:var(--paper-sunk)}
+  html.ui .ihead h3{font:600 20px/1.2 var(--serif)}
+  html.ui .ihead .x{border-radius:var(--r)}html.ui .ihead .x:hover{background:var(--paper-sunk)}
+  html.ui .ipane .hint{font:italic 14px var(--serif);color:var(--ink-muted)}
+  html.ui .exnav button{border:1px solid var(--rule);border-radius:var(--r);background:#fff;text-transform:none}
+  html.ui .detail{border-left:none;padding-left:0}
+  html.ui details.more,html.ui .pathbox,html.ui .warn{border-radius:var(--r-card)}
+  html.ui details.more{border:1px solid var(--rule)}
+  html.ui .warn{border:1px solid var(--rule);background:var(--paper-sunk);font:italic 13px var(--serif)}
+  html.ui .pager{padding:8px 12px;gap:4px}
+  html.ui .pager button{font:500 13px var(--sans);text-transform:none;letter-spacing:0;min-height:30px;padding:0 10px}
+  /* filmstrip of slides: cards with the same radius and rule as everything else */
+  html.ui .filmstrip{border-top:1px solid var(--rule);background:var(--paper)}
+  html.ui .filmstrip a{border:1px solid var(--rule);border-radius:var(--r-card);font:500 11px/1.25 var(--sans);letter-spacing:0;color:var(--ink-muted)}
+  html.ui .filmstrip a.here{border:1px solid var(--accent);box-shadow:0 0 0 1px var(--accent);color:var(--ink)}
+  html.ui .filmstrip .fs-tog{border:1px solid var(--rule);border-radius:var(--r-card);font:600 10.5px var(--sans);letter-spacing:.09em}
+  /* In view: an outlined structure shows a ringed dot and bold name (click again to hide its outlines) */
+  html.ui #inview li button.on{font-weight:600}
+  html.ui #inview li button.on .chip{box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--tc)}
+  html.ui #inview li button .chip{transition:box-shadow .12s}
+  html.ui #inview .none{font:italic 12.5px var(--serif);color:var(--ink-muted);padding:6px 10px 8px}
+  /* scale bar: drawn straight on the slide like a microscope's, white with a soft dark halo so it reads on glass and on tissue */
+  html.ui .scalebar{background:none;border:none!important;box-shadow:none;border-radius:0;padding:0;left:18px;bottom:16px;pointer-events:none;
+    display:flex;flex-direction:column;align-items:flex-start;gap:4px;color:#fff;font:600 12.5px/1 var(--sans);letter-spacing:.02em;
+    text-shadow:0 0 2px rgba(0,0,0,.9),0 1px 3px rgba(0,0,0,.7)}
+  html.ui .scalebar #sbText{order:1}
+  html.ui .scalebar .line{order:2;position:relative;height:3px;margin:0;background:#fff;border-radius:0;transition:width .18s ease;
+    box-shadow:0 0 0 1px rgba(0,0,0,.45),0 1px 4px rgba(0,0,0,.5)}
+  html.ui .scalebar .line::before,html.ui .scalebar .line::after{content:'';position:absolute;bottom:0;width:3px;height:10px;background:#fff;
+    box-shadow:0 0 0 1px rgba(0,0,0,.45)}
+  html.ui .scalebar .line::before{left:0}html.ui .scalebar .line::after{right:0}
+  html.ui .scalebar .field{order:3;margin:2px 0 0;font-weight:500;font-size:10.5px;opacity:.85;color:#fff}
+  /* the edit form's collapsible sections */
+  .esec{border:1px solid var(--rule,#ddd);border-radius:var(--r-card,6px);background:var(--paper-raised,#fff);margin:0 0 8px}
+  .esec>summary{list-style:none;display:flex;align-items:center;gap:8px;cursor:pointer;padding:8px 10px;font:600 11px var(--sans,system-ui);
+    letter-spacing:.09em;text-transform:uppercase;color:var(--ink,#111);user-select:none}
+  .esec>summary::-webkit-details-marker{display:none}
+  .esec>summary::before{content:'';width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg);transition:transform .15s;flex:none;margin-right:2px}
+  .esec[open]>summary::before{transform:rotate(45deg)}
+  .esec>summary:hover{background:var(--paper-sunk,#f1eee6)}
+  .esec .esum{margin-left:auto;font:500 11.5px var(--sans,system-ui);letter-spacing:0;text-transform:none;color:var(--ink-muted,#777)}
+  .esec-b{padding:2px 10px 10px;border-top:1px solid var(--rule,#ddd)}
+  .esec-b>.agree,.esec-b>.rnotes{margin:8px 0 0;border:none;background:none;padding:0}
+  .esec-b>.rnotes>b:first-child{display:none}
+  .esec-b>.agree>div:first-child>b:first-child{display:none}
+  html.ui .eform{border:none;background:none;padding:0}
+  /* the tree can snap shut at the top; the divider then becomes a "Show structure tree" bar */
+  #pageBody.split .tpane{transition:none}
+  #pageBody.split.snapping .tpane,#pageBody.split:not(.tree-min) .tpane{transition:flex-basis .2s cubic-bezier(.2,.8,.2,1)}
+  body.resizing-v #pageBody.split:not(.snapping) .tpane{transition:none}
+  #pageBody.split.tree-min .tpane{flex-basis:0!important;min-height:0;padding:0;overflow:hidden}
+  .hsplit .hs-lab{display:none;align-items:center;gap:6px;font:600 11px var(--sans,system-ui);letter-spacing:.09em;text-transform:uppercase;color:var(--ink,#111);pointer-events:none}
+  .hsplit .hs-lab svg{width:14px;height:14px}
+  .hsplit .hs-hide{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:none;background:none;padding:1px;border-radius:4px;cursor:pointer;
+    color:var(--ink-muted,#777);display:inline-flex;opacity:0;transition:opacity .15s}
+  .hsplit:hover .hs-hide{opacity:1}.hsplit .hs-hide:hover{background:var(--paper-raised,#fff);color:var(--ink,#111)}.hsplit .hs-hide svg{width:14px;height:14px}
+  #pageBody.split.tree-min .hsplit{height:34px;display:flex;align-items:center;justify-content:center;cursor:pointer;background:var(--paper-raised,#fff);border-top:none}
+  #pageBody.split.tree-min .hsplit::before,#pageBody.split.tree-min .hsplit .hs-hide{display:none}
+  #pageBody.split.tree-min .hsplit .hs-lab{display:inline-flex}
+  #pageBody.split.tree-min .hsplit:hover{background:var(--paper-sunk,#f1eee6)}
+  /* hover name: the same white pill with a color dot as the labels on the slide */
+  html.ui #hovtip{background:rgba(255,255,255,.97);color:var(--ink);border:1px solid var(--rule);border-radius:999px;font:600 12px var(--sans);
+    padding:2px 9px 2px 20px;box-shadow:0 1px 4px rgba(31,29,26,.3);max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    animation:tipIn .14s ease-out}
+  html.ui #hovtip .dot{position:absolute;left:8px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:var(--tc,#333)}
+  @keyframes tipIn{from{opacity:0;transform:translateY(2px)}to{opacity:1;transform:none}}
+  /* the structure under the pointer, lit in the tree and in In view */
+  html.ui .tpane .nd.item.hl{border-color:var(--tc);box-shadow:0 0 0 2px var(--tc);background:#fff}
+  html.ui #ivList button.hl{background:var(--paper-sunk)}
+  /* settings popover beside the tool column */
+  #setPop{position:absolute;z-index:12;width:240px;padding:10px 12px;background:var(--paper-raised,#fff);border:1px solid var(--rule,#ddd);border-radius:var(--r-card,6px);
+    box-shadow:var(--shadow,0 6px 24px rgba(0,0,0,.15));font:13px var(--sans,system-ui);color:var(--ink,#111)}
+  #setPop[hidden]{display:none}
+  #setPop b{display:block;font:600 10.5px var(--sans,system-ui);letter-spacing:.09em;text-transform:uppercase;color:var(--ink-muted,#666);margin-bottom:8px}
+  #setPop label{display:block;font-weight:500;margin-bottom:4px}
+  #setPop .srow2{display:flex;align-items:center;gap:8px}#setPop input[type=range]{flex:1;accent-color:var(--accent,#1f4e5f)}
+  #setPop output{min-width:52px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+  #setPop .note{margin:6px 0 0;font-size:12px;color:var(--ink-muted,#666)}
 </style>
 </head>
 <body>
@@ -254,11 +462,11 @@
           <button data-tool="arrow" title="Arrow: press on the structure, drag toward where the tail goes (F7)"><i data-lucide="arrow-up-left"></i></button>
           <button data-tool="poly" hidden title="Outline: click points around the structure, click the first point to close (F8)"><i data-lucide="pentagon"></i></button>
         </div>
-        <div class="views">
+        <div class="views" hidden>
           <button id="vPrev" title="Previous structure (P)">&lsaquo;</button><span class="count" id="vCount"></span><button id="vNext" title="Next structure (N)">&rsaquo;</button>
           <select id="viewSel" aria-label="Saved views"></select>
-          <button id="save" title="Save this view as a PNG with the scale bar"><i data-lucide="download"></i>Save</button>
         </div>
+        <div id="inview" hidden aria-live="off"><button class="ivh" id="ivTog" title="Collapse the list"><i data-lucide="scan-eye"></i>In view<span class="c" id="ivCount"></span><i data-lucide="chevron-up" id="ivChev"></i></button><ul id="ivList"></ul></div>
         <div class="bar" id="vbar" role="toolbar" aria-label="Viewer tools">
           <span class="mag" id="magRead" title="Current magnification"></span>
           <div id="mags"></div><hr>
@@ -270,9 +478,15 @@
           <button id="ruler" aria-pressed="false" title="Ruler: drag across the slide to measure (R)"><i data-lucide="ruler"></i></button>
           <button id="cover" class="on" aria-pressed="true" title="Seen: share of the slide you have looked at 10x or more; shades the rest on the minimap (M)"><i data-lucide="eye"></i><span id="covPct"></span></button>
           <button id="skipped" title="Skipped: fly to a part you have not looked at yet"><i data-lucide="scan-search"></i></button>
-          <button id="keysBtn" title="Keyboard shortcuts (?)"><i data-lucide="keyboard"></i></button><hr>
+          <button id="keysBtn" title="Keyboard shortcuts (?)"><i data-lucide="keyboard"></i></button>
+          <button id="setBtn" title="Settings" aria-haspopup="dialog" aria-expanded="false"><i data-lucide="settings"></i></button><hr>
+          <button id="save" title="Save this view as a picture (with the scale bar)"><i data-lucide="download"></i></button><hr>
           <button id="vbarTog" title="Collapse the tools"><i data-lucide="chevrons-up"></i></button>
         </div>
+        <div id="setPop" role="dialog" aria-label="Viewer settings" hidden><b>Settings</b>
+          <label for="tipDelay">Name appears after resting on a structure</label>
+          <div class="srow2"><input type="range" id="tipDelay" min="0" max="3" step="0.1"><output id="tipDelayOut"></output></div>
+          <p class="note">Rest the mouse on a structure this long before its name shows. Saved in this browser.</p></div>
         <div class="scalebar"><div class="line" id="sbLine"></div><span id="sbText"></span><span class="field" id="field"></span></div>
         <div class="credit" id="credit"></div>
       </div>
@@ -316,7 +530,7 @@
     <tr><td><kbd>+</kbd> <kbd>-</kbd></td><td>Zoom in, out (or scroll)</td></tr>
     <tr><td><kbd>1</kbd> to <kbd>5</kbd></td><td>Jump to 2x, 4x, 10x, 20x, 40x</td></tr>
     <tr><td><kbd>F</kbd> or <kbd>0</kbd></td><td>Whole image</td></tr>
-    <tr><td>Double-click</td><td>Jump to 40x there; double-click again to go back</td></tr>
+    <tr><td>Click a structure</td><td>Outline it (click again to hide)</td></tr><tr><td>Double-click a structure</td><td>Open its description</td></tr><tr><td>Double-click empty tissue</td><td>Jump to 40x there; double-click again to go back</td></tr>
     <tr><td><kbd>N</kbd> <kbd>P</kbd></td><td>Next, previous structure</td></tr>
     <tr><td><kbd>V</kbd> (<kbd>Shift</kbd>+<kbd>V</kbd>)</td><td>Next (previous) example of this structure: Example 2 of 4</td></tr>
     <tr><td><kbd>[</kbd> <kbd>]</kbd></td><td>Back, forward through places you looked</td></tr>
@@ -334,7 +548,7 @@ const $ = id => document.getElementById(id);
 const SID = new URLSearchParams(location.search).get('slide') || 'heme-spleen-normal';
 const HASH0 = location.hash;   // the link's #s= / #e= / #d=, read before the viewer starts rewriting the hash
 // database mode: marks for staff-edit.js (Edit pencils on the slide and each structure); students never see them
-const STAFF_MARKS = Atlas.backend === 'supabase';
+const STAFF_MARKS = Atlas.backend === 'supabase' && !Atlas.asStudent;
 const MAGS = [2,4,10,20,40];
 let D, R = [], sel = null, selEx = 0, page = 0, osd = null, mpp = 0.5, W = 1, H = 1;
 // every place a structure appears: box/outline is View 1, region.examples adds View 2 of N ... (schema, #38)
@@ -351,7 +565,13 @@ let labelsOn = new Set(), markersOn = new Set(), detailOpen = true; const LKEY =
 try { labelsOn = new Set(JSON.parse(localStorage.getItem(LKEY) || '[]')); markersOn = new Set(JSON.parse(localStorage.getItem(MKEY) || '[]')); } catch {}
 // Caleb, Dec 17, 2026: a slide opens clean (no labels or markers); pointing names a structure, clicking opens it.
 // Show all still works. The editor keeps its saved choices.
-if (new URLSearchParams(location.search).get('mode') !== 'edit') { labelsOn = new Set(); markersOn = new Set(); }
+if (new URLSearchParams(location.search).get('mode') !== 'edit' || Atlas.asStudent) { labelsOn = new Set(); markersOn = new Set(); }
+// Thirth, Dec 17, 2026: "View as student" means no faculty perks. The edit switch and the open-questions note show only to
+// signed-in staff on the database site (the files wireframe keeps them for building), and never while viewing as student.
+(() => { const B = ['modeBtn', 'qOpen'].map(id => document.getElementById(id)), show = on => B.forEach(b => { if (b) b.style.display = on ? '' : 'none'; });
+  if (Atlas.backend !== 'supabase') return; show(false);
+  if (Atlas.asStudent) { const u = new URL(location.href); if (u.searchParams.get('mode') === 'edit') { u.searchParams.delete('mode'); history.replaceState(null, '', u); } return; }
+  Promise.resolve(Atlas.staff && Atlas.staff()).then(p => show(!!p)).catch(() => {}); })();
 const saveVis = () => { try { localStorage.setItem(LKEY, JSON.stringify([...labelsOn])); localStorage.setItem(MKEY, JSON.stringify([...markersOn])); } catch {} };
 function setVis(which, ids, on){ const sets = which === 'labels' ? [labelsOn] : which === 'markers' ? [markersOn] : [labelsOn, markersOn];
   sets.forEach(S => ids.forEach(id => on ? S.add(id) : S.delete(id))); saveVis(); update(); renderPage(); }
@@ -392,10 +612,10 @@ function init(d){
   mpp = img.microns_per_pixel || 0.5;
   $('credit').textContent = `${img.license}. ${img.source.split(',').slice(0,2).join(',')}`;
   osd = OpenSeadragon({ element: $('osd'), tileSources: `../images/${img.file}`, prefixUrl: 'https://cdnjs.cloudflare.com/ajax/libs/openseadragon/4.1.0/images/',
-    showNavigationControl: false, showNavigator: true, navigatorPosition: 'TOP_LEFT', navigatorSizeRatio: 0.16,
+    showNavigationControl: false, showNavigator: true, navigatorPosition: 'BOTTOM_RIGHT', navigatorSizeRatio: 0.16,
     maxZoomPixelRatio: 2.2, visibilityRatio: 0.5, crossOriginPolicy: 'Anonymous', gestureSettingsMouse: { clickToZoom: false } });
   osd.addHandler('canvas-click', retraceClick); osd.addHandler('pan', closeRchip); osd.addHandler('zoom', closeRchip);
-  $('osd').addEventListener('pointermove', hoverMove); $('osd').addEventListener('pointerleave', () => { if (hov) { hov = null; hideTip(); drawOutline(); } $('osd').style.cursor = ''; });   // Caleb, Dec 17, 2026: click any outline to retrace it
+  $('osd').addEventListener('pointermove', hoverMove); $('osd').addEventListener('pointerleave', () => { hoverOff(); $('osd').style.cursor = ''; });   // Caleb, Dec 17, 2026: click any outline to retrace it
   // overlay layer sits above the canvas
   osd.addHandler('open', () => {
     const sz = osd.world.getItemAt(0).getContentSize(); W = sz.x; H = sz.y;
@@ -426,10 +646,11 @@ function update(){
   const m = magNow(); $('magRead').textContent = (m < 10 ? m.toFixed(1) : Math.round(m)) + 'x';
   const el = $('osd'); $('field').textContent = `${Math.round(el.clientWidth*u).toLocaleString()} x ${Math.round(el.clientHeight*u).toLocaleString()} µm`;
   $('mags').querySelectorAll('button').forEach((b,i) => b.classList.toggle('on', Math.abs(MAGS[i]-m)/MAGS[i] < 0.06));
+  const one = labelPick();
   document.querySelectorAll('.tag').forEach(t => { const lp = labelPos(exs(R[t.dataset.i])[t.dataset.j]);
     t.style.left = lp.x + 'px'; t.style.top = lp.y + 'px'; t.style.transform = lp.tf; t.classList.toggle('sel', +t.dataset.i === sel && +t.dataset.j === selEx);
-    t.classList.toggle('on', labelsOn.has(R[t.dataset.i].id)); });
-  declutter();
+    t.classList.toggle('on', labelsOn.has(R[t.dataset.i].id) && one.get(+t.dataset.i) === +t.dataset.j); });
+  declutter(); inView();
   drawOutline(); drawRuler(); showCount(); placeEbox();
   try { history.replaceState(null, '', `${location.search || '?slide=' + SID}#z=${m.toFixed(1)}${sel!=null ? '&s=' + R[sel].id + (selEx ? '&e=' + (selEx+1) : '') : ''}`); } catch {}
 }
@@ -501,7 +722,12 @@ function drawOutline(){
   if (!osd) return; let h = rubberSVG(); const own = ex => !ANNO() || ex.marker === 'arrow' || ex.marker === 'line';   // with Annotorious, only arrows and lines are ours
   if (ANNO()) aeFilter();
   R.forEach((r, i) => { if (markersOn.has(r.id)) exs(r).forEach((ex, j) => { if (!(i === sel && j === selEx) && own(ex)) h += Style.mk(i, ex, false); }); });
-  if (hoverI != null && hoverI !== sel && R[hoverI] && !markersOn.has(R[hoverI].id)) exs(R[hoverI]).forEach(ex => h += Style.mk(hoverI, ex, true));
+  [].concat(hoverI == null ? [] : hoverI).forEach(k => { if (k !== sel && R[k] && !markersOn.has(R[k].id)) exs(R[k]).forEach(ex => h += Style.mk(k, ex, true)); });
+  if (!editMode && W) { const v = viewFrac(), HV = [].concat(hoverI == null ? [] : hoverI);   // hidden cell tags (every red cell...) outline too
+    R.forEach((r, k) => { const on = markersOn.has(r.id), hv = HV.includes(k); if (!(on || hv) || !r.instances) return;
+      const c = scol(k), B = instOnScreen(k, v, 2500); if (!B.length) return;   // one light ellipse per cell, so thousands stay smooth
+      h += `<g stroke="${c}" stroke-width="2" fill="none"${hv && !on ? ' opacity=".7" stroke-dasharray="4 3"' : ''} style="filter:drop-shadow(0 0 1px rgba(0,0,0,.6))">` + B.map(b => { const a = toScreen(b[0], b[1]), e = toScreen(b[0] + b[2], b[1] + b[3]);
+        return `<ellipse cx="${((a.x + e.x) / 2).toFixed(1)}" cy="${((a.y + e.y) / 2).toFixed(1)}" rx="${((e.x - a.x) / 2).toFixed(1)}" ry="${((e.y - a.y) / 2).toFixed(1)}"/>`; }).join('') + '</g>'; }); }
   if (sel != null && R[sel] && markersOn.has(R[sel].id)) { const ex = exs(R[sel])[selEx]; if (ex && own(ex)) h += Style.mk(sel, ex, false); }
   if (pin && R[pin.i] && !(pin.i === sel && markersOn.has(R[pin.i].id) && pin.j === selEx)) h += Style.mk(pin.i, pin.ex, false);   // what was clicked
   if (hov && R[hov.i] && !(pin && pin.i === hov.i && pin.j === hov.j)) h += Style.mk(hov.i, hov.ex, true);           // what the pointer is on
@@ -510,6 +736,7 @@ function drawOutline(){
 }
 
 // write-up: nested list from region.parent (histologyguide style); each term opens the deeper detail
+let splitting = false;   // the split sidebar shows the write-up / edit form in its bottom pane, not inside the list
 function treeHTML(parent){
   const kids = R.map((r,i) => [r,i]).filter(([r]) => (r.parent || null) === parent);
   if (!kids.length && !(editMode && parent)) return '';            // edit mode keeps an empty list as a drop zone for nesting
@@ -524,7 +751,7 @@ function treeHTML(parent){
       ${exs(r).length ? `<span class="tgs"><button class="tg${labelsOn.has(r.id) ? ' on' : ''}" data-lab="${esc(r.id)}" title="${labelsOn.has(r.id) ? 'Hide' : 'Show'} its label on the slide"><i data-lucide="tag"></i></button>`
         + `<button class="tg${markersOn.has(r.id) ? ' on' : ''}" data-mkr="${esc(r.id)}" title="${markersOn.has(r.id) ? 'Hide' : 'Show'} its marker on the slide"><i data-lucide="circle-dashed"></i></button></span>` : ''}
       ${editMode ? `<span class="acts"><button data-addchild="${esc(r.id)}" title="Add a structure inside this one"><i data-lucide="plus"></i></button><button data-del="${i}" title="Delete this structure"><i data-lucide="trash-2"></i></button></span>` : ''}
-    </div>${i===sel && (editMode || detailOpen) ? detailHTML(r) : ''}${treeHTML(r.id)}</li>`; }).join('') + '</ul>';
+    </div>${i===sel && !splitting && (editMode || detailOpen) ? detailHTML(r) : ''}${treeHTML(r.id)}</li>`; }).join('') + '</ul>';
 }
 function detailHTML(r){
   const up = R.find(p => p.id === r.parent), n = exs(r).length;
@@ -562,8 +789,11 @@ function wireNotes(box, i, draftId){
     box.querySelector('.rnotes').replaceWith(tmp.firstElementChild); wireNotes(box, i, draftId);
     const s2 = box.querySelector('[data-rnote-st]'); if (s2) s2.textContent = msg; };
 }
-const OPT_KEYS = new Set(['description', 'kind', 'pathology_because']);   // optional: dropped from the file when emptied
+const OPT_KEYS = new Set(['description', 'kind', 'pathology_because', 'group']);   // optional: dropped from the file when emptied
 function renderPage(){
+  if (!(window.CHECK && CHECK.on)) return renderSplit();
+  splitting = false;
+  $('pageBody').classList.remove('split');
   const b = $('pageBody'), P = D.pathology || [];
   const pages = [`${D.title.split(',')[0]} (${(D.stain||'').split(' ')[0]})`, `Pathology (${P.length})`, `Other stains (${(D.stains||[]).length})`];
   const warn = D.positions_note ? `<div class="warn">${D.positions_note}</div>` : '';
@@ -592,6 +822,214 @@ function renderPage(){
   $('pager').innerHTML = pages.map((p,i) => `<button class="${i===page?'on':''}" data-pg="${i}">${p}</button>`).join('');
   $('pager').querySelectorAll('button').forEach(x => x.onclick = () => { page = +x.dataset.pg; renderPage(); });
 }
+// ---- Student sidebar (Thirth, Dec 17, 2026): a tree of the slide's structures on top (hover lights them up on the slide,
+// click opens the write-up below), grouped by region.group (Organization / Structures / Cells ...), nested by region.parent.
+// A structure sits under its parent when both are in the same group; with a group of its own it heads that group's list.
+function effGroup(r, seen = new Set()){ if (!r || seen.has(r.id)) return ''; seen.add(r.id);
+  if (r.group && String(r.group).trim()) return String(r.group).trim(); const p = R.find(x => x.id === r.parent); return p ? effGroup(p, seen) : ''; }
+let TORDER = [];   // structure indices in tree order (the in-view list follows it)
+function studentTree(){
+  TORDER = [];
+  const G = R.map(r => effGroup(r)), useGroups = G.some(Boolean), names = new Map();
+  G.forEach(g => { const k = (g || 'Other').toLowerCase(); if (!names.has(k)) names.set(k, g || 'Other'); });
+  const keys = [...names.keys()].filter(k => k !== 'other');   // the order faculty set in Arrange (first appearance)
+  const gk = i => (G[i] || 'Other').toLowerCase();
+  const kidsOf = i => R.map((r, k) => k).filter(k => R[k].parent === R[i].id && k !== i && (!useGroups || gk(k) === gk(i)));
+  const item = (i, depth) => { if (depth > 12) return ''; TORDER.push(i); const r = R[i], K = kidsOf(i), off = !exs(r).length, cid = r.id, open = !collapsed.has(cid);
+    const pickable = !off || editMode, ed = editMode && edited.has(r.id) ? `<span class="edm" title="Edited in this browser">&#10003;</span>` : '';
+    return `<li><div class="nd item${i === sel ? ' sel' : ''}${off ? ' off' : ''}" style="--tc:${scol(i)}" data-row="${i}" ${pickable ? `data-i="${i}"` : ''} title="${off ? 'Not marked on this slide yet' : esc(r.label)}"${STAFF_MARKS && !editMode ? ` data-edit="structure:${esc(SID)}/${esc(r.id)}"` : ''}>`
+      + `<span class="chip" style="--tc:${scol(i)}"></span><span class="lbl">${isPath(r) ? 'Pathology: ' : ''}${esc(r.label)}</span>${ed}`
+      + (K.length ? `<button class="chev" data-tog="${esc(cid)}" title="${open ? 'Fold' : 'Unfold'}" aria-expanded="${open}"><i data-lucide="${open ? 'chevron-up' : 'chevron-down'}"></i></button>` : '')
+      + `</div>${K.length ? `<ul class="stack"${open ? '' : ' hidden'}>${K.map(k => item(k, depth + 1)).join('')}</ul>` : ''}</li>`; };
+  const tops = R.map((r, k) => k).filter(k => { const p = R.findIndex(x => x.id === R[k].parent); return p < 0 || p === k || (useGroups && gk(p) !== gk(k)); });
+  let body;
+  if (useGroups) body = keys.map(key => { const T = tops.filter(k => gk(k) === key); if (!T.length) return ''; const gid = 'grp:' + key, open = !collapsed.has(gid);
+    const all = R.map((r, k) => k).filter(k => gk(k) === key && exs(R[k]).length);
+    return `<li><div class="nd grp" data-grp="${all.join(',')}" title="Point to light up every ${esc(names.get(key).toLowerCase())} on the slide">${esc(names.get(key))}<span class="n">${all.length}</span>`
+      + `<button class="chev" data-tog="${esc(gid)}" aria-expanded="${open}"><i data-lucide="${open ? 'chevron-up' : 'chevron-down'}"></i></button></div>`
+      + `<ul class="stack"${open ? '' : ' hidden'}>${T.map(k => item(k, 0)).join('')}</ul></li>`; }).join('');
+  else body = tops.map(k => item(k, 0)).join('');
+  if (useGroups) body = tops.filter(k => !G[k]).map(k => item(k, 0)).join('') + body;   // no section: straight under the slide name
+  const root = esc((D.title || 'Slide').split(/[,(]/)[0].trim());
+  return `<div class="vt" id="vt"><ul><li${useGroups ? '' : ' class="lst"'}><div class="nd root">${root}</div>${body ? `<ul class="${useGroups ? 'cols' : 'stack'}">${body}</ul>` : ''}</li></ul></div>`;
+}
+function infoHTML(){
+  const P = D.pathology || [];
+  if (page === 1) return P.length ? `<p class="kicker">Pathology</p><p>Pick one to open it beside the normal structure it changes.</p><ul class="tree">${P.map((p,i) => `<li><button class="term" data-p="${i}">${p.title}</button></li>`).join('')}</ul>`
+    : `<p class="empty">No pathology listed for this slide yet.</p>`;
+  if (page === 2) return `<p class="empty">No other stains yet. Each would be its own page, the way histologyguide shows a node in Azan and silver.</p>`;
+  if (sel == null || !R[sel]) return (editMode && D.positions_note ? `<div class="warn">${D.positions_note}</div>` : '')
+    + `<p class="kicker">About this slide</p><p>${text(D.summary, 'Summary goes here: what this tissue is for and the first thing to find on low power.')}</p>`
+    + (editMode ? `<p class="hint">Click a structure in the tree to edit it here. Use Arrange to drag structures into each other, add or delete them.</p><button class="btn addstruct" id="addStruct"><i data-lucide="plus"></i>Add a structure</button>`
+      : `<p class="hint">Point at a name in the tree to find it on the slide. Click it to read about it here.</p>`);
+  const r = R[sel], tg = exs(r).length ? `<span class="tgs"><button class="tg${labelsOn.has(r.id) ? ' on' : ''}" data-lab="${esc(r.id)}" title="${labelsOn.has(r.id) ? 'Hide' : 'Show'} its label on the slide"><i data-lucide="tag"></i></button>`
+    + `<button class="tg${markersOn.has(r.id) ? ' on' : ''}" data-mkr="${esc(r.id)}" title="${markersOn.has(r.id) ? 'Hide' : 'Show'} its marker on the slide"><i data-lucide="circle-dashed"></i></button></span>` : '';
+  return `<div class="ihead"><span class="chip" style="--tc:${scol(sel)}"></span><h3>${esc(r.label)}</h3>${tg}<button class="x" data-close title="${editMode ? 'Close this structure (edits are kept)' : 'Back to the slide summary'}"><i data-lucide="x"></i></button></div>` + detailHTML(r);
+}
+// the tree pane: Tree (top-down, as students see it) or, for editors, Arrange (the drag-and-drop list: nest, reorder, add, delete, rename)
+let thPx = +(localStorage.getItem('histo-th') || 0), treeMin = localStorage.getItem('histo-tree-min') === '1', lastSel = -2, edView = localStorage.getItem('histo-ed-view') === 'arrange' ? 'arrange' : 'tree';
+let tz = localStorage.getItem('histo-tz-' + SID); tz = tz ? +tz : 0;   // tree zoom; 0 = Fit
+// The tree pane works like the Bug Key's tree (Thirth, Dec 17, 2026): a canvas with no scrollbars. Drag to pan, ⌘/Ctrl + scroll
+// or pinch to zoom at the pointer, − / Fit / + buttons, double-click Fit for 100%. Zoom only changes when you ask.
+const treeK = () => { const t = $('vt'); return t ? +(t.style.zoom || 1) : 1; };
+function fitK(){ const w = document.querySelector('.vtwrap'), t = $('vt'); if (!w || !t) return 1;
+  const z0 = t.style.zoom; t.style.zoom = 1; const nat = t.offsetWidth; t.style.zoom = z0; return Math.max(.45, Math.min(1, (w.clientWidth - 24) / nat)); }
+function applyTreeZoom(){ const t = $('vt'); if (!t) return; const k = tz || fitK(); t.style.zoom = k;
+  t.style.setProperty('--lw', Math.max(1.5, 1.15 / k).toFixed(2) + 'px');   // lines stay about one screen pixel when zoomed out
+  const zr = document.querySelector('[data-zv]'); if (zr) zr.textContent = tz ? Math.round(k * 100) + '%' : 'Fit';
+  const fb = document.querySelector('[data-tz="0"]'); if (fb) fb.classList.toggle('on', !tz); }
+const treeOrigin = () => { const w = document.querySelector('.vtwrap'), r = $('vt').getBoundingClientRect(), wr = w.getBoundingClientRect(); return [r.left - wr.left + w.scrollLeft, r.top - wr.top + w.scrollTop]; };
+function treeZoomAt(k1, cx, cy){   // keep the tree point under (cx, cy) still while zooming
+  const w = document.querySelector('.vtwrap'); if (!w || !$('vt')) return; const wr = w.getBoundingClientRect(), k0 = treeK();
+  k1 = Math.max(.3, Math.min(2.5, k1)); if (cx == null) { cx = wr.left + w.clientWidth / 2; cy = wr.top + w.clientHeight / 2; }
+  const [ox, oy] = treeOrigin(), xr = cx - wr.left, yr = cy - wr.top, tx = (w.scrollLeft + xr - ox) / k0, ty = (w.scrollTop + yr - oy) / k0;
+  tz = k1; try { localStorage.setItem('histo-tz-' + SID, tz); } catch {} applyTreeZoom();
+  const [ox2, oy2] = treeOrigin(); w.scrollLeft = ox2 + tx * k1 - xr; w.scrollTop = oy2 + ty * k1 - yr; }
+function recenterTree(){ const w = document.querySelector('.vtwrap'), t = $('vt'); if (!w || !t) return; const [ox] = treeOrigin(), tw = t.getBoundingClientRect().width;
+  w.scrollLeft = tw > w.clientWidth ? ox + (tw - w.clientWidth) / 2 : 0; w.scrollTop = 0; }
+function wireTreeCanvas(w){
+  w.addEventListener('wheel', e => { if (!(e.ctrlKey || e.metaKey)) return; e.preventDefault(); treeZoomAt(treeK() * Math.exp(-e.deltaY * .0025), e.clientX, e.clientY); }, { passive: false });
+  let g0 = 1; w.addEventListener('gesturestart', e => { e.preventDefault(); g0 = treeK(); });   // Safari pinch
+  w.addEventListener('gesturechange', e => { e.preventDefault(); treeZoomAt(g0 * e.scale, e.clientX, e.clientY); });
+  let drag = null;
+  w.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button !== 0 || e.target.closest('button, input, .a-node[data-k]:not([data-k="-1"])')) return;
+    drag = { x: e.clientX, y: e.clientY, sl: w.scrollLeft, st: w.scrollTop, moved: false, id: e.pointerId }; });
+  w.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!drag.moved && Math.hypot(dx, dy) < 4) return; if (!drag.moved) { drag.moved = true; try { w.setPointerCapture(drag.id); } catch {} w.classList.add('panning'); }
+    w.scrollLeft = drag.sl - dx; w.scrollTop = drag.st - dy; });
+  const end = () => { if (drag && drag.moved) w.addEventListener('click', ev => { ev.stopPropagation(); ev.preventDefault(); }, { capture: true, once: true });   // a drag is not a click
+    drag = null; w.classList.remove('panning'); };
+  w.addEventListener('pointerup', end); w.addEventListener('pointercancel', end);
+}
+let fitRO = null;
+function renderSplit(){
+  splitting = true;
+  const b = $('pageBody'), tp = b.querySelector('.tpane'), wr = b.querySelector('.vtwrap'), keepT = tp ? tp.scrollTop : 0, keepL = wr ? wr.scrollLeft : 0, keepWT = wr ? wr.scrollTop : 0;
+  const ip = b.querySelector('.ipane'), keepI = ip && lastSel === sel ? ip.scrollTop : 0;
+  b.classList.add('split'); if (thPx) b.style.setProperty('--th', thPx + 'px'); b.classList.toggle('tree-min', treeMin);
+  const arrange = editMode && edView === 'arrange';
+  const head = `<div class="tvbar"><b>Structures</b>${editMode ? `<span class="seg"><button class="btn${arrange ? '' : ' on'}" data-edview="tree" title="The tree students see">Tree</button><button class="btn${arrange ? ' on' : ''}" data-edview="arrange" title="Drag to reorder or nest, add, delete, rename">Arrange</button></span>` : ''}`
+    + (`<span class="zm"><button class="btn" data-tz="-1" title="Smaller">&minus;</button><button class="btn" data-tz="0" title="Fit the tree to the pane (double-click: 100%). ⌘ or Ctrl + scroll, or pinch, zooms; drag to move around."><span data-zv>Fit</span></button><button class="btn" data-tz="1" title="Bigger">+</button></span>`)
+    + (placed().length ? `<button class="btn" data-all="show" title="Show every label and marker on the slide"><i data-lucide="eye"></i></button><button class="btn" data-all="hide" title="Hide every label and marker on the slide"><i data-lucide="eye-off"></i></button>` : '') + `</div>`;
+  b.innerHTML = `<div class="tpane">${head}${arrange ? Arrange.html() : `<div class="vtwrap">${studentTree()}</div>`}</div>`
+    + `<div class="hsplit" id="hsplit" title="Drag to share the space between the tree and the ${editMode ? 'editor' : 'write-up'}. Drag to the top to hide the tree." role="separator" aria-orientation="horizontal">`
+    + `<span class="hs-lab"><i data-lucide="chevron-down"></i>Show structure tree</span><button class="hs-hide" type="button" title="Hide the structure tree"><i data-lucide="chevron-up"></i></button></div><div class="ipane">${infoHTML()}</div>`;
+  b.querySelector('.tpane').scrollTop = keepT; b.querySelector('.ipane').scrollTop = keepI;
+  const W2 = b.querySelector('.vtwrap');
+  if (W2) { applyTreeZoom(); wireTreeCanvas(W2); if (wr) { W2.scrollLeft = keepL; W2.scrollTop = keepWT; } else recenterTree();
+    if (fitRO) fitRO.disconnect(); fitRO = new ResizeObserver(() => { if (!tz) applyTreeZoom(); }); fitRO.observe(W2); }
+  if (sel != null && lastSel !== sel) { const row = b.querySelector(`.tpane .nd[data-row="${sel}"], .tpane .srow[data-row="${sel}"]`); if (row) row.scrollIntoView({ block: 'nearest', inline: 'center' }); }
+  lastSel = sel;
+  // tree: hover lights up, click picks (editors can pick a structure that is not drawn yet, to draw it)
+  b.querySelectorAll('.nd.item[data-i]').forEach(x => x.onclick = e => { if (e.target.closest('[data-tog]')) return; const i = +x.dataset.i; if (editMode && i === sel) return; page = 0; pick(i, nearestSpot(i)); });
+  // arrange list: the editor's original behaviour (click the open one again to rename in place)
+  b.querySelectorAll('.arrange [data-i]').forEach(x => x.onclick = e => { const i = +x.dataset.i;
+    if (x.isContentEditable) { e.preventDefault(); return; } if (i === sel) return renameInline(x, i); pick(i, nearestSpot(i)); });
+  b.querySelectorAll('[data-tog]').forEach(x => x.onclick = e => { e.stopPropagation(); const id = x.dataset.tog;
+    collapsed.has(id) ? collapsed.delete(id) : collapsed.add(id); try { localStorage.setItem(CKEY, JSON.stringify([...collapsed])); } catch {} renderPage(); });
+  b.querySelectorAll('[data-row]').forEach(x => { x.onmouseenter = () => { hoverI = +x.dataset.row; drawOutline(); }; x.onmouseleave = () => { hoverI = null; drawOutline(); }; });
+  b.querySelectorAll('[data-grp]').forEach(x => { x.onmouseenter = () => { hoverI = x.dataset.grp ? x.dataset.grp.split(',').map(Number) : null; drawOutline(); };
+    x.onmouseleave = () => { hoverI = null; drawOutline(); }; });
+  b.querySelectorAll('[data-lab]').forEach(x => x.onclick = e => { e.stopPropagation(); const id = x.dataset.lab; setVis('labels', [id], !labelsOn.has(id)); });
+  b.querySelectorAll('[data-mkr]').forEach(x => x.onclick = e => { e.stopPropagation(); const id = x.dataset.mkr; setVis('markers', [id], !markersOn.has(id)); });
+  b.querySelectorAll('[data-all]').forEach(x => x.onclick = () => setVis('both', placed(), x.dataset.all === 'show'));
+  b.querySelectorAll('[data-ex]').forEach(x => x.onclick = () => stepEx(+x.dataset.ex));
+  b.querySelectorAll('[data-p]').forEach(x => x.onclick = () => openCompare(+x.dataset.p));
+  b.querySelectorAll('[data-edview]').forEach(x => x.onclick = () => { commitForm(); edView = x.dataset.edview; try { localStorage.setItem('histo-ed-view', edView); } catch {} renderPage(); });
+  b.querySelectorAll('[data-tz]').forEach(x => { const d = +x.dataset.tz;
+    x.onclick = () => { if (d) return treeZoomAt(treeK() * (d > 0 ? 1.2 : 1 / 1.2)); tz = 0; try { localStorage.removeItem('histo-tz-' + SID); } catch {} applyTreeZoom(); recenterTree(); };
+    if (!d) x.ondblclick = () => { tz = 1; try { localStorage.setItem('histo-tz-' + SID, 1); } catch {} applyTreeZoom(); recenterTree(); }; });
+  const cl = b.querySelector('[data-close]'); if (cl) cl.onclick = () => { commitForm(); sel = null; pin = null; $('viewSel').value = -1; renderPage(); update(); if (ANNO()) aeSelect(); };
+  // the divider (Thirth, Dec 17, 2026): drag to resize; drag into the top strip and the tree snaps shut; the bar that is
+  // left says "Show structure tree" (click it, or drag it down, to open again). Both the height and shut/open are remembered.
+  const hs = $('hsplit'), SNAP = 56, setMin = on => { treeMin = on; b.classList.toggle('tree-min', on); try { localStorage.setItem('histo-tree-min', on ? '1' : '0'); } catch {} };
+  hs.querySelector('.hs-hide').onclick = e => { e.stopPropagation(); setMin(true); };
+  hs.querySelector('.hs-hide').onpointerdown = e => e.stopPropagation();
+  hs.onpointerdown = e => { if (e.button !== 0) return; e.preventDefault(); try { hs.setPointerCapture(e.pointerId); } catch {} document.body.classList.add('resizing-v');
+    const top = b.getBoundingClientRect().top, y0 = e.clientY, wasMin = treeMin; let moved = false;
+    const mv = ev => { if (!moved && Math.abs(ev.clientY - y0) < 4) return; moved = true; const y = ev.clientY - top;
+      if (y < SNAP) { if (!treeMin) { b.classList.add('snapping'); setMin(true); } return; }
+      if (treeMin) { b.classList.add('snapping'); setMin(false); }
+      thPx = Math.round(Math.min(Math.max(y, 90), b.clientHeight - 70)); b.style.setProperty('--th', thPx + 'px');
+      if (!b.classList.contains('snapping')) return; clearTimeout(hs._t); hs._t = setTimeout(() => b.classList.remove('snapping'), 220); };
+    const up = () => { hs.removeEventListener('pointermove', mv); hs.removeEventListener('pointerup', up); document.body.classList.remove('resizing-v');
+      if (!moved && wasMin) { b.classList.add('snapping'); setMin(false); setTimeout(() => { b.classList.remove('snapping'); if (W2 || b.querySelector('.vtwrap')) applyTreeZoom(); }, 240); }   // a click on the bar opens it
+      try { if (!treeMin) localStorage.setItem('histo-th', thPx); } catch {} };
+    hs.addEventListener('pointermove', mv); hs.addEventListener('pointerup', up); };
+  if (editMode) { wireEditForm(b); if (arrange) Arrange.wire(b); }
+  icons();
+  const pages = [`${D.title.split(',')[0]} (${(D.stain||'').split(' ')[0]})`, `Pathology (${(D.pathology || []).length})`, `Other stains (${(D.stains||[]).length})`];
+  $('pager').innerHTML = pages.map((p,i) => `<button class="${i===page?'on':''}" data-pg="${i}">${p}</button>`).join('');
+  $('pager').querySelectorAll('button').forEach(x => x.onclick = () => { commitForm(); page = +x.dataset.pg; renderPage(); });
+}
+// one label per structure (Thirth, Dec 17, 2026): the picked spot when it is open, else the spot nearest the middle of the screen
+const ctrOf = b => [b[0] + b[2]/2, b[1] + b[3]/2];
+function viewFrac(){ const b = osd.viewport.viewportToImageRectangle(osd.viewport.getBounds(true)); return { x0: b.x / W, y0: b.y / H, x1: (b.x + b.width) / W, y1: (b.y + b.height) / H }; }
+function labelPick(){
+  const M = new Map(); if (!osd || !W) return M; const v = viewFrac(), cx = (v.x0 + v.x1) / 2, cy = (v.y0 + v.y1) / 2;
+  R.forEach((r, i) => { const E = exs(r); if (!E.length) return; if (i === sel) { M.set(i, selEx); return; } if (E.length === 1) { M.set(i, 0); return; }
+    let best = 0, bs = Infinity; E.forEach((e, j) => { const [x, y] = ctrOf(e.box), inV = x >= v.x0 && x <= v.x1 && y >= v.y0 && y <= v.y1;
+      const s = Math.hypot((x - cx) * W, (y - cy) * H) + (inV ? 0 : 1e9); if (s < bs) { bs = s; best = j; } });
+    M.set(i, best); });
+  return M;
+}
+// "In view": the kinds of structure you can actually see right now, updated as you pan and zoom (Thirth, Dec 17, 2026).
+// A spot counts when enough of it is on screen and it is big enough to make out (at least ~6 screen pixels across);
+// hidden cell tags (region.instances, e.g. every red cell on a smear) count too, so a structure with one drawn example still
+// shows wherever its cells are.
+const MIN_PX = 6, MIN_INST_PX = 5;
+function overlapFrac(b, v){ const [x, y, w, h] = b, ox = Math.max(0, Math.min(x + w, v.x1) - Math.max(x, v.x0)), oy = Math.max(0, Math.min(y + h, v.y1) - Math.max(y, v.y0));
+  const a = ox * oy; return { ofShape: w * h ? a / (w * h) : 0, ofView: a / ((v.x1 - v.x0) * (v.y1 - v.y0)) }; }
+function spotOnScreen(ex, v){
+  const [x, y, w, h] = ex.box; if (x > v.x1 || x + w < v.x0 || y > v.y1 || y + h < v.y0) return false;
+  const k = imgZoom(); if (Math.max(w * W, h * H) * k < MIN_PX) return false;            // too small to see at this zoom
+  const rings = ex.outline && ex.outline.length ? ex.outline.filter(P => P && P.length > 1) : null;
+  if (!rings || ex.marker === 'arrow') { const o = overlapFrac(ex.box, v); return o.ofShape >= .35 || o.ofView >= .25; }
+  const inV = ([a, b]) => a >= v.x0 && a <= v.x1 && b >= v.y0 && b <= v.y1;
+  const pts = rings.flat(), nIn = pts.filter(inV).length;
+  if (ex.marker === 'line') return nIn >= Math.max(2, pts.length * .1);
+  if (nIn >= Math.max(3, pts.length * .25)) return true;                                  // a good part of the edge is on screen
+  const px = (v.x0 + v.x1) / 2, py = (v.y0 + v.y1) / 2; let c = false;                    // or the screen sits inside it (even-odd: a ring's hole is outside)
+  rings.forEach(P => { for (let a = 0, b = P.length - 1; a < P.length; b = a++) { const [xa, ya] = P[a], [xb, yb] = P[b];
+    if ((ya > py) !== (yb > py) && px < (xb - xa) * (py - ya) / (yb - ya) + xa) c = !c; } });
+  return c;
+}
+const instBox = e => Array.isArray(e) ? e : e && e.box;
+// the hidden cell tags of structure i that are on screen and big enough to see (capped, so a smear stays fast)
+function instOnScreen(i, v, cap = 400){ const I = R[i].instances; if (!I || !I.length) return []; const k = imgZoom(), out = [];
+  for (const e of I) { const b = instBox(e); if (!b) continue; const cx = b[0] + b[2] / 2, cy = b[1] + b[3] / 2;
+    if (cx < v.x0 || cx > v.x1 || cy < v.y0 || cy > v.y1 || Math.max(b[2] * W, b[3] * H) * k < MIN_INST_PX) continue;
+    out.push(b); if (out.length >= cap) break; }
+  return out; }
+let ivKey = '', ivRaf = 0, ivMin = localStorage.getItem('histo-inview-min') === '1';
+function inView(){ if (ivRaf || editMode) return; ivRaf = requestAnimationFrame(() => { ivRaf = 0; drawInView(); }); }
+function drawInView(){
+  const box = $('inview'); if (!osd || !W || !R.length) { box.hidden = true; return; }
+  const v = viewFrac(), order = TORDER.length ? TORDER : R.map((r, i) => i), hits = [], cx = (v.x0 + v.x1) / 2, cy = (v.y0 + v.y1) / 2;
+  order.forEach(i => { const E = exs(R[i]); let j = -1, bd = Infinity;
+    E.forEach((e, k) => { if (!spotOnScreen(e, v)) return; const d = Math.hypot(e.box[0] + e.box[2] / 2 - cx, e.box[1] + e.box[3] / 2 - cy); if (d < bd) { bd = d; j = k; } });
+    if (j < 0 && instOnScreen(i, v, 1).length) j = 0;
+    if (j >= 0) hits.push([i, j]); });
+  box.hidden = false; box.classList.toggle('min', ivMin); $('ivCount').textContent = hits.length;
+  const isOn = i => markersOn.has(R[i].id) || labelsOn.has(R[i].id);
+  const key = hits.map(h => h.join(':')).join(',') + '|' + sel + '|' + ivMin + '|' + hits.map(([i]) => isOn(i) ? 1 : 0).join(''); if (key === ivKey) return; ivKey = key;
+  $('ivChev').outerHTML = `<i data-lucide="${ivMin ? 'chevron-down' : 'chevron-up'}" id="ivChev"></i>`; $('ivTog').title = ivMin ? 'Show the list' : 'Collapse the list';
+  $('ivList').innerHTML = hits.length ? hits.map(([i, j]) => { const on = isOn(i);
+      return `<li><button data-iv="${i}" data-ivj="${j}" class="${i === sel ? 'sel' : ''}${on ? ' on' : ''}" aria-pressed="${on}" title="${on ? 'Click to hide its outlines' : 'Click to outline every one and read about it'}"><span class="chip" style="--tc:${scol(i)}"></span>${esc(R[i].label)}</button></li>`; }).join('')
+    : '<li class="none">Nothing marked is big enough to see here. Zoom in.</li>';
+  $('ivList').querySelectorAll('[data-iv]').forEach(x => { const i = +x.dataset.iv;
+    x.onmouseenter = () => { hoverI = i; drawOutline(); }; x.onmouseleave = () => { hoverI = null; drawOutline(); };
+    // click: outline every one of them (no labels) and open the write-up; click again: outlines off
+    // (a structure opened from the tree also has its label on; switching it off here clears the label too, not just the outlines)
+    x.onclick = () => { const id = R[i].id; if (markersOn.has(id) || labelsOn.has(id)) { markersOn.delete(id); labelsOn.delete(id); saveVis(); hoverI = null; update(); renderPage(); return; }
+      markersOn.add(id); saveVis(); hoverI = null; openInfo(i, +x.dataset.ivj, false); }; });
+  icons();
+}
+$('ivTog').onclick = () => { ivMin = !ivMin; try { localStorage.setItem('histo-inview-min', ivMin ? '1' : '0'); } catch {} ivKey = ''; drawInView(); };
+// open a structure's write-up without moving the slide (it is already on screen)
+function openInfo(i, j = 0, label = true){ pin = null; sel = i; selEx = j; detailOpen = true; page = 0; if (label) labelsOn.add(R[i].id); markersOn.add(R[i].id); saveVis();
+  $('viewSel').value = i; renderPage(); update();
+  const row = document.querySelector(`#pageBody .tpane [data-row="${i}"]`); if (row) row.scrollIntoView({ block: 'nearest' }); }
 function openCompare(i){ const p = D.pathology[i]; $('compare').hidden = false; $('wrap').classList.add('comparing');
   $('cmpTitle').textContent = p.title; $('cmpNote').innerHTML = 'Key features: ' + text(p.key_features, 'write-up goes here.');
   const j = R.findIndex(r => r.id === p.compare_to); if (j >= 0) setTimeout(() => pick(j), 50); }
@@ -627,6 +1065,19 @@ function applyVbar(){ $('vbar').classList.toggle('min', vbarMin); $('vbarTog').i
   $('vbarTog').title = vbarMin ? 'Show the tools' : 'Collapse the tools'; try { localStorage.setItem('histo-vbar-min', vbarMin ? '1' : '0'); } catch {} icons(); }
 $('vbarTog').onclick = () => { vbarMin = !vbarMin; applyVbar(); };
 applyPanel(); applyChrome(); applyVbar();
+// Settings (gear in the tool column)
+{ const pop = $('setPop'), btn = $('setBtn'), rng = $('tipDelay'), out = $('tipDelayOut');
+  const show = () => { const v = +rng.value; out.textContent = v <= 0 ? 'Instant' : v.toFixed(1) + ' s'; };
+  rng.value = tipDelay(); show();
+  rng.oninput = () => { show(); try { localStorage.setItem('histo-tip-delay', rng.value); } catch {} };
+  rng.onkeydown = e => e.stopPropagation();
+  const place = () => { const b = btn.getBoundingClientRect(), o = $('osd').getBoundingClientRect(), v = $('vbar').getBoundingClientRect();
+    pop.style.left = (v.right - o.left + 8) + 'px'; pop.style.top = Math.max(8, Math.min(b.top - o.top - 8, o.height - pop.offsetHeight - 8)) + 'px'; };
+  const toggle = on => { pop.hidden = !on; btn.classList.toggle('on', on); btn.setAttribute('aria-expanded', String(on)); if (on) place(); };
+  btn.onclick = e => { e.stopPropagation(); toggle(pop.hidden); };
+  pop.addEventListener('pointerdown', e => e.stopPropagation());
+  document.addEventListener('pointerdown', e => { if (!pop.hidden && !e.target.closest('#setPop, #setBtn')) toggle(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !pop.hidden) toggle(false); }); }
 $('qOpen').onclick = () => $('openQ').hidden = false; $('qClose').onclick = () => $('openQ').hidden = true;
 
 // save: the current view with the scale bar burned in (labels too, if showing)
@@ -727,6 +1178,7 @@ function setupTools(){
   osd.addHandler('canvas-drag-end', e => { if (rulerOn) e.preventDefaultAction = true; });
   osd.addHandler('canvas-double-click', e => {
     if (rulerOn || tracing || (ANNO() && AE.drawTool)) return; e.preventDefaultAction = true;
+    if (!editMode && W) { const q = osd.viewport.viewerElementToImageCoordinates(e.position), h = hitShape(q.x / W, q.y / H); if (h) return openFromSlide(h); }   // on a structure: its write-up
     if (magNow() < 30) { const p = osd.viewport.pointFromPixel(e.position); osd.viewport.zoomTo(osd.viewport.imageToViewportZoom(40 * mpp / 10), p); osd.viewport.panTo(p); }
     else goHist(-1);
   });
@@ -782,7 +1234,7 @@ function traceUI(){
   b.hidden = false;
 }
 function cancelTrace(){ tracing = null; traceOpen = false; traceHist = []; $('osd').classList.remove('tracing'); drawOutline(); traceUI(); setSt('Tracing cancelled'); if (window.CHECK && CHECK.on) CHECK.traced(null); }
-let editMode = new URLSearchParams(location.search).get('mode') === 'edit' || CHECK.on, dirty = false, tracing = null, traceNew = false, stroke = null;
+let editMode = (new URLSearchParams(location.search).get('mode') === 'edit' && !Atlas.asStudent) || CHECK.on, dirty = false, tracing = null, traceNew = false, stroke = null;
 document.body.classList.toggle('editing', editMode);   // Caleb, Dec 15, 2026: editors get a compact slide header (theme-atlas.css)
 const esc = v => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
@@ -805,6 +1257,7 @@ function markDirty(){ dirty = true; if (sel != null && R[sel]) edited.add(R[sel]
 // what is typed in the open form goes into the structure (no Save needed before moving on; Caleb, Dec 15, 2026)
 function commitForm(){
   if (!editMode || sel == null || !R[sel]) return false; const r = R[sel], form = document.querySelector('.eform'); if (!form) return false;
+  if (form.dataset.for && form.dataset.for !== r.id) return false;   // the open form belongs to another structure: never copy it across
   let ch = false;
   form.querySelectorAll('[data-f]').forEach(el => { const k = el.dataset.f, v = el.value.trim(), old = k === 'parent' ? (r.parent || '') : (r[k] == null ? '' : String(r[k]));
     if (k === 'color' || v === old) return; ch = true;
@@ -831,7 +1284,7 @@ function answerCheck(v){
 }
 // Save: take every field in the open form, store the draft, fold the section closed, show where it went
 function saveSection(){
-  if (sel == null) return; const r = R[sel], form = document.querySelector('.eform');
+  if (sel == null) return; const r = R[sel], form0 = document.querySelector('.eform'), form = form0 && (!form0.dataset.for || form0.dataset.for === r.id) ? form0 : null;
   if (form) form.querySelectorAll('[data-f]').forEach(el => { const k = el.dataset.f, v = el.value.trim();
     if (k === 'parent') { if (v) r.parent = v; else delete r.parent; } else if (OPT_KEYS.has(k) && !v) delete r[k]; else r[k] = v; });
   markDirty(); justSaved = r.id; sel = null; refreshAll(); update();
@@ -847,7 +1300,7 @@ function buildViews(){ const v = $('viewSel'), keep = v.value; v.innerHTML = '';
   R.forEach((r,i) => exs(r).length && v.add(new Option(r.label, i))); v.value = keep || -1; }
 function buildTags(){ const T = $('tags'); T.innerHTML = '';
   R.forEach((r,i) => { const E = exs(r); E.forEach((ex, j) => { const t = document.createElement('div'); t.className = 'tag'; t.style.setProperty('--tc', scol(i));
-    t.textContent = (r.kind === 'pathology' ? 'Pathology: ' : '') + (E.length > 1 ? `${r.label} ${j+1}` : r.label); t.dataset.i = i; t.dataset.j = j;
+    t.textContent = (r.kind === 'pathology' ? 'Pathology: ' : '') + r.label; t.dataset.i = i; t.dataset.j = j;
     t.onclick = e => { e.stopPropagation(); pick(i, j); }; Style.tag(t, i); T.append(t); }); });
   if (osd) update(); }
 function refreshAll(){ buildViews(); buildTags(); renderPage(); if (ANNO()) aeSync(); }
@@ -944,37 +1397,45 @@ function deleteStructure(){
   const q = (D.quiz || []).filter(x => x.region === r.id).length;
   R.splice(sel, 1); sel = null; markDirty(); refreshAll(); if (q) setSt(`Deleted. ${q} quiz item(s) still point at "${r.id}": fix them before committing.`);
 }
+// Thirth, Dec 17, 2026: the edit form folds into sections (open or closed is remembered in this browser). Outlining and
+// labelling come first and start open; the write-up and the Note for Claude start closed. Section and nesting are set in Arrange.
+const ESEC_DEF = { check: true, draw: true, text: false, notes: false };
+const esecOpen = k => { try { const v = localStorage.getItem('histo-esec-' + k); return v == null ? ESEC_DEF[k] : v === '1'; } catch { return ESEC_DEF[k]; } };
+const esec = (k, title, body, extra = '') => `<details class="esec" data-esec="${k}"${esecOpen(k) ? ' open' : ''}><summary><span>${title}</span>${extra}</summary><div class="esec-b">${body}</div></details>`;
 function editFormHTML(r){
   const n = exs(r).length, parents = R.filter(p => p.id !== r.id).map(p => `<option value="${esc(p.id)}" ${p.id === r.parent ? 'selected' : ''}>${esc(p.label)}</option>`).join('');
   const f = (k, lbl) => `<label>${lbl}<textarea data-f="${k}">${esc(r[k])}</textarea></label>`;
   const so = n ? spot(r, selEx) : null, mk = so ? (so.marker || (so.outline ? 'outline' : 'circle')) : null;
-  return `<div class="eform">${agreeHTML(r)}<label>Label<input data-f="label" value="${esc(r.label)}"></label>
+  const filled = ['part_of', 'identify', 'function', 'description'].filter(k => r[k] && String(r[k]).trim()).length, nN = (r.review_notes || []).length;
+  const c = r.check || {}, said = c.verdict === 'ok' ? 'agreed' : c.verdict ? 'disagreed' : 'not checked';
+  return `<div class="eform" data-for="${esc(r.id)}">${esec('check', 'Is this structure right?', agreeHTML(r), `<span class="esum">${said}</span>`)}`
+    + esec('draw', 'Outline and label', `<label>Label<input data-f="label" value="${esc(r.label)}"></label>
     <div class="colorrow"><span class="note">Color</span><input class="coloris" data-f="color" value="${esc(scol(sel))}" title="Pick this structure's color">
       ${n ? `<span class="mk" role="group" aria-label="Marker">${[['circle','circle','Circle'],['rect','square','Box'],['outline','pen-tool','Outline'],['line','spline','Line'],['arrow','arrow-up-left','Arrow']].map(([m,ic,t]) =>
         `<button data-mk="${m}" class="${mk === m ? 'on' : ''}" title="Mark this example with ${t === 'Outline' ? 'a drawn outline' : t === 'Box' ? 'a rectangle' : 'a ' + t.toLowerCase()}"><i data-lucide="${ic}"></i>${t}</button>`).join('')}</span>` : ''}</div>
     ${n && mk === 'arrow' ? `<label>Arrow direction<input type="range" min="0" max="355" step="5" data-angle value="${spot(r, selEx).angle == null ? 225 : spot(r, selEx).angle}"></label>` : ''}
     ${window.Style ? Style.formHTML(r) : ''}
-    <label>Part of (nesting)<select data-f="parent"><option value="">(top level)</option>${parents}</select></label>
     <div class="row2"><button class="btn" data-op="drawNew" title="${n ? 'Draw another place this structure appears on the slide' : 'Draw this structure on the slide'}"><i data-lucide="pen-line"></i>${n ? 'Add another example' : 'Draw it on the slide'}</button>
       ${n ? `<button class="btn" data-op="trace" title="Redraw the outline of this example"><i data-lucide="spline"></i>Redraw outline</button>` : ''}<button class="btn" data-op="addSpot" title="Drop a box in the middle of the current view, then drag it into place"><i data-lucide="plus"></i>Box in view</button>
       ${n ? `<button class="btn" data-op="clearOutline"><i data-lucide="x"></i>Clear outline</button><button class="btn" data-op="removeSpot"><i data-lucide="trash-2"></i>Remove this example</button>` : ''}</div>
-    <p class="note">${n ? `Example ${selEx + 1} of ${n}${spotSize(so) ? ': ' + spotSize(so) : ''}. Drag the dashed box to move it, the squares to resize, or draw with the tools on the slide.` : 'Not placed on this image yet.'}</p>
-    ${f('part_of', 'Part of (text)')}${f('identify', 'How to recognize it')}${f('function', 'What it does')}
+    <p class="note">${n ? `Example ${selEx + 1} of ${n}${spotSize(so) ? ': ' + spotSize(so) : ''}. Drag the dashed box to move it, the squares to resize, or draw with the tools on the slide.` : 'Not placed on this image yet.'}</p>`, `<span class="esum">${n ? n + (n === 1 ? ' example' : ' examples') : 'not drawn'}</span>`)
+    + esec('text', 'Write-up', `${f('part_of', 'Part of (text)')}${f('identify', 'How to recognize it')}${f('function', 'What it does')}
     ${f('description', 'More about it: what it is and what cells are in it (longer, textbook style; students open it with a click)')}
     <label>Normal or pathology<select data-f="kind"><option value="">Normal structure</option><option value="pathology" ${isPath(r) ? 'selected' : ''}>Pathology (labeled as pathology on the slide)</option></select></label>
-    ${isPath(r) || r.pathology_because ? f('pathology_because', 'This is pathology because...') : ''}
-    ${notesHTML(r)}
+    ${isPath(r) || r.pathology_because ? f('pathology_because', 'This is pathology because...') : ''}`, `<span class="esum">${filled} of 4 filled${isPath(r) ? ', pathology' : ''}</span>`)
+    + esec('notes', 'Note for Claude', notesHTML(r), `<span class="esum">${nN ? nN + (nN === 1 ? ' note' : ' notes') : 'none'}</span>`) + `
     <div class="savebar"><button class="btn save" data-op="save" title="Save this structure and close it (Cmd+S)"><i data-lucide="check"></i>Save</button>
       <span class="note">Edits save on their own; Save just closes this section.</span>
       <button class="btn" data-op="deleteStructure" style="margin-left:auto"><i data-lucide="trash-2"></i>Delete</button></div></div>`;
 }
 function wireEditForm(b){
+  b.querySelectorAll('details.esec').forEach(d => d.addEventListener('toggle', () => { try { localStorage.setItem('histo-esec-' + d.dataset.esec, d.open ? '1' : '0'); } catch {} }));
   const add = b.querySelector('#addStruct'); if (add) add.onclick = () => addStructure();
   b.querySelectorAll('.eform [data-f]').forEach(el => el.addEventListener('input', () => el.closest('.eform').classList.add('unsaved')));
   b.querySelectorAll('.eform [data-f]').forEach(el => el.onchange = () => { if (sel == null || !document.body.contains(el)) return;   // already saved and closed
     const r = R[sel], k = el.dataset.f, v = el.value.trim();
     if (k === 'parent') { if (v) r.parent = v; else delete r.parent; } else if (OPT_KEYS.has(k) && !v) delete r[k]; else r[k] = v;
-    markDirty(); if (k === 'label' || k === 'parent' || k === 'color' || k === 'kind') { refreshAll(); if (k === 'kind') renderPage(); } });
+    markDirty(); if (k === 'label' || k === 'parent' || k === 'color' || k === 'kind' || k === 'group') { refreshAll(); if (k === 'kind') renderPage(); } });
   b.querySelectorAll('.eform input.coloris').forEach(el => el.addEventListener('input', () => { if (sel == null) return;
     R[sel].color = el.value; drawOutline(); buildTags(); const ch = document.querySelector(`.chip[data-color="${sel}"]`); if (ch) ch.style.setProperty('--tc', el.value); if (ANNO()) aeRestyle(); }));
   b.querySelectorAll('.eform [data-mk]').forEach(el => el.onclick = () => { const o = spot(R[sel], selEx), m = el.dataset.mk;
@@ -1141,18 +1602,32 @@ function hitShape(fx, fy, any = true){
   return best;
 }
 function hideTip(){ const t = document.getElementById('hovtip'); if (t) t.hidden = true; }
+// Thirth, Dec 17, 2026: the name appears only after the mouse rests on a structure for a set time (Settings, gear in the
+// tool column; remembered); moving restarts the wait. The structure's pill in the tree and its name in In view light up at once.
+let tipT = 0, tipAt = null;
+function tipDelay(){ let v = NaN; try { v = parseFloat(localStorage.getItem('histo-tip-delay')); } catch {} return isNaN(v) ? 0.6 : v; }
+function hlTree(i){ document.querySelectorAll('.tpane .nd.hl, #ivList .hl').forEach(n => n.classList.remove('hl'));
+  if (i != null) document.querySelectorAll(`.tpane .nd[data-row="${i}"], #ivList [data-iv="${i}"]`).forEach(n => n.classList.add('hl')); }
+function placeTip(t, x, y){ const rc = $('osd').getBoundingClientRect();
+  Object.assign(t.style, { left: Math.min(x - rc.left + 14, rc.width - t.offsetWidth - 8) + 'px', top: Math.min(y - rc.top + 16, rc.height - 34) + 'px' }); }
+function hoverOff(){ clearTimeout(tipT); tipAt = null; if (hov) { hov = null; hideTip(); drawOutline(); } hideTip(); hlTree(null); }
 function hoverMove(e){
-  if (!osd || !W || tracing || stroke || (editMode && tool !== 'select') || e.buttons) { if (hov) { hov = null; hideTip(); drawOutline(); } return; }
+  const onSlide = e.target && e.target.closest && e.target.closest('.openseadragon-canvas');   // not through In view, the tools or a label
+  if (!onSlide || !osd || !W || tracing || stroke || (editMode && tool !== 'select') || e.buttons) { hoverOff(); if (!onSlide) $('osd').style.cursor = ''; return; }
+  const ex = e.clientX, ey = e.clientY;
   if (hovRaf) return; hovRaf = requestAnimationFrame(() => { hovRaf = 0;
     const [fx, fy] = fracAt(e), hit = hitShape(fx, fy), same = hov && hit && hov.i === hit.i && hov.j === hit.j;
     let t = document.getElementById('hovtip');
     if (!t) { t = document.createElement('div'); t.id = 'hovtip'; t.hidden = true; osd.canvas.parentNode.appendChild(t); }
-    if (!hit) { if (hov) { hov = null; hideTip(); drawOutline(); } $('osd').style.cursor = ''; return; }
-    const rc = $('osd').getBoundingClientRect();
-    t.textContent = R[hit.i].label || R[hit.i].id; t.hidden = false;
-    Object.assign(t.style, { left: Math.min(e.clientX - rc.left + 14, rc.width - 200) + 'px', top: (e.clientY - rc.top + 14) + 'px' });
+    if (!hit) { hoverOff(); $('osd').style.cursor = ''; return; }
     $('osd').style.cursor = 'pointer';
-    if (!same) { hov = hit; drawOutline(); } });
+    if (!same) { hov = hit; drawOutline(); hlTree(hit.i); t.hidden = true; }
+    if (!t.hidden) { placeTip(t, ex, ey); return; }                            // shown: it follows the pointer while you stay on it
+    if (same && tipAt && Math.hypot(ex - tipAt.x, ey - tipAt.y) <= 3) return;   // resting: let the timer run
+    tipAt = { x: ex, y: ey }; clearTimeout(tipT);
+    const show = () => { if (!hov || hov.i !== hit.i) return; t.innerHTML = `<span class="dot"></span>${esc(R[hit.i].label || R[hit.i].id)}`;
+      t.style.setProperty('--tc', scol(hit.i)); t.hidden = false; placeTip(t, tipAt.x, tipAt.y); };
+    const d = tipDelay(); if (d <= 0) show(); else tipT = setTimeout(show, d * 1000); });
 }
 let mergeFrom = null;
 // Merge two shapes of one structure into one outline (Caleb, Dec 17, 2026): both are painted onto a grid, a small gap
@@ -1196,21 +1671,24 @@ function mergeShapes(i, a, b){
   selEx = lo; markersOn.add(r.id); saveVis(); markDirty(); refreshAll(); update(); renderPage();
   setSt(`Merged two pieces of "${r.label}" into one shape. If the join is not right, click it and use Retrace this.`);
 }
+let slideClickT = 0;
+// double-click a structure on the slide (students): open its write-up, outlined, without moving the slide
+function openFromSlide(h){ clearTimeout(slideClickT); const r = R[h.i]; markersOn.add(r.id); saveVis(); sel = h.i; selEx = h.j >= 0 ? h.j : 0; detailOpen = true; page = 0;
+  $('viewSel').value = h.i; renderPage(); update(); hlTree(h.i); }
 function closeRchip(){ const c = document.getElementById('rchip'); if (c) c.remove(); }
 function retraceClick(e){
   if (!e.quick || tracing || stroke || (editMode && tool !== 'select') || !W) return;
   const q = osd.viewport.viewerElementToImageCoordinates(e.position), hit = hitShape(q.x / W, q.y / H);
   closeRchip();
-  if (!editMode) { pin = hit; hov = null; hideTip();            // students and staff: open what was clicked, no zoom jump
-    if (!hit) { drawOutline(); return; }
-    if (sel !== hit.i) { sel = hit.i; detailOpen = true; page = 0; } selEx = hit.j >= 0 ? hit.j : 0;
-    $('viewSel').value = hit.i; renderPage(); drawOutline();
-    const row = document.querySelector(`#pageBody [data-row="${hit.i}"]`); if (row) row.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+  // students and staff (Thirth, Dec 17, 2026): a click switches that structure's outline on or off (no label, no write-up);
+  // a double-click opens its write-up. The click waits a beat so the two clicks of a double-click do not also toggle it.
+  if (!editMode) { pin = null; hoverOff(); clearTimeout(slideClickT);
+    if (hit) { const h = hit; slideClickT = setTimeout(() => { const id = R[h.i].id; markersOn.has(id) ? markersOn.delete(id) : markersOn.add(id); saveVis(); update(); renderPage(); }, 280); } }
   if (mergeFrom && editMode) { const m = mergeFrom; mergeFrom = null;
     if (hit && hit.i === m.i && hit.j >= 0 && hit.j !== m.j) { mergeShapes(m.i, m.j, hit.j); return; }
     setSt(hit && hit.i !== m.i ? 'Merge cancelled: that shape belongs to a different structure.' : 'Merge cancelled.'); }
   if (!hit) return;
-  const staff = !!window.AtlasEdit;
+  const staff = !!window.AtlasEdit && !Atlas.asStudent;
   if ((!editMode && !staff) || hit.j < 0) return;       // the staff chip is for real shapes, not hidden cell tags
   const r = R[hit.i], ex = exs(r)[hit.j];
   if (editMode) { if (sel !== hit.i || selEx !== hit.j) { if (hit.i !== sel) { commitForm(); detailOpen = true; }

@@ -21,6 +21,7 @@
   "regions": [
     {
       "id": "red-blood-cell",
+      "group": "Red cells",
       "label": "Red blood cell",
       "box": [0.87832, 0.10764, 0.00695, 0.00695],
       "outline": [
@@ -12371,6 +12372,7 @@
     },
     {
       "id": "reticulocyte",
+      "group": "Red cells",
       "label": "Reticulocyte",
       "box": [0.36864, 0.40057, 0.00739, 0.00739],
       "outline": [
@@ -12579,6 +12581,7 @@
     },
     {
       "id": "platelet",
+      "group": "Platelets",
       "label": "Platelet",
       "box": [0.79515, 0.14343, 0.00261, 0.00261],
       "outline": [
@@ -13298,6 +13301,7 @@
     },
     {
       "id": "neutrophil",
+      "group": "Granulocytes",
       "label": "Neutrophil",
       "box": [0.38421, 0.11984, 0.0113, 0.0113],
       "outline": [
@@ -13905,6 +13909,7 @@
     },
     {
       "id": "band-neutrophil",
+      "group": "Granulocytes",
       "label": "Band neutrophil",
       "box": [0.35996, 0.36628, 0.0113, 0.0113],
       "outline": [
@@ -14226,6 +14231,7 @@
     },
     {
       "id": "eosinophil",
+      "group": "Granulocytes",
       "label": "Eosinophil",
       "box": [0.35741, 0.59764, 0.01217, 0.01217],
       "outline": [
@@ -14634,6 +14640,7 @@
     },
     {
       "id": "basophil",
+      "group": "Granulocytes",
       "label": "Basophil",
       "box": [0.116, 0.12507, 0.01043, 0.01043],
       "outline": [
@@ -15042,6 +15049,7 @@
     },
     {
       "id": "lymphocyte",
+      "group": "Agranulocytes",
       "label": "Lymphocyte",
       "box": [0.8705, 0.11855, 0.00782, 0.00782],
       "outline": [
@@ -15450,6 +15458,7 @@
     },
     {
       "id": "large-granular-lymphocyte",
+      "parent": "lymphocyte",
       "label": "Large granular lymphocyte",
       "box": [0.87302, 0.36474, 0.01217, 0.01217],
       "outline": [
@@ -15858,6 +15867,7 @@
     },
     {
       "id": "monocyte",
+      "group": "Agranulocytes",
       "label": "Monocyte",
       "box": [0.14727, 0.3546, 0.01478, 0.01478],
       "outline": [
