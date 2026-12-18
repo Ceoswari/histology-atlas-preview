@@ -765,12 +765,21 @@ function detailHTML(r){
   const up = R.find(p => p.id === r.parent), n = exs(r).length;
   const nav = n > 1 ? `<div class="exnav"><button data-ex="-1" title="Previous example on this slide (Shift+V)">&lsaquo;</button><span>Example ${selEx+1} of ${n}</span><button data-ex="1" title="Next example on this slide (V)">&rsaquo;</button></div>` : '';
   if (editMode) return nav + editFormHTML(r);
-  return nav + (window.Nested ? Nested.upHTML(r) : '') + pathHTML(r) + `<dl class="detail"><dt>Part of</dt><dd>${text(r.part_of, up ? up.label + ' (from the nesting). Write-up goes here.' : 'Write-up goes here.')}</dd>
+  return nav + (window.Nested ? Nested.upHTML(r) : '') + pathHTML(r) + subHTML(r) + `<dl class="detail"><dt>Part of</dt><dd>${text(r.part_of, up ? up.label + ' (from the nesting). Write-up goes here.' : 'Write-up goes here.')}</dd>
     <dt>How to recognize it</dt><dd>${text(r.identify, 'Write-up goes here.')}</dd>
     <dt>What it does</dt><dd>${text(r.function, 'Write-up goes here.')}</dd>
     ${osd && spotSize(exs(r)[selEx]) ? `<dt>Size on this slide</dt><dd>${spotSize(exs(r)[selEx])}</dd>` : ''}
     ${r.lookalikes && r.lookalikes.length ? `<dt>Looks like</dt><dd>${r.lookalikes.join(', ')}</dd>` : ''}</dl>` + moreHTML(r);
 }
+// Dr. Maykovich, Dec 17, 2026: structures as sub-options. An open structure lists what sits inside it (its children in
+// the nesting) as buttons; each opens that part, the copy inside the one you are on (Nested.spotFor).
+function subHTML(r){
+  const K = R.map((x, k) => k).filter(k => R[k].parent === r.id && exs(R[k]).length);
+  return K.length ? `<div class="subopts"><span>Inside it:</span>${K.map(k => `<button class="btn" data-subopt="${k}">${esc(R[k].label)}</button>`).join('')}</div>` : '';
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-subopt]'); if (!b) return;
+  e.stopPropagation(); const k = +b.dataset.subopt; pick(k, window.Nested ? Nested.spotFor(k) : 0); });
+document.head.insertAdjacentHTML('beforeend', '<style>.subopts{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 4px;font-size:13px}.subopts>span{color:#555;font-weight:600}.subopts .btn{font-size:12.5px;padding:3px 10px;margin:0;min-height:28px}</style>');
 // Dr. Maykovich, Dec 8, 2026: a longer textbook-style description behind a click, and pathology pointed out with its reason
 const isPath = r => r && r.kind === 'pathology';
 function pathHTML(r){ return isPath(r) ? `<div class="pathbox"><b class="pt">PATHOLOGY</b>This is pathology because ${r.pathology_because ? esc(r.pathology_because).replace(/^this is pathology because\s*/i, '') : '<span class="empty">reason goes here</span>'}</div>` : ''; }
@@ -1617,11 +1626,19 @@ document.addEventListener('keydown', e => { if (editMode && (e.metaKey || e.ctrl
 // Caleb, Dec 17, 2026: every structure is findable by pointing, shown or not, plus hidden cell tags (region.instances:
 // shapes with no label, e.g. every red cell on a smear, so the slide knows what each cell is)
 function polyArea(rings){ return Math.abs(rings.reduce((t, P) => t + P.reduce((s, p, k) => { const q = P[(k + 1) % P.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0) / 2, 0)); }
+// Dr. Maykovich, Dec 17, 2026: a structure with inside_only: true (spleen cords and sinusoids) answers the pointer only once
+// its parent (or a structure above it) is open, so the red pulp is clicked first and its parts after. Editors always reach it.
+function innerLocked(i){
+  if (editMode || !R[i] || !R[i].inside_only || i === sel) return false;
+  if (sel == null || !window.Nested) return true;
+  const up = Nested.ancestors(i), open = [sel, ...Nested.ancestors(sel)];
+  return !up.some(k => open.includes(k));
+}
 function hitShape(fx, fy, any = true){
   let best = null;
   const inPoly = (P, x, y) => { let c = false; for (let a = 0, b = P.length - 1; a < P.length; b = a++) {
     const [xa, ya] = P[a], [xb, yb] = P[b]; if ((ya > y) !== (yb > y) && x < (xb - xa) * (y - ya) / (yb - ya) + xa) c = !c; } return c; };
-  R.forEach((r, i) => { if (!any && !markersOn.has(r.id) && i !== sel) return;
+  R.forEach((r, i) => { if (!any && !markersOn.has(r.id) && i !== sel) return; if (innerLocked(i)) return;
     const test = (ex, j) => { if (!ex || !ex.box) return; const [x, y, w, h] = ex.box, pad = Math.max(w, h) * 0.04;
       let hit = false;
       if (ex.outline && ex.outline.length && ex.marker !== 'line') hit = ex.outline.filter(P => P.length > 2 && inPoly(P, fx, fy)).length % 2 === 1;   // even-odd, like the drawing: a ring's hole is not inside
