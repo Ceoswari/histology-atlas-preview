@@ -7,7 +7,7 @@
       "y": 70,
       "label": "Lymph nodes (neck)",
       "organ": "Cervical lymph nodes",
-      "slide": "heme-lymph-node-normal"
+      "slide": "heme-lymph-node-aperio39"
     },
     {
       "id": "axilla",
@@ -15,7 +15,7 @@
       "y": 98,
       "label": "Lymph nodes (armpit)",
       "organ": "Axillary lymph nodes",
-      "slide": "heme-lymph-node-normal"
+      "slide": "heme-lymph-node-aperio39"
     },
     {
       "id": "spleen",
@@ -23,7 +23,7 @@
       "y": 150,
       "label": "Spleen",
       "organ": "Spleen, upper left abdomen",
-      "slide": "heme-spleen-normal"
+      "slide": "heme-spleen-aperio169"
     },
     {
       "id": "pelvis",

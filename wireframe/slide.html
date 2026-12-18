@@ -27,7 +27,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@melloware/coloris@0.26.0/dist/umd/coloris.min.js"></script>
 <style>
   /* Layout follows histologyguide.com's viewer (research/reference-sites.md). Data comes from the slide file:
-     open slide.html?slide=<slide-id> (default heme-spleen-normal). Serve the repo root, not wireframe/. */
+     open slide.html?slide=<slide-id> (default heme-spleen-aperio169). Serve the repo root, not wireframe/. */
   body{overflow:hidden;height:100vh;display:flex;flex-direction:column}
   .chrome-min .topbar,.chrome-min .slidehead{display:none}
   .resizing,.resizing *{cursor:col-resize!important;user-select:none}
@@ -548,7 +548,7 @@
 
 <script>
 const $ = id => document.getElementById(id);
-const SID = new URLSearchParams(location.search).get('slide') || 'heme-spleen-normal';
+const SID = new URLSearchParams(location.search).get('slide') || 'heme-spleen-aperio169';
 const HASH0 = location.hash;   // the link's #s= / #e= / #d=, read before the viewer starts rewriting the hash
 // database mode: marks for staff-edit.js (Edit pencils on the slide and each structure); students never see them
 const STAFF_MARKS = Atlas.backend === 'supabase' && !Atlas.asStudent;
