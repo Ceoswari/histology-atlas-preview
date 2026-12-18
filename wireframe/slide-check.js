@@ -169,7 +169,7 @@ window.CHECK = (() => {
       <div class="look"><b>Please find one.</b> Claude could not find a clear example of ${E(r.label.toLowerCase())} on this slide, or could not see its border well enough to draw it. If you can find one, draw around it; that example is what the model learns from.
         <div style="margin-top:6px"><b>Look for:</b> ${r.identify ? E(r.identify) : '<i>No description written yet.</i>'}</div></div>
       ${c.verdict ? `<p class="note">Answered before: <b>${VERD[c.verdict] || c.verdict}</b>${c.by ? ' by ' + E(c.by) : ''}. Answering again replaces it.</p>` : ''}
-      <div class="fixtools"><button class="btn" data-t="add">Draw around one</button><button class="btn" data-t="addline">Draw it as a line</button></div>
+      <div class="fixtools"><button class="btn" data-t="add">Draw around one</button><button class="btn" data-t="paint">Paint it</button><button class="btn" data-t="addline">Draw it as a line</button></div>
       <p class="note" style="margin:0 0 8px">Pan and zoom to find it first. Then drag around it like a marker and let go (a line stays open; double-click to finish).</p>
       <label><b>A note, if it helps</b> (optional)<textarea data-note>${E(noteDraft != null ? noteDraft : '')}</textarea></label>
       ${C.msg ? `<div class="msg ${C.msg.startsWith('!') ? 'err' : 'ok'}">${E(C.msg.replace(/^!/, ''))}</div>` : ''}
@@ -180,7 +180,7 @@ window.CHECK = (() => {
     return `<div class="fixbox"><b>What is wrong?</b> (tick all that fit)
       ${ISSUES.map(([k, t]) => `<label class="iss"><input type="checkbox" data-iss="${k}" ${C.issues.has(k) ? 'checked' : ''}>${t}</label>`).join('')}
       <div style="margin-top:8px"><b>Fix it yourself, if you can.</b> This is the most useful answer for training: the model learns from your line.</div>
-      <div class="fixtools"><button class="btn" data-t="fixpart">Fix part of it</button><button class="btn" data-t="redo">Redraw the outline</button><button class="btn" data-t="line">Draw it as a line instead</button><button class="btn" data-t="add">Mark a clearer example</button></div>
+      <div class="fixtools"><button class="btn" data-t="fixpart">Fix part of it</button><button class="btn" data-t="paint">Paint it</button><button class="btn" data-t="redo">Redraw the outline</button><button class="btn" data-t="line">Draw it as a line instead</button><button class="btn" data-t="add">Mark a clearer example</button></div>
       <p class="note" style="margin:0 0 6px">Drag around the structure like a marker and let go. A line (for a thin layer or membrane) stays open; double-click to finish it.${C.redrawn ? ' <b>Your drawing is in.</b>' : ''}</p>
       <label><b>Or tell us in words</b>${r.check && r.check.note ? '' : ' (for example: "this is the mantle zone, the paracortex is lower left")'}
         <textarea data-note>${E(noteDraft != null ? noteDraft : r.check && r.check.verdict === 'fix' ? r.check.note : '')}</textarea></label>
@@ -227,6 +227,7 @@ window.CHECK = (() => {
       u.searchParams.set('details', clean(t ? t.value : '')); a.href = u.toString(); });
     b.querySelectorAll('[data-t]').forEach(x => x.onclick = () => { keepNote(b); const t = x.dataset.t;
       if (t === 'fixpart') { fixPart(); C.msg = 'Erase the wrong part, then draw from one gold end to the other.'; render(); return; }
+      if (t === 'paint') { paintPart(); C.msg = 'Paint over the structure. Everything painted becomes its outline.'; render(); return; }
       if (t === 'redo') startTrace(false, false); else if (t === 'line') startTrace(false, true); else startTrace(true, t === 'addline');
       C.msg = /line/.test(t) ? 'Draw the line on the slide now.' : 'Draw on the slide now.'; render(); });
     b.querySelectorAll('[data-save]').forEach(x => x.onclick = () => save('fix'));

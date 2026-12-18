@@ -93,7 +93,8 @@ Admin.review = (() => {
     const before = S && answered(x.r) ? `<p class="rv-before">Answered before: <b>${esc(VERD[x.r.check.verdict] || x.r.check.verdict)}</b>${x.r.check.by ? ' by ' + esc(x.r.check.by) : ''}. Answering again replaces it.</p>` : '';
     $('rvLook').innerHTML = (x.r.identify ? `<b>Look for:</b> ${esc(x.r.identify)}` : '') + before;
     // which buttons: Claude's outline, a placed structure, or a structure with nothing placed
-    $('bYes').hidden = empty; $('bFix').hidden = empty; $('bUnsure').hidden = !S || empty; $('bAbsent').hidden = !empty;
+    $('bYes').hidden = empty; $('bFix').hidden = empty;
+    $('bPaint').innerHTML = `<i data-lucide="paintbrush"></i>${empty ? 'Paint it' : 'Paint it instead'} <kbd>P</kbd>`; $('bUnsure').hidden = !S || empty; $('bAbsent').hidden = !empty;
     $('bRedraw').innerHTML = `<i data-lucide="pen-line"></i>${empty ? 'Draw it' : 'Redraw it'} <kbd>R</kbd>`;
     $('bNo').innerHTML = `<i data-lucide="x"></i>${S ? 'It is wrong' : 'Wrong, remove it'} <kbd>N</kbd>`; $('bNo').hidden = empty;
     if (window.lucide) lucide.createIcons();
@@ -184,12 +185,24 @@ Admin.review = (() => {
       onCancel: () => { $('decide').hidden = false; $('ink').style.visibility = ''; } });
     $('ink').style.visibility = 'hidden';
   }
+  // Paint (P): paint over the structure; whatever is painted becomes its outline (wireframe/paint-tool.js). Saved like Redraw.
+  function startPaint(){
+    const x = cur(); if (!x || !osd || busy || !window.PaintTool) return; stopDraw(true);
+    if (window.OutlineFix && OutlineFix.active()) OutlineFix.cancel();
+    $('decide').hidden = true; st('');
+    PaintTool.start({ osd, W, H, rings: x.d ? shapePts(x.d) : [], label: x.r.label || x.r.id,
+      onSave: rings => { $('decide').hidden = false; $('ink').style.visibility = '';
+        if (!rings.length) { st('Nothing was painted, so nothing changed.', 'err'); return; } decide('redraw', rings); },
+      onCancel: () => { $('decide').hidden = false; $('ink').style.visibility = ''; } });
+    $('ink').style.visibility = 'hidden';
+  }
   function skip(){ if (queue.length < 2) { st('This is the last one left.'); return; } pos = (pos + 1) % queue.length; st(''); show(); }
   // Caleb, Dec 18, 2026: move freely between outlines (Previous / Next, or pick one from the list); a half-drawn
   // outline or a fix in progress is dropped when you move
   function go(k){
     if (!queue.length || busy) return;
     if (window.OutlineFix && OutlineFix.active()) OutlineFix.cancel();
+    if (window.PaintTool && PaintTool.active()) PaintTool.cancel();
     pos = (k + queue.length) % queue.length; st(''); show();
   }
   function nav(){
@@ -236,7 +249,8 @@ Admin.review = (() => {
     const k = e.key.toLowerCase();
     if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { if (drawing) stopDraw(); go(pos + (e.key === 'ArrowRight' ? 1 : -1)); return; }
     if (drawing) { if (k === 'enter' && !$('dDone').disabled) decide('redraw'); else if (k === 'escape') stopDraw(); return; }
-    if (window.OutlineFix && OutlineFix.active()) return;
+    if ((window.OutlineFix && OutlineFix.active()) || (window.PaintTool && PaintTool.active())) return;
+    if (k === 'p') { startPaint(); return; }
     if (k === 'f') { if (cur() && cur().d) startFix(); return; }
     const x = cur(), empty = x && x.kind === 'struct' && !x.d;
     if (k === 'y' && !empty) decide('yes'); else if (k === 'n') decide(empty ? 'absent' : 'no'); else if (k === 'u' && x && x.kind === 'struct' && !empty) decide('unsure'); else if (k === 'r') startDraw(); else if (k === 's') skip();
@@ -265,7 +279,7 @@ Admin.review = (() => {
     if (wantDraft) { const k = queue.findIndex(q => q.kind === 'draft' && q.d.id === wantDraft); if (k >= 0) pos = k; else st('That outline was already checked. Here is the next one.'); wantDraft = ''; }
     else if (wantRegion) pos = 0;
     $('bYes').onclick = () => decide('yes'); $('bNo').onclick = () => decide('no'); $('bSkip').onclick = skip; $('bRedraw').onclick = startDraw;
-    $('bUnsure').onclick = () => decide('unsure'); $('bAbsent').onclick = () => decide('absent'); $('bFix').onclick = startFix;
+    $('bUnsure').onclick = () => decide('unsure'); $('bAbsent').onclick = () => decide('absent'); $('bFix').onclick = startFix; $('bPaint').onclick = startPaint;
     $('dDone').onclick = () => decide('redraw'); $('dCancel').onclick = () => stopDraw();
     $('dUndo').onclick = () => { strokes.pop(); $('dUndo').disabled = !strokes.length; $('dDone').disabled = strokes.flat().length < 3; draw(); };
     $('noteSave').onclick = saveNote;
