@@ -4,12 +4,12 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Check outlines, Histology Atlas</title>
 <link rel="stylesheet" href="../wireframe/atlas-ui.css"><link rel="stylesheet" href="admin.css?v=146">
-<link rel="stylesheet" href="review.css?v=146">
+<link rel="stylesheet" href="review.css?v=176">
 <script>window.ATLAS_FORCE_BACKEND = 'supabase';</script>
 <script src="../wireframe/atlas-config.js"></script><script src="../wireframe/atlas-data.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/openseadragon@4.1.0/build/openseadragon/openseadragon.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lucide@1.87.0/dist/umd/lucide.min.js"></script>
-<script src="admin.js?v=175"></script><script src="../wireframe/outline-fix.js?v=169"></script><script src="review.js?v=175"></script>
+<script src="admin.js?v=175"></script><script src="../wireframe/outline-fix.js?v=169"></script><script src="review.js?v=176"></script>
 </head>
 <!-- Task mode (Caleb, Dec 17, 2026): one AI outline at a time, only what is needed to decide it. No side menu,
      no dialogs, no model or confidence detail. The full editor stays one link away for anything else. -->
@@ -23,6 +23,12 @@
   <div class="rv-view"><div id="osd"></div><svg id="ink" aria-hidden="true"></svg>
     <div class="rv-hint" id="rvHint" hidden></div></div>
   <section class="rv-panel" aria-live="polite">
+    <div class="rv-nav" id="rvNav" hidden>
+      <button class="btn sm" id="rvPrev" title="Previous (left arrow)"><i data-lucide="chevron-left"></i>Previous</button>
+      <span id="rvPos"></span>
+      <button class="btn sm" id="rvNextOne" title="Next (right arrow)">Next<i data-lucide="chevron-right"></i></button>
+      <label class="rv-pick">Go to <select id="rvPick"></select></label>
+    </div>
     <div class="rv-ask"><span class="eyebrow" id="rvAsk">Is this outline right?</span>
       <h1 id="rvName"></h1><p class="rv-look" id="rvLook"></p></div>
     <div class="rv-btns" id="decide">

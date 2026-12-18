@@ -35,3 +35,9 @@ body.rv .top, body.rv .side, body.rv #top, body.rv #side { display: none !import
 
 .rv-before { margin: 8px 0 0; font-size: 13px; opacity: .8; }
 .rv-done .btn { margin-top: 6px; }
+
+.rv-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-bottom: 14px; border-bottom: 1px solid var(--line, #ddd); }
+.rv-nav[hidden] { display: none; }
+.rv-nav #rvPos { font-size: 14px; min-width: 52px; text-align: center; }
+.rv-pick { flex-basis: 100%; display: flex; gap: 8px; align-items: center; font-size: 13px; }
+.rv-pick select { flex: 1; min-width: 0; font: inherit; }

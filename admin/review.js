@@ -83,6 +83,7 @@ Admin.review = (() => {
   function show(){
     stopDraw(true);
     const x = cur(), S = x && x.kind === 'struct', empty = S && !x.d;
+    nav();
     $('rvCount').textContent = queue.length ? `${queue.length} left to check on this slide${others ? `, ${others} on other slides` : ''}` : '';
     $('rvDone').hidden = !!x; $('decide').hidden = !x; document.querySelector('.rv-ask').hidden = !x; $('noteBox').hidden = !x;
     $('rvFull').href = fullUrl(x);
@@ -184,6 +185,19 @@ Admin.review = (() => {
     $('ink').style.visibility = 'hidden';
   }
   function skip(){ if (queue.length < 2) { st('This is the last one left.'); return; } pos = (pos + 1) % queue.length; st(''); show(); }
+  // Caleb, Dec 18, 2026: move freely between outlines (Previous / Next, or pick one from the list); a half-drawn
+  // outline or a fix in progress is dropped when you move
+  function go(k){
+    if (!queue.length || busy) return;
+    if (window.OutlineFix && OutlineFix.active()) OutlineFix.cancel();
+    pos = (k + queue.length) % queue.length; st(''); show();
+  }
+  function nav(){
+    const n = queue.length; $('rvNav').hidden = n < 2;
+    $('rvPos').textContent = n ? `${pos + 1} of ${n}` : '';
+    const lbl = q => `${q.r.label || q.r.id}${q.kind === 'draft' ? " (Claude's outline)" : !q.d ? ' (not drawn yet)' : ''}`;
+    $('rvPick').innerHTML = queue.map((q, i) => `<option value="${i}"${i === pos ? ' selected' : ''}>${i + 1}. ${esc(lbl(q))}</option>`).join('');
+  }
 
   // ---- redraw ----
   function hint(t){ const h = $('rvHint'); h.hidden = !t; h.textContent = t || ''; }
@@ -216,10 +230,11 @@ Admin.review = (() => {
   const setSpace = on => { if (!drawing || space === on) return; space = on; document.querySelector('.rv-view').classList.toggle('pan', on); osd.setMouseNavEnabled(on); };
 
   function keys(e){
-    if (e.target.closest('textarea, input')) return;
+    if (e.target.closest('textarea, input, select')) return;
     if (e.code === 'Space') { if (drawing) { e.preventDefault(); setSpace(e.type === 'keydown'); } return; }
     if (e.type !== 'keydown' || e.metaKey || e.ctrlKey || e.altKey) return;
     const k = e.key.toLowerCase();
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { if (drawing) stopDraw(); go(pos + (e.key === 'ArrowRight' ? 1 : -1)); return; }
     if (drawing) { if (k === 'enter' && !$('dDone').disabled) decide('redraw'); else if (k === 'escape') stopDraw(); return; }
     if (window.OutlineFix && OutlineFix.active()) return;
     if (k === 'f') { if (cur() && cur().d) startFix(); return; }
@@ -254,6 +269,7 @@ Admin.review = (() => {
     $('dDone').onclick = () => decide('redraw'); $('dCancel').onclick = () => stopDraw();
     $('dUndo').onclick = () => { strokes.pop(); $('dUndo').disabled = !strokes.length; $('dDone').disabled = strokes.flat().length < 3; draw(); };
     $('noteSave').onclick = saveNote;
+    $('rvPrev').onclick = () => go(pos - 1); $('rvNextOne').onclick = () => go(pos + 1); $('rvPick').onchange = e => go(+e.target.value);
     document.addEventListener('keydown', keys); document.addEventListener('keyup', keys);
     const img = doc.image || {};
     if (!img.file) { st('This slide has no image yet.', 'err'); show(); return; }
