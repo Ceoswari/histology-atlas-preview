@@ -51,7 +51,7 @@ window.Tasks = (() => {
     if (isOutlineTask(t)) return `review.html?slide=${s}&need=1`;   // outline checks open the minimal task screen
     switch (t.link_kind) {
       case 'slide': return `slide.html?id=${s}`;
-      case 'structure': return `slide.html?id=${s}&tab=structures&region=${E(t.link_region || '')}`;
+      case 'structure': return `review.html?slide=${s}&region=${E(t.link_region || '')}`;   // the same one-at-a-time check screen (Dec 18)
       case 'module': return `module-edit.html?id=${E(t.link_module || '')}${t.link_step ? '&step=' + t.link_step : ''}`;
       case 'quiz_item': return `quizzes.html?slide=${s}&item=${t.link_item}`;
       case 'ai_draft': return `review.html?slide=${s}&draft=${E(t.link_shape || '')}`;
@@ -90,6 +90,13 @@ window.Tasks = (() => {
       out[t.id] = { done, total: done + left, left };
     });
     return out;
+  }
+  // Caleb, Dec 18, 2026: a finished task leaves the list. An outline-check task with every outline decided is marked done
+  // (atlas_set_task_status, so it keeps its history) the next time anyone who may change it opens the dashboard or Tasks.
+  async function autoClose(c, profile, tasks, prog){
+    const fin = (tasks || []).filter(t => t.status !== 'done' && prog[t.id] && prog[t.id].total && !prog[t.id].left && canStatus(profile, t));
+    for (const t of fin) { try { await setStatus(c, t.id, 'done'); t.status = 'done'; } catch (e) { /* stays open; nothing lost */ } }
+    return fin.length;
   }
   // "30 of 103 checked" with a thin bar (always the words too, never the bar alone)
   const bar = p => !p || !p.total ? '' : `<span class="tprog${p.left ? '' : ' all'}" title="${p.left ? plural(p.left, 'outline') + ' left' : 'All checked'}">
@@ -192,7 +199,9 @@ window.Tasks = (() => {
     let mine = [];
     try { await people(c); mine = (ok(await c.rpc('atlas_my_tasks', { p_today: todayIso() })) || []).filter(t => t.status !== 'done').sort(mineOrder); }
     catch (e) { el.classList.add('hidden'); return; }   // before the #86 migration: no card
-    const late = mine.filter(overdue).length, next = mine.slice(0, 3), prog = await progress(c, next);
+    const prog0 = await progress(c, mine);
+    if (await autoClose(c, profile, mine, prog0)) mine = mine.filter(t => t.status !== 'done');
+    const late = mine.filter(overdue).length, next = mine.slice(0, 3), prog = prog0;
     el.classList.remove('hidden'); el.classList.toggle('has-late', late > 0);
     el.innerHTML = `<div class="cardhead"><span class="itile" aria-hidden="true"><i data-lucide="list-todo"></i></span><h3>Your tasks</h3>
         <span class="note">${mine.length ? `${plural(mine.length, 'open task')}${late ? `, <b class="late">${late} overdue</b>` : ''}` : 'Nothing assigned to you right now.'}</span>
@@ -204,6 +213,6 @@ window.Tasks = (() => {
   }
 
   return { STATUS, ORDER, PRIORITY, KIND, ICON, clean, todayIso, addDays, daysLeft, overdue, dueText, dueClass, dayName, mineOrder, plural, people, name, initials,
-    nameOfP, url, linkWord, linkBtn, chip, prio, due, setStatus, canStatus, quickActs, button, create, dash, toHtml, LINK_KEYS, progress, bar, isOutlineTask,
+    nameOfP, url, linkWord, linkBtn, chip, prio, due, setStatus, canStatus, quickActs, button, create, dash, toHtml, LINK_KEYS, progress, bar, isOutlineTask, autoClose,
     get list(){ return PEOPLE || []; } };
 })();

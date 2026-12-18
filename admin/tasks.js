@@ -143,6 +143,7 @@ Admin.tasks = (() => {
     all = (rows || []).map(t => Object.assign(t, { sort: +t.sort || 0 }));
     ncom = {}; coms.forEach(c => { ncom[c.task_id] = (ncom[c.task_id] || 0) + 1; });
     prog = await T.progress(G.c, all.filter(t => t.status !== 'done'));
+    if (await T.autoClose(G.c, G.profile, all, prog)) Admin.taskBadge(G.c);   // finished check tasks close themselves (Dec 18)
     render();
     if (openId) { const t = all.find(x => x.id === openId); if (t) paint(t); else closeDrawer(true); }
   }

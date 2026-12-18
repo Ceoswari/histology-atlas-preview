@@ -32,3 +32,6 @@ body.rv .top, body.rv .side, body.rv #top, body.rv #side { display: none !import
 .rv-status.ok { color: #1a5fb4; }
 .rv-done[hidden] { display: none; }
 .rv-done p { margin: 6px 0 12px; }
+
+.rv-before { margin: 8px 0 0; font-size: 13px; opacity: .8; }
+.rv-done .btn { margin-top: 6px; }

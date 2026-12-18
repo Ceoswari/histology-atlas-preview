@@ -468,6 +468,22 @@ window.Admin = (() => {
     return `${KINDS[k] || k}: ${what || r.ref || ''}`;
   }
   const REV_COLS = 'id, kind, ref, slide_id, by, at, note, t:doc->>title, num:doc->>number, dt:doc->data->>title, dl:doc->data->>label';
+  // ---- what a faculty member still has to check, per slide (Caleb, Dec 18, 2026: one list, one screen) ----
+  // Two kinds, shown the same way in admin/review.html: AI outlines not yet decided (shape status ai_draft) and placed
+  // structures nobody has answered (region check). A slide joins the structure check once any structure on it is placed,
+  // unless it is set aside (extra.faculty_check === false); then every structure on it is asked, placed or not.
+  function checkCount(s){
+    const R = s.regions || [], shapes = r => r.shapes || [];
+    const drafts = R.reduce((n, r) => n + shapes(r).filter(x => x.status === 'ai_draft').length, 0);
+    const joins = !(s.extra && s.extra.faculty_check === false) && R.some(r => shapes(r).some(x => x.status === 'accepted'));
+    const structs = joins ? R.filter(r => !(r.extra && r.extra.check && r.extra.check.verdict)).length : 0;
+    return { drafts, structs, n: drafts + structs };
+  }
+  async function checkList(c){
+    const slides = ok(await c.from('atlas_slides').select('id, title, extra, regions:atlas_regions(key, extra, shapes:atlas_shapes(status))').order('id')) || [];
+    return slides.map(s => Object.assign({ id: s.id, title: s.title }, checkCount(s))).filter(x => x.n)
+      .sort((a, b) => (b.id.includes('aperio') - a.id.includes('aperio')) || a.id.localeCompare(b.id));
+  }
   async function loadRevs(c, { slide = null, limit = 25 } = {}){
     const q = cols => { let x = c.from('atlas_revisions').select(cols); if (slide) x = x.eq('slide_id', slide); return x.order('at', { ascending: false }).limit(limit); };
     return q(REV_COLS).then(r => r.error ? q('id, slide_id, by, at, note') : r).then(ok);   // ref needs the phase 3 migration
@@ -510,5 +526,5 @@ window.Admin = (() => {
 
   return { $, esc, icons, when, ok, say, ROLES, STATUSES, STATUS_WORD, ROLE_WORD, chip, statusSelect, visSwitch, thumb, color, swatch, mini, tissue, PAL,
     systemColor, header, nav, frame, showsOn, setSystem, setBasics, stu, login, password, gate, canEdit, editKit, readOnly, inline, ROLE_NOTE, draftBadge, taskBadge, today,
-    stripDrafts, slideVisible, slideStatus, loadNames, who, revName, loadRevs, renderRevs, dialog };
+    stripDrafts, slideVisible, slideStatus, loadNames, who, revName, loadRevs, renderRevs, dialog, checkCount, checkList };
 })();

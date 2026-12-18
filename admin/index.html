@@ -8,7 +8,7 @@
 <script src="../wireframe/atlas-config.js"></script><script src="../wireframe/atlas-data.js"></script>
 <!-- Lucide icons (ISC) -->
 <script src="https://cdn.jsdelivr.net/npm/lucide@1.87.0/dist/umd/lucide.min.js"></script>
-<script src="admin.js"></script><script src="tasks-core.js?v=142"></script><script src="home.js"></script>
+<script src="admin.js?v=175"></script><script src="tasks-core.js?v=175"></script><script src="home.js?v=175"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -17,23 +17,17 @@
 <aside class="side" id="side"></aside>
 <main id="main">
   <nav class="crumbs" aria-label="Breadcrumb"><span aria-current="page">Home</span></nav>
-  <div class="titlerow"><div><h1>Dashboard</h1><p class="lede">What needs a person in the atlas right now, and what changed lately.</p></div>
+  <div class="titlerow"><div><h1>Dashboard</h1><p class="lede">What is waiting for you, and what changed lately.</p></div>
     <div class="acts"><a class="btn primary" href="slides.html"><i data-lucide="layers"></i>Open the slide library</a></div></div>
   <div class="msg" id="msg"></div>
   <div id="dash" class="hidden">
     <section class="card flush taskcard hidden" data-sec="tasks" id="myTasks" aria-label="Your tasks"></section>
-    <h2 class="sec" style="margin-top:0">Needs your attention</h2>
+    <h2 class="sec" style="margin-top:0">For you to do</h2>
     <div class="attn" id="attn"></div>
-    <div class="homecols">
-      <section class="card flush" style="margin-top:20px">
-        <div class="cardhead"><h3>Recent changes</h3><span class="note">Every save keeps a version you can open or put back.</span></div>
-        <ul class="revs" id="revs"><li class="empty">Loading...</li></ul>
-      </section>
-      <aside style="margin-top:20px">
-        <section class="card"><h3>Your recent edits</h3><ul class="mine" id="mine"><li class="empty">Loading...</li></ul></section>
-        <section class="card"><h3>Systems</h3><ul class="mine" id="sysList"><li class="empty">Loading...</li></ul></section>
-      </aside>
-    </div>
+    <section class="card flush" style="margin-top:20px">
+      <div class="cardhead"><h3>Recent changes</h3><span class="note">The last few saves. Each one can be opened or put back.</span></div>
+      <ul class="revs" id="revs"><li class="empty">Loading...</li></ul>
+    </section>
   </div>
 </main>
 </div>

@@ -4,33 +4,22 @@ Admin.home = (() => {
   const { $, esc, icons, when, ok, say } = Admin;
   let G = null;
   const isEditor = () => G && Admin.canEdit(G.profile);
-  const drafts = s => (s.regions || []).reduce((n, r) => n + (r.shapes || []).filter(x => x.status === 'ai_draft').length, 0);
-  const plural = (n, one, many) => `${n} ${n === 1 ? one : many || one + 's'}`;
+    const plural = (n, one, many) => `${n} ${n === 1 ? one : many || one + 's'}`;
 
+  // Caleb, Dec 18, 2026: the dashboard asks for only what a person has to do. One "To check" card (AI outlines and
+  // structures are both "look at it and answer", so they are one list on one screen, admin/review.html) and the hidden-slides
+  // card. "Slides still in draft" and "Reviewed, not released" were dropped: nobody acted on them.
   function attention(slides, mods){
-    const open = slides.filter(s => s.status === 'stub' || s.status === 'draft').length;
-    const reviewed = slides.filter(s => s.status === 'reviewed').length;
-    const ai = slides.reduce((n, s) => n + drafts(s), 0);
     const hidden = slides.filter(s => !s.visible).length, hidMods = mods.filter(m => !m.visible).length;
-    // each card in its section's color: a tinted plate with an icon tile (atlas-ui.css [data-sec])
     const card = (href, sec, icon, n, k, d) => `<a href="${href}" data-sec="${sec}"${n ? '' : ' class="zero"'}><span class="itile" aria-hidden="true"><i data-lucide="${icon}"></i></span>
       <span class="n">${n}</span><span class="k">${k}</span><span class="d">${d}</span></a>`;
-    // structures with a spot that faculty have not answered yet (region key "check", saved from the slide page)
-    // on any slide with at least one marked structure, every structure is asked: marked ones checked, unmarked ones "please find one"
-    const todo = []; slides.forEach(s => { const R = s.regions || [];
-      if (s.extra && s.extra.faculty_check === false) return;           // slide set aside from the faculty check (e.g. superseded by an Aperio copy)
-      if (!R.some(r => (r.shapes || []).some(x => x.status === 'accepted'))) return;
-      R.forEach(r => { if (!(r.extra && r.extra.check && r.extra.check.verdict)) todo.push([s.id, r.key]); }); });
-    // the guided check (wireframe/slide.html &task=check) walks the slides in this order: the Aperio scans first
-    const per = {}; todo.forEach(([id]) => per[id] = (per[id] || 0) + 1);
-    const order = Object.keys(per).sort((a, b) => (b.includes('aperio') - a.includes('aperio')) || a.localeCompare(b));
-    const nm = id => { const s = slides.find(x => x.id === id); return s ? s.title : id; };
-    const checkHref = order.length ? `../wireframe/slide.html?slide=${encodeURIComponent(order[0])}&task=check&backend=supabase` : 'slides.html';
-    $('attn').innerHTML = card(checkHref, 'drafts', 'list-checks', todo.length, 'Structures to check',
-        todo.length ? `Across ${plural(order.length, 'slide')}: ${order.map(id => `${esc(nm(id))} (${per[id]})`).join(', ')}. Opens the guided check, one structure at a time.` : 'Every placed structure has a faculty answer.')
-      + card('slides.html?status=open', 'slides', 'pencil-line', open, 'Slides still in draft', 'Stub or draft: still being written or checked.')
-      + card('slides.html?status=reviewed', 'quizzes', 'badge-check', reviewed, 'Reviewed, not released', 'Checked by a person, waiting to go out.')
-      + card('drafts.html', 'drafts', 'sparkles', ai, 'AI outlines to review', ai ? 'Proposed by the model. Accept or reject each one.' : 'Nothing waiting. The model has not sent any yet.')
+    const L = slides.map(s => Object.assign({ id: s.id, title: s.title }, Admin.checkCount(s))).filter(x => x.n)
+      .sort((a, b) => (b.id.includes('aperio') - a.id.includes('aperio')) || a.id.localeCompare(b.id));
+    const total = L.reduce((n, x) => n + x.n, 0);
+    const short = t => String(t || '').replace(/\s*\(CMSRU Aperio[^)]*\)/, '').replace(/, normal$/, '');
+    $('attn').innerHTML = card('review.html', 'drafts', 'list-checks', total, 'To check',
+        total ? `${L.map(x => `${esc(short(x.title))} ${x.n}`).join(', ')}. Opens one outline at a time: Looks right, fix it, or say it is wrong.`
+              : 'Nothing waiting. Every outline and structure has an answer.')
       + card('slides.html?shown=off', 'modules', 'eye-off', hidden, 'Slides hidden from students', hidMods ? `Plus ${plural(hidMods, 'hidden module')}.` : 'Every module is shown.');
     Admin.icons();
   }
@@ -55,9 +44,9 @@ Admin.home = (() => {
       G.c.from('atlas_slides').select('id, title, system_id, status, visible, extra, regions:atlas_regions(id, key, extra, shapes:atlas_shapes(status))').order('id').then(ok),
       G.c.from('atlas_modules').select('id, visible').then(r => r.error ? [] : r.data || []),
       Admin.loadRevs(G.c), Admin.loadNames(G.c)]);
-    attention(slides || [], mods || []); systems(sys || [], slides || []); mine(revs || []);
+    attention(slides || [], mods || []);
     if (window.Tasks) await Tasks.dash(G.c, G.profile, $('myTasks'));   // #86: your next three tasks
-    Admin.renderRevs(G.c, $('revs'), revs || [], { editor: isEditor(), done: load });
+    Admin.renderRevs(G.c, $('revs'), (revs || []).slice(0, 8), { editor: isEditor(), done: load });
     icons();
   }
   async function start(){

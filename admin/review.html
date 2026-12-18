@@ -9,13 +9,13 @@
 <script src="../wireframe/atlas-config.js"></script><script src="../wireframe/atlas-data.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/openseadragon@4.1.0/build/openseadragon/openseadragon.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lucide@1.87.0/dist/umd/lucide.min.js"></script>
-<script src="admin.js"></script><script src="../wireframe/outline-fix.js?v=169"></script><script src="review.js?v=169"></script>
+<script src="admin.js?v=175"></script><script src="../wireframe/outline-fix.js?v=169"></script><script src="review.js?v=175"></script>
 </head>
 <!-- Task mode (Caleb, Dec 17, 2026): one AI outline at a time, only what is needed to decide it. No side menu,
      no dialogs, no model or confidence detail. The full editor stays one link away for anything else. -->
 <body class="rv">
 <header class="rv-top">
-  <a class="rv-back" href="tasks.html"><i data-lucide="arrow-left"></i>My tasks</a>
+  <a class="rv-back" href="index.html"><i data-lucide="arrow-left"></i>Dashboard</a>
   <div class="rv-title"><b id="rvSlide">Loading...</b><span id="rvCount"></span></div>
   <a class="rv-full" id="rvFull" href="#" title="Everything: every structure, the pen, write-ups">Open the full editor</a>
 </header>
@@ -23,13 +23,15 @@
   <div class="rv-view"><div id="osd"></div><svg id="ink" aria-hidden="true"></svg>
     <div class="rv-hint" id="rvHint" hidden></div></div>
   <section class="rv-panel" aria-live="polite">
-    <div class="rv-ask"><span class="eyebrow">Is this outline right?</span>
+    <div class="rv-ask"><span class="eyebrow" id="rvAsk">Is this outline right?</span>
       <h1 id="rvName"></h1><p class="rv-look" id="rvLook"></p></div>
     <div class="rv-btns" id="decide">
       <button class="btn primary big" id="bYes"><i data-lucide="check"></i>Looks right <kbd>Y</kbd></button>
       <button class="btn big" id="bFix" title="Close but not quite: erase the wrong part and draw the new piece"><i data-lucide="eraser"></i>Fix part of it <kbd>F</kbd></button>
       <button class="btn big" id="bRedraw"><i data-lucide="pen-line"></i>Redraw it <kbd>R</kbd></button>
       <button class="btn big" id="bNo"><i data-lucide="x"></i>Wrong, remove it <kbd>N</kbd></button>
+      <button class="btn big" id="bAbsent" hidden><i data-lucide="search-x"></i>Not on this slide <kbd>N</kbd></button>
+      <button class="btn link" id="bUnsure" hidden>Not sure <kbd>U</kbd></button>
       <button class="btn link" id="bSkip">Skip for now <kbd>S</kbd></button>
     </div>
     <div class="rv-btns" id="drawing" hidden>
@@ -41,8 +43,8 @@
       <textarea id="noteTxt" rows="3" placeholder="For example: can't tell a myeloblast from a lymphoblast without an Auer rod"></textarea>
       <button class="btn sm" id="noteSave">Save note</button></details>
     <p class="rv-status" id="rvStatus"></p>
-    <div class="rv-done" id="rvDone" hidden><b>All done on this slide.</b><p>Thank you. Every outline here has been checked.</p>
-      <a class="btn primary" href="tasks.html">Back to my tasks</a></div>
+    <div class="rv-done" id="rvDone" hidden><b>All done on this slide.</b><p id="rvDoneTxt">Every outline and structure here has an answer.</p>
+      <a class="btn primary" id="rvNext" href="#" hidden></a> <a class="btn" href="index.html">Back to the dashboard</a></div>
   </section>
 </main>
 <script>Admin.review.start();</script>

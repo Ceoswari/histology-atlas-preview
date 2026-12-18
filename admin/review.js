@@ -6,10 +6,17 @@
 // the same outline; Save closes it. Accept goes through atlas_set_draft_status, then the redrawn geometry is written
 // onto that accepted shape with Atlas.saveSlide on the fresh document the accept returned.
 // Fix part of it (F): erase the wrong stretch and draw the new piece onto the outline (wireframe/outline-fix.js); saved the same way.
+// Caleb, Dec 18, 2026: structures to check use this same screen ("follow a similar pattern" as the AI outlines). Each placed
+// structure nobody has answered comes up one at a time with Looks right / Fix part / Redraw / It is wrong / Not sure; one with
+// nothing placed asks to draw it or say it is not on the slide. Answers save as region "check", the same as the guided check,
+// and close the tasks that point at that structure. With no slide given it starts on the first slide with anything left,
+// and the end of a slide offers the next one. &region=<id> puts that structure first even if it was answered before.
 Admin.review = (() => {
   const $ = id => document.getElementById(id);
   const P = new URLSearchParams(location.search);
-  const SID = P.get('slide') || '', NEED = P.get('need') === '1', HIGH = 0.85;
+  let SID = P.get('slide') || ''; const NEED = P.get('need') === '1', HIGH = 0.85;
+  let wantRegion = P.get('region') || '';
+  const VERD = { ok: 'Looks right', fix: 'Needs a fix', unsure: 'Not sure', found: 'Found and drawn', absent: 'Not on this slide' };
   let G = null, doc = null, osd = null, W = 1, H = 1, queue = [], pos = 0, busy = false;
   let wantDraft = P.get('draft') || '';
   // drawing state: strokes is a list of point lists in image fractions; the outline is all strokes joined in order
@@ -20,15 +27,25 @@ Admin.review = (() => {
   const st = (t, k = '') => { const e = $('rvStatus'); e.textContent = t || ''; e.className = 'rv-status ' + k; };
   const cur = () => queue[pos] || null;
   const fullUrl = (x) => `../wireframe/slide.html?slide=${encodeURIComponent(SID)}&mode=edit&backend=supabase`
-    + (x ? `#s=${encodeURIComponent(x.r.id)}&d=${encodeURIComponent(x.d.id)}` : '');
+    + (x ? `#s=${encodeURIComponent(x.r.id)}${x.kind === 'draft' ? '&d=' + encodeURIComponent(x.d.id) : ''}` : '');
 
+  // a structure joins the check once anything on its slide is placed (the dashboard's rule, Admin.checkCount)
+  const placed = r => !!(r && (r.box || (r.outline && r.outline.length)));
+  const answered = r => !!(r && r.check && r.check.verdict);
   function build(){
     queue = [];
-    (doc.regions || []).forEach(r => (r && r.ai_drafts || []).forEach(d => {
+    const R = (doc.regions || []).filter(Boolean);
+    R.forEach(r => (r.ai_drafts || []).forEach(d => {
       if (d.status !== 'ai_draft' || !(d.box || (d.outline && d.outline.length))) return;
       if (NEED && d.confidence != null && +d.confidence >= HIGH) return;
-      queue.push({ r, d });
+      queue.push({ kind: 'draft', r, d });
     }));
+    if (NEED) return;                                     // the outline tasks are about Claude's outlines only
+    const joins = !((doc.extra && doc.extra.faculty_check === false) || doc.faculty_check === false) && R.some(placed);
+    R.forEach(r => { if ((joins && !answered(r)) || r.id === wantRegion)
+      queue.push({ kind: 'struct', r, d: placed(r) ? { outline: r.outline, box: r.box } : null }); });
+    const k = queue.findIndex(q => q.kind === 'struct' && q.r.id === wantRegion);
+    if (k > 0) queue.unshift(queue.splice(k, 1)[0]);
   }
   const rough = r => !!r.box && !(r.outline && r.outline.length);
   const asExample = r => !(rough(r) || (!r.box && !r.outline));
@@ -47,8 +64,8 @@ Admin.review = (() => {
       const tag = close ? 'polygon' : 'polyline';
       return `<${tag} points="${pts}" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>`
         + `<${tag} points="${pts}" fill="${close ? 'rgba(47,128,237,.10)' : 'none'}" stroke="${col}" stroke-width="2.5" stroke-linejoin="round"${dash ? ' stroke-dasharray="7 5"' : ''}/>`; };
-    if (x && !drawing) shapePts(x.d).forEach(ring => { h += poly(ring, BLUE, true); });
-    if (x && drawing) { shapePts(x.d).forEach(ring => { h += `<polygon points="${ring.map(([a, b]) => toScreen(a, b).join(',')).join(' ')}" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.5" stroke-dasharray="4 4"/>`; });
+    if (x && x.d && !drawing) shapePts(x.d).forEach(ring => { h += poly(ring, BLUE, true); });
+    if (x && drawing) { (x.d ? shapePts(x.d) : []).forEach(ring => { h += `<polygon points="${ring.map(([a, b]) => toScreen(a, b).join(',')).join(' ')}" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.5" stroke-dasharray="4 4"/>`; });
       const all = strokes.flat().concat(live || []);
       if (all.length > 1) h += poly(all, GOLD, false);
       if (all.length > 2) { const a = toScreen(...all[all.length - 1]), b = toScreen(...all[0]);
@@ -65,25 +82,45 @@ Admin.review = (() => {
   // ---- one outline at a time ----
   function show(){
     stopDraw(true);
-    const x = cur();
-    $('rvCount').textContent = queue.length ? `Outline ${pos + 1} of ${queue.length} left to check` : '';
+    const x = cur(), S = x && x.kind === 'struct', empty = S && !x.d;
+    $('rvCount').textContent = queue.length ? `${queue.length} left to check on this slide${others ? `, ${others} on other slides` : ''}` : '';
     $('rvDone').hidden = !!x; $('decide').hidden = !x; document.querySelector('.rv-ask').hidden = !x; $('noteBox').hidden = !x;
     $('rvFull').href = fullUrl(x);
-    if (!x) { draw(); return; }
+    if (!x) { draw(); finished(); return; }
+    $('rvAsk').textContent = !S ? 'Claude drew this outline. Is it right?' : empty ? 'Nothing is outlined yet. Can you find one?' : 'Is this outline right?';
     $('rvName').textContent = x.r.label || x.r.id;
-    $('rvLook').innerHTML = x.r.identify ? `<b>Look for:</b> ${esc(x.r.identify)}` : '';
+    const before = S && answered(x.r) ? `<p class="rv-before">Answered before: <b>${esc(VERD[x.r.check.verdict] || x.r.check.verdict)}</b>${x.r.check.by ? ' by ' + esc(x.r.check.by) : ''}. Answering again replaces it.</p>` : '';
+    $('rvLook').innerHTML = (x.r.identify ? `<b>Look for:</b> ${esc(x.r.identify)}` : '') + before;
+    // which buttons: Claude's outline, a placed structure, or a structure with nothing placed
+    $('bYes').hidden = empty; $('bFix').hidden = empty; $('bUnsure').hidden = !S || empty; $('bAbsent').hidden = !empty;
+    $('bRedraw').innerHTML = `<i data-lucide="pen-line"></i>${empty ? 'Draw it' : 'Redraw it'} <kbd>R</kbd>`;
+    $('bNo').innerHTML = `<i data-lucide="x"></i>${S ? 'It is wrong' : 'Wrong, remove it'} <kbd>N</kbd>`; $('bNo').hidden = empty;
+    if (window.lucide) lucide.createIcons();
     $('noteTxt').value = ''; $('noteBox').open = false;
-    if (osd && W > 1) zoomTo(x.d);
+    if (osd && W > 1) { if (x.d) zoomTo(x.d); else osd.viewport.goHome(); }
     draw();
   }
+  // end of this slide: offer the next slide that still has something to check
+  async function finished(){
+    const nx = $('rvNext'); nx.hidden = true; $('rvDoneTxt').textContent = 'Every outline and structure here has an answer.';
+    try { const L = (await Admin.checkList(G.c)).filter(s => s.id !== SID);
+      if (L.length) { nx.hidden = false; nx.href = `review.html?slide=${encodeURIComponent(L[0].id)}`;
+        nx.innerHTML = `Next slide: ${esc(L[0].title || L[0].id)} (${L[0].n} to check)`; }
+      else $('rvDoneTxt').textContent = 'Every outline and structure here has an answer, and nothing is left on the other slides either.';
+    } catch (e) { /* the next-slide offer is a nicety */ }
+  }
+  let others = 0;
   async function reload(keepId){
     doc = await Atlas.getSlide(SID); build();
-    const k = keepId ? queue.findIndex(q => q.d.id === keepId) : -1;
+    try { others = (await Admin.checkList(G.c)).filter(s => s.id !== SID).reduce((n, s) => n + s.n, 0); } catch (e) { others = 0; }
+    const k = keepId ? queue.findIndex(q => q.kind === 'draft' && q.d.id === keepId) : -1;
     if (k >= 0) pos = k; else if (pos >= queue.length) pos = 0;
   }
   async function decide(kind, fixed){
-    const x = cur(); if (!x || busy) return; busy = true;
-    const next = queue[(pos + 1) % queue.length]; const nextId = next && next.d.id !== x.d.id ? next.d.id : '';
+    const x = cur(); if (!x || busy) return;
+    if (x.kind === 'struct') return answer(kind, fixed);
+    busy = true;
+    const next = queue[(pos + 1) % queue.length]; const nextId = next && next.kind === 'draft' && next.d.id !== x.d.id ? next.d.id : '';
     try {
       st(kind === 'no' ? 'Removing it...' : 'Saving...');
       const ex = asExample(x.r);
@@ -103,8 +140,42 @@ Admin.review = (() => {
     } catch (e) { st('That did not save: ' + e.message, 'err'); }
     busy = false;
   }
+  // a structure's answer: Looks right (ok), Fix part / Redraw (fix, his outline saved as the spot), It is wrong (fix, then
+  // the note box opens), Not sure (unsure), Not on this slide (absent), Draw it on an empty structure (found)
+  async function answer(kind, fixed){
+    const x = cur(); if (!x || busy) return; busy = true;
+    const next = queue[(pos + 1) % queue.length]; const nextKey = next && next !== x ? (next.kind === 'struct' ? 's:' + next.r.id : 'd:' + next.d.id) : '';
+    const drew = kind === 'redraw';
+    const verdict = kind === 'yes' ? 'ok' : kind === 'unsure' ? 'unsure' : kind === 'absent' ? 'absent' : drew && !x.d ? 'found' : 'fix';
+    try {
+      st('Saving...');
+      const d = await Atlas.getSlide(SID); (d.regions || []).forEach(r => { if (r) delete r.ai_drafts; });
+      const r = (d.regions || []).find(q => q && q.id === x.r.id); if (!r) throw new Error('structure not found');
+      if (drew) {
+        const rings = fixed || [strokes.flat().map(([a, b]) => [r4(a), r4(b)])], pts = rings.flat(), xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+        r.outline = rings; r.box = [Math.min(...xs), Math.min(...ys), Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)].map(r4);
+        delete r.marker; delete r.angle;
+      }
+      const p = G.profile || {};
+      r.check = Object.assign({ verdict, by: p.display_name || p.username || 'faculty', at: new Date().toISOString(), via: 'review' },
+        verdict === 'fix' ? { issues: drew ? ['edge'] : ['wrong'], redrawn: drew } : {}, verdict === 'found' ? { redrawn: true } : {});
+      await Atlas.saveSlide(d, `Faculty check: ${x.r.label || x.r.id}, ${VERD[verdict].toLowerCase()}`);
+      try { await G.c.from('atlas_tasks').update({ status: 'done' }).eq('link_slide', SID).eq('link_region', x.r.id).neq('status', 'done'); } catch (e) { /* answer is saved either way */ }
+      if (x.r.id === wantRegion) wantRegion = '';
+      doc = await Atlas.getSlide(SID); build();
+      const k = nextKey ? queue.findIndex(q => (q.kind === 'struct' ? 's:' + q.r.id : 'd:' + q.d.id) === nextKey) : -1;
+      pos = k >= 0 ? k : Math.min(pos, Math.max(0, queue.length - 1));
+      const wrong = kind === 'no';
+      show();
+      if (wrong) { $('noteBox').open = true; $('noteTxt').focus(); }
+      st(wrong ? `Saved: ${x.r.label || x.r.id} is wrong. If you can, tell Claude what is wrong in the note box.` : `Saved: ${x.r.label || x.r.id}, ${VERD[verdict].toLowerCase()}.`, 'ok');
+      if (wrong) { lastWrong = x.r.id; }
+    } catch (e) { st('That did not save: ' + e.message, 'err'); }
+    busy = false;
+  }
+  let lastWrong = '';
   function startFix(){
-    const x = cur(); if (!x || !osd || busy) return; stopDraw(true);
+    const x = cur(); if (!x || !x.d || !osd || busy) return; stopDraw(true);
     $('decide').hidden = true; st('');
     window.OutlineFix.start({ osd, W, H, rings: shapePts(x.d), label: x.r.label || x.r.id,
       onSave: rings => { $('decide').hidden = false; $('ink').style.visibility = '';
@@ -151,28 +222,35 @@ Admin.review = (() => {
     const k = e.key.toLowerCase();
     if (drawing) { if (k === 'enter' && !$('dDone').disabled) decide('redraw'); else if (k === 'escape') stopDraw(); return; }
     if (window.OutlineFix && OutlineFix.active()) return;
-    if (k === 'f') { startFix(); return; }
-    if (k === 'y') decide('yes'); else if (k === 'n') decide('no'); else if (k === 'r') startDraw(); else if (k === 's') skip();
+    if (k === 'f') { if (cur() && cur().d) startFix(); return; }
+    const x = cur(), empty = x && x.kind === 'struct' && !x.d;
+    if (k === 'y' && !empty) decide('yes'); else if (k === 'n') decide(empty ? 'absent' : 'no'); else if (k === 'u' && x && x.kind === 'struct' && !empty) decide('unsure'); else if (k === 'r') startDraw(); else if (k === 's') skip();
   }
   async function saveNote(){
-    const x = cur(), v = $('noteTxt').value.trim(); if (!x || !v) return;
+    const x = cur(), v = $('noteTxt').value.trim(); if (!v || (!x && !lastWrong)) return;
+    const rid = lastWrong || x.r.id;
     try { st('Saving the note...');
-      const d = await Atlas.getSlide(SID), r = (d.regions || []).find(q => q.id === x.r.id); if (!r) throw new Error('structure not found');
+      const d = await Atlas.getSlide(SID), r = (d.regions || []).find(q => q && q.id === rid); if (!r) throw new Error('structure not found');
       const p = G.profile || {};
-      (r.review_notes = r.review_notes || []).push({ note: v, by: p.display_name || p.username || p.email || 'editor', at: new Date().toISOString(), draft: x.d.id });
-      await Atlas.saveSlide(d, 'Note for Claude from the outline check'); $('noteTxt').value = ''; $('noteBox').open = false; st('Note saved.', 'ok');
+      (r.review_notes = r.review_notes || []).push(Object.assign({ note: v, by: p.display_name || p.username || p.email || 'editor', at: new Date().toISOString() }, !lastWrong && x && x.kind === 'draft' ? { draft: x.d.id } : {}));
+      await Atlas.saveSlide(d, 'Note for Claude from the outline check'); lastWrong = ''; $('noteTxt').value = ''; $('noteBox').open = false; st('Note saved.', 'ok');
     } catch (e) { st('The note did not save: ' + e.message, 'err'); }
   }
 
   async function start(){
     G = await Admin.gate(); if (!G) return;
     if (window.lucide) lucide.createIcons();
-    if (!SID) { $('rvSlide').textContent = 'No slide given'; return; }
+    if (!SID) { try { const L = await Admin.checkList(G.c); if (L.length) SID = L[0].id; } catch (e) { /* falls through */ }
+      if (!SID) { $('rvSlide').textContent = 'Nothing left to check'; $('decide').hidden = true; document.querySelector('.rv-ask').hidden = true;
+        $('rvDone').hidden = false; $('rvDoneTxt').textContent = 'Every outline and structure in the atlas has an answer. Thank you.'; $('rvNext').hidden = true; return; }
+      history.replaceState(null, '', `review.html?slide=${encodeURIComponent(SID)}`); }
     if (!Admin.canEdit(G.profile)) st('Your account can look but not decide. Ask Caleb or Thirth for editor access.', 'err');
     try { await reload(); } catch (e) { st('Could not open the slide: ' + e.message, 'err'); return; }
     $('rvSlide').textContent = doc.title || SID;
-    if (wantDraft) { const k = queue.findIndex(q => q.d.id === wantDraft); if (k >= 0) pos = k; else st('That outline was already checked. Here is the next one.'); wantDraft = ''; }
-    $('bYes').onclick = () => decide('yes'); $('bNo').onclick = () => decide('no'); $('bSkip').onclick = skip; $('bRedraw').onclick = startDraw; $('bFix').onclick = startFix;
+    if (wantDraft) { const k = queue.findIndex(q => q.kind === 'draft' && q.d.id === wantDraft); if (k >= 0) pos = k; else st('That outline was already checked. Here is the next one.'); wantDraft = ''; }
+    else if (wantRegion) pos = 0;
+    $('bYes').onclick = () => decide('yes'); $('bNo').onclick = () => decide('no'); $('bSkip').onclick = skip; $('bRedraw').onclick = startDraw;
+    $('bUnsure').onclick = () => decide('unsure'); $('bAbsent').onclick = () => decide('absent'); $('bFix').onclick = startFix;
     $('dDone').onclick = () => decide('redraw'); $('dCancel').onclick = () => stopDraw();
     $('dUndo').onclick = () => { strokes.pop(); $('dUndo').disabled = !strokes.length; $('dDone').disabled = strokes.flat().length < 3; draw(); };
     $('noteSave').onclick = saveNote;
