@@ -9,7 +9,7 @@
 <script src="atlas-config.js"></script><script src="atlas-data.js"></script><script src="slide-db.js"></script><script src="slide-check.js"></script>
 <script src="slide-nested.js"></script><script src="slide-arrange.js"></script>
 <script src="slide-photo.js"></script><link rel="stylesheet" href="slide-photo.css">
-<script src="slide-style.js"></script>
+<script src="slide-style.js"></script><script src="outline-fix.js?v=169"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/openseadragon/4.1.0/openseadragon.min.js"></script>
 <script>OpenSeadragon.setImageFormatsSupported({ webp: true });</script>
 <!-- Faculty edit mode draws with Annotorious for OpenSeadragon 3.10.0 + plugin-tools 1.6.0 (BSD-3; #58 local trial). &engine=classic keeps the home-made editor. -->
@@ -1381,6 +1381,23 @@ function finishTrace(){
   if (window.CHECK && CHECK.on) CHECK.traced(open);
 }
 
+// Fix part (Caleb, Dec 17, 2026): erase the wrong stretch of a large structure's outline and draw the new piece onto the
+// outline that is already there (wireframe/outline-fix.js). Works with either drawing engine; saves like a retrace.
+function fixPart(){
+  if (sel == null || !osd || !window.OutlineFix) return; if (tracing) cancelTrace();
+  const r = R[sel], o = spot(r, selEx); if (!o || !o.box) { setSt('Draw it first, then Fix part can change it.'); return; }
+  const [x, y, w, h] = o.box, rings = o.outline && o.outline.length ? o.outline : [[[x, y], [x + w, y], [x + w, y + h], [x, y + h]]];
+  markersOn.add(r.id); drawOutline();
+  OutlineFix.start({ osd, W, H, rings, label: r.label,
+    onSave: out => { if (!out.length) { setSt('Nothing was left, so nothing changed.'); return; }
+      const pts = out.flat(), xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+      o.outline = out; o.box = [Math.min(...xs), Math.min(...ys), Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)].map(r4);
+      delete o.marker; delete o.angle; saveVis(); markDirty(); if (ANNO()) aeSync(); update(); renderPage();
+      setSt(`Fixed the outline of ${r.label}`); if (window.CHECK && CHECK.on) CHECK.traced(false); },
+    onCancel: () => { setSt('Fix cancelled'); update(); } });
+  setSt(`Fix part of "${r.label}": erase the wrong part, then draw from one gold end to the other.`);
+}
+
 // structure and spot operations
 function addSpot(){
   const r = R[sel], b = osd.viewport.viewportToImageRectangle(osd.viewport.getBounds()), w = b.width / W / 5, h = b.height / H / 5;
@@ -1429,7 +1446,7 @@ function editFormHTML(r){
     ${n && mk === 'arrow' ? `<label>Arrow direction<input type="range" min="0" max="355" step="5" data-angle value="${spot(r, selEx).angle == null ? 225 : spot(r, selEx).angle}"></label>` : ''}
     ${window.Style ? Style.formHTML(r) : ''}
     <div class="row2"><button class="btn" data-op="drawNew" title="${n ? 'Draw another place this structure appears on the slide' : 'Draw this structure on the slide'}"><i data-lucide="pen-line"></i>${n ? 'Add another example' : 'Draw it on the slide'}</button>
-      ${n ? `<button class="btn" data-op="trace" title="Redraw the outline of this example"><i data-lucide="spline"></i>Redraw outline</button>` : ''}<button class="btn" data-op="addSpot" title="Drop a box in the middle of the current view, then drag it into place"><i data-lucide="plus"></i>Box in view</button>
+      ${n ? `<button class="btn" data-op="trace" title="Redraw the outline of this example"><i data-lucide="spline"></i>Redraw outline</button><button class="btn" data-op="fixPart" title="Close but not quite: erase the wrong part and draw the new piece onto the outline"><i data-lucide="eraser"></i>Fix part</button>` : ''}<button class="btn" data-op="addSpot" title="Drop a box in the middle of the current view, then drag it into place"><i data-lucide="plus"></i>Box in view</button>
       ${n ? `<button class="btn" data-op="clearOutline"><i data-lucide="x"></i>Clear outline</button><button class="btn" data-op="removeSpot"><i data-lucide="trash-2"></i>Remove this example</button>` : ''}</div>
     <p class="note">${n ? `Example ${selEx + 1} of ${n}${spotSize(so) ? ': ' + spotSize(so) : ''}. Drag the dashed box to move it, the squares to resize, or draw with the tools on the slide.` : 'Not placed on this image yet.'}</p>`, `<span class="esum">${n ? n + (n === 1 ? ' example' : ' examples') : 'not drawn'}</span>`)
     + esec('text', 'Write-up', `${f('part_of', 'Part of (text)')}${f('identify', 'How to recognize it')}${f('function', 'What it does')}
@@ -1456,7 +1473,7 @@ function wireEditForm(b){
     o.marker = m; markDirty(); if (ANNO()) aeSync(); if (m === 'outline' && !o.outline) { renderPage(); startTrace(false); } else { update(); renderPage(); } });
   b.querySelectorAll('.eform [data-angle]').forEach(el => { el.oninput = () => { spot(R[sel], selEx).angle = +el.value; drawOutline(); };
     el.onchange = () => markDirty(); });
-  const ops = { save: saveSection, addSpot, removeSpot, deleteStructure, trace: () => startTrace(false), drawNew: () => startTrace(true),
+  const ops = { save: saveSection, addSpot, removeSpot, deleteStructure, trace: () => startTrace(false), drawNew: () => startTrace(true), fixPart: () => fixPart(),
     clearOutline: () => { spot(R[sel], selEx).outline = null; markDirty(); update(); if (ANNO()) aeSync(); } };
   b.querySelectorAll('.eform [data-op]').forEach(el => el.onclick = () => ops[el.dataset.op]());
   if (window.Style) Style.wireForm(b);   // #37 Style section (slide-style.js)
@@ -1710,7 +1727,7 @@ function retraceClick(e){
   const c = document.createElement('div'); c.id = 'rchip';
   const n = exs(r).length, which = n > 1 ? ` (${hit.j === 0 ? 'main spot' : 'example ' + (hit.j + 1)})` : '';
   c.innerHTML = `<b title="${esc(r.label || r.id)}">${esc(r.label || r.id)}</b><span>${which}</span>`
-    + (editMode ? `<button data-a="retrace">Retrace this</button>${n > 1 ? '<button data-a="merge" title="Join this shape with another shape of the same structure">Merge</button>' : ''}<button data-a="close" title="Close">&times;</button>`
+    + (editMode ? `<button data-a="retrace">Retrace this</button><button data-a="fix" title="Erase the wrong part and draw the new piece">Fix part</button>${n > 1 ? '<button data-a="merge" title="Join this shape with another shape of the same structure">Merge</button>' : ''}<button data-a="close" title="Close">&times;</button>`
       : `<button data-a="edit">Retrace in the editor</button><button data-a="close" title="Close">&times;</button>`);
   const p = toScreen(ex.box[0] + ex.box[2], ex.box[1]);
   Object.assign(c.style, { left: Math.min(p.x + 8, $('osd').clientWidth - 340) + 'px', top: Math.max(p.y - 8, 8) + 'px' });
@@ -1718,6 +1735,7 @@ function retraceClick(e){
   c.addEventListener('pointerdown', ev => ev.stopPropagation());
   c.querySelectorAll('button').forEach(b => b.onclick = ev => { ev.stopPropagation(); const a = b.dataset.a; closeRchip();
     if (a === 'merge') { mergeFrom = { i: hit.i, j: hit.j }; setSt(`Merge: click the other piece of "${r.label}" to join it with this one. Esc cancels.`); return; }
+    if (a === 'fix') { fixPart(); return; }
     if (a === 'retrace') { startTrace(false); setSt(`Retrace "${r.label}": drag along its edge. Lift to pause and zoom; Enter finishes; Esc cancels.`); }
     else if (a === 'edit') location.href = `slide.html?slide=${encodeURIComponent(SID)}&mode=edit&backend=supabase#s=${encodeURIComponent(r.id)}&e=${hit.j + 1}&retrace=1`; });
 }

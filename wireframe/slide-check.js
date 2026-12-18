@@ -180,7 +180,7 @@ window.CHECK = (() => {
     return `<div class="fixbox"><b>What is wrong?</b> (tick all that fit)
       ${ISSUES.map(([k, t]) => `<label class="iss"><input type="checkbox" data-iss="${k}" ${C.issues.has(k) ? 'checked' : ''}>${t}</label>`).join('')}
       <div style="margin-top:8px"><b>Fix it yourself, if you can.</b> This is the most useful answer for training: the model learns from your line.</div>
-      <div class="fixtools"><button class="btn" data-t="redo">Redraw the outline</button><button class="btn" data-t="line">Draw it as a line instead</button><button class="btn" data-t="add">Mark a clearer example</button></div>
+      <div class="fixtools"><button class="btn" data-t="fixpart">Fix part of it</button><button class="btn" data-t="redo">Redraw the outline</button><button class="btn" data-t="line">Draw it as a line instead</button><button class="btn" data-t="add">Mark a clearer example</button></div>
       <p class="note" style="margin:0 0 6px">Drag around the structure like a marker and let go. A line (for a thin layer or membrane) stays open; double-click to finish it.${C.redrawn ? ' <b>Your drawing is in.</b>' : ''}</p>
       <label><b>Or tell us in words</b>${r.check && r.check.note ? '' : ' (for example: "this is the mantle zone, the paracortex is lower left")'}
         <textarea data-note>${E(noteDraft != null ? noteDraft : r.check && r.check.verdict === 'fix' ? r.check.note : '')}</textarea></label>
@@ -226,6 +226,7 @@ window.CHECK = (() => {
     b.querySelectorAll('a[data-assign-fix]').forEach(a => a.onclick = () => { const t = b.querySelector('[data-note]'), u = new URL(a.href);
       u.searchParams.set('details', clean(t ? t.value : '')); a.href = u.toString(); });
     b.querySelectorAll('[data-t]').forEach(x => x.onclick = () => { keepNote(b); const t = x.dataset.t;
+      if (t === 'fixpart') { fixPart(); C.msg = 'Erase the wrong part, then draw from one gold end to the other.'; render(); return; }
       if (t === 'redo') startTrace(false, false); else if (t === 'line') startTrace(false, true); else startTrace(true, t === 'addline');
       C.msg = /line/.test(t) ? 'Draw the line on the slide now.' : 'Draw on the slide now.'; render(); });
     b.querySelectorAll('[data-save]').forEach(x => x.onclick = () => save('fix'));

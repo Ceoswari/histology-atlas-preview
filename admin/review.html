@@ -9,7 +9,7 @@
 <script src="../wireframe/atlas-config.js"></script><script src="../wireframe/atlas-data.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/openseadragon@4.1.0/build/openseadragon/openseadragon.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lucide@1.87.0/dist/umd/lucide.min.js"></script>
-<script src="admin.js"></script><script src="review.js?v=146"></script>
+<script src="admin.js"></script><script src="../wireframe/outline-fix.js?v=169"></script><script src="review.js?v=169"></script>
 </head>
 <!-- Task mode (Caleb, Dec 17, 2026): one AI outline at a time, only what is needed to decide it. No side menu,
      no dialogs, no model or confidence detail. The full editor stays one link away for anything else. -->
@@ -27,6 +27,7 @@
       <h1 id="rvName"></h1><p class="rv-look" id="rvLook"></p></div>
     <div class="rv-btns" id="decide">
       <button class="btn primary big" id="bYes"><i data-lucide="check"></i>Looks right <kbd>Y</kbd></button>
+      <button class="btn big" id="bFix" title="Close but not quite: erase the wrong part and draw the new piece"><i data-lucide="eraser"></i>Fix part of it <kbd>F</kbd></button>
       <button class="btn big" id="bRedraw"><i data-lucide="pen-line"></i>Redraw it <kbd>R</kbd></button>
       <button class="btn big" id="bNo"><i data-lucide="x"></i>Wrong, remove it <kbd>N</kbd></button>
       <button class="btn link" id="bSkip">Skip for now <kbd>S</kbd></button>

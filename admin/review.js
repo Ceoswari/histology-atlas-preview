@@ -5,6 +5,7 @@
 // Redraw: drag to draw; lifting the mouse pauses (zoom with the wheel, hold Space to move), pressing again continues
 // the same outline; Save closes it. Accept goes through atlas_set_draft_status, then the redrawn geometry is written
 // onto that accepted shape with Atlas.saveSlide on the fresh document the accept returned.
+// Fix part of it (F): erase the wrong stretch and draw the new piece onto the outline (wireframe/outline-fix.js); saved the same way.
 Admin.review = (() => {
   const $ = id => document.getElementById(id);
   const P = new URLSearchParams(location.search);
@@ -80,7 +81,7 @@ Admin.review = (() => {
     const k = keepId ? queue.findIndex(q => q.d.id === keepId) : -1;
     if (k >= 0) pos = k; else if (pos >= queue.length) pos = 0;
   }
-  async function decide(kind){
+  async function decide(kind, fixed){
     const x = cur(); if (!x || busy) return; busy = true;
     const next = queue[(pos + 1) % queue.length]; const nextId = next && next.d.id !== x.d.id ? next.d.id : '';
     try {
@@ -88,12 +89,12 @@ Admin.review = (() => {
       const ex = asExample(x.r);
       const res = await Atlas.setDraftStatus(x.d.id, kind === 'no' ? 'rejected' : 'accepted', ex);
       if (kind === 'redraw') {
-        const pts = strokes.flat().map(([a, b]) => [r4(a), r4(b)]), xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+        const rings = fixed || [strokes.flat().map(([a, b]) => [r4(a), r4(b)])], pts = rings.flat(), xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
         const box = [Math.min(...xs), Math.min(...ys), Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)].map(r4);
         const r = (res.regions || []).find(q => q.id === x.r.id);
         const tgt = !r ? null : ex ? (r.examples || [])[(r.examples || []).length - 1] : r;
         if (!tgt) throw new Error('could not find the accepted outline to update');
-        tgt.outline = [pts]; tgt.box = box; delete tgt.marker; delete tgt.angle;
+        tgt.outline = rings; tgt.box = box; delete tgt.marker; delete tgt.angle;
         await Atlas.saveSlide(res, `Redrew the AI outline of ${x.r.label || x.r.id} in the outline check`);
       }
       await reload(nextId);
@@ -101,6 +102,15 @@ Admin.review = (() => {
       show();
     } catch (e) { st('That did not save: ' + e.message, 'err'); }
     busy = false;
+  }
+  function startFix(){
+    const x = cur(); if (!x || !osd || busy) return; stopDraw(true);
+    $('decide').hidden = true; st('');
+    window.OutlineFix.start({ osd, W, H, rings: shapePts(x.d), label: x.r.label || x.r.id,
+      onSave: rings => { $('decide').hidden = false; $('ink').style.visibility = '';
+        if (!rings.length) { st('Nothing was left to save.', 'err'); return; } decide('redraw', rings); },
+      onCancel: () => { $('decide').hidden = false; $('ink').style.visibility = ''; } });
+    $('ink').style.visibility = 'hidden';
   }
   function skip(){ if (queue.length < 2) { st('This is the last one left.'); return; } pos = (pos + 1) % queue.length; st(''); show(); }
 
@@ -140,6 +150,8 @@ Admin.review = (() => {
     if (e.type !== 'keydown' || e.metaKey || e.ctrlKey || e.altKey) return;
     const k = e.key.toLowerCase();
     if (drawing) { if (k === 'enter' && !$('dDone').disabled) decide('redraw'); else if (k === 'escape') stopDraw(); return; }
+    if (window.OutlineFix && OutlineFix.active()) return;
+    if (k === 'f') { startFix(); return; }
     if (k === 'y') decide('yes'); else if (k === 'n') decide('no'); else if (k === 'r') startDraw(); else if (k === 's') skip();
   }
   async function saveNote(){
@@ -160,7 +172,7 @@ Admin.review = (() => {
     try { await reload(); } catch (e) { st('Could not open the slide: ' + e.message, 'err'); return; }
     $('rvSlide').textContent = doc.title || SID;
     if (wantDraft) { const k = queue.findIndex(q => q.d.id === wantDraft); if (k >= 0) pos = k; else st('That outline was already checked. Here is the next one.'); wantDraft = ''; }
-    $('bYes').onclick = () => decide('yes'); $('bNo').onclick = () => decide('no'); $('bSkip').onclick = skip; $('bRedraw').onclick = startDraw;
+    $('bYes').onclick = () => decide('yes'); $('bNo').onclick = () => decide('no'); $('bSkip').onclick = skip; $('bRedraw').onclick = startDraw; $('bFix').onclick = startFix;
     $('dDone').onclick = () => decide('redraw'); $('dCancel').onclick = () => stopDraw();
     $('dUndo').onclick = () => { strokes.pop(); $('dUndo').disabled = !strokes.length; $('dDone').disabled = strokes.flat().length < 3; draw(); };
     $('noteSave').onclick = saveNote;
