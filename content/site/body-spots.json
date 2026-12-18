@@ -31,7 +31,7 @@
       "y": 222,
       "label": "Bone marrow",
       "organ": "Bone marrow, pelvic bone",
-      "slide": "heme-bone-marrow-normal"
+      "slide": "heme-marrow-core-aperio33"
     },
     {
       "id": "blood",
@@ -39,7 +39,7 @@
       "y": 120,
       "label": "Blood",
       "organ": "Blood in a vessel",
-      "slide": "heme-blood-smear-normal"
+      "slide": "heme-blood-smear-aperio"
     }
   ]
 }

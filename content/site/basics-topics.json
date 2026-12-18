@@ -64,8 +64,8 @@
       ],
       "see": [
         [
-          "heme-bone-marrow-normal",
-          "Normal bone marrow"
+          "heme-marrow-core-aperio33",
+          "Bone marrow core biopsy"
         ]
       ]
     },
@@ -84,12 +84,12 @@
       ],
       "see": [
         [
-          "heme-blood-smear-normal",
+          "heme-blood-smear-aperio",
           "Normal blood smear"
         ],
         [
-          "heme-smear-red-cell-findings",
-          "Abnormal red cells"
+          "heme-marrow-smear-aperio2",
+          "Bone marrow aspirate smear"
         ]
       ]
     }
