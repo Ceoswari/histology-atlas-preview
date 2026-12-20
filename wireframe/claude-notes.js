@@ -36,8 +36,8 @@
   #cnBox form{border-top:1px solid #e4e8ee;padding:8px 12px 10px;display:flex;flex-direction:column;gap:6px}
   #cnBox textarea{width:100%;box-sizing:border-box;min-height:70px;resize:vertical;border:1px solid #cfd6df;border-radius:6px;padding:6px 8px;font:inherit}
   #cnBox .row{display:flex;align-items:center;gap:8px}
-  #cnBox .row span{flex:1;font-size:12px;color:#555}
-  #cnBox .row button{background:#1f3a5f;color:#fff;border:none;border-radius:6px;padding:6px 14px;cursor:pointer;font-weight:600}`;
+  #cnBox .row span{flex:1 1 auto;min-width:0;font-size:12px;color:#555}
+  #cnBox .row button{flex:0 0 auto;width:auto;background:#1f3a5f;color:#fff;border:none;border-radius:6px;padding:6px 14px;cursor:pointer;font-weight:600}`;
   let task = null, profile = null, all = [], names = {}, view = 'page';
 
   async function findTask(c){
