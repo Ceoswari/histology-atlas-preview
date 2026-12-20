@@ -8108,21 +8108,6 @@
       "parent": "secondary-lymphoid-nodule"
     },
     {
-      "id": "mantle-zone",
-      "label": "Mantle zone",
-      "box": [
-        0.2379,
-        0.4061,
-        0.05905,
-        0.031
-      ],
-      "part_of": "The secondary lymphoid follicle, in the outer cortex.",
-      "identify": "Dense rim of small, dark, resting B lymphocytes crowded around the paler germinal center, usually thickest on the side facing the capsule.",
-      "function": "Holds naive B cells pushed aside by the expanding germinal center. They keep recirculating or join a later response.",
-      "description": "The mantle zone is the dark ring of small lymphocytes that surrounds the germinal center of a secondary follicle. It is made almost entirely of small, resting, naive B cells that express surface IgM and IgD. When a germinal center forms, it expands inside the old primary follicle and pushes these bystander B cells outward, so the mantle is really the remnant of the primary follicle. It is usually thicker on the side facing the capsule, giving the follicle a polarized, cap-like look, and it fades at its outer edge into the paracortex.\n\nBecause its cells are small with dense nuclei and scant cytoplasm, the mantle stains darker than the germinal center, and the contrast is how you recognize a secondary follicle at low power. A few T cells and macrophages are scattered among the B cells, and the follicular dendritic cell network extends out into it. Clinically, mantle cell lymphoma arises from B cells of this zone; the lymphoma cells carry a t(11;14) translocation that overexpresses cyclin D1 and can expand the mantle until the germinal center disappears.",
-      "parent": "secondary-lymphoid-nodule"
-    },
-    {
       "id": "paracortex",
       "label": "Paracortex",
       "box": [
@@ -8179,7 +8164,7 @@
     {
       "id": "small-lymphocyte",
       "label": "Small lymphocyte",
-      "parent": "mantle-zone",
+      "parent": "secondary-lymphoid-nodule",
       "box": [
         0.2519,
         0.43185,
@@ -8324,7 +8309,7 @@
     {
       "id": "mantle-cell-lymphoma",
       "title": "Mantle cell lymphoma",
-      "compare_to": "mantle-zone",
+      "compare_to": "secondary-lymphoid-nodule",
       "image": null,
       "key_features": ""
     },
