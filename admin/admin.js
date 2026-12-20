@@ -140,8 +140,9 @@ window.Admin = (() => {
   // The nav mirrors the student site (docs/backend.md, "Page mapping"): Home page, each system (its page, lectures and
   // modules, slides, quizzes), Basics, Body map; then the workspace tools. Each item: [href, label, icon, section color, role]
   const Q = new URLSearchParams(location.search), FILE = location.pathname.split('/').pop() || 'index.html';
-  const SITE = [['home-page.html', 'Home page', 'house', 'content'], 'systems', ['modules.html?collection=basics', 'Basics', 'book-open', 'content'],
-    ['body-map.html', 'Body map', 'person-standing', 'content']];
+  // Caleb, Dec 20, 2026: Basics and Body map sat under the 15 systems, off screen; they come first now
+  const SITE = [['home-page.html', 'Home page', 'house', 'content'], ['modules.html?collection=basics', 'Basics', 'book-open', 'content'],
+    ['body-map.html', 'Body map', 'person-standing', 'content'], 'systems'];
   const TOOLS = [['index.html', 'Dashboard', 'layout-dashboard', 'home'], ['tasks.html', 'Tasks', 'list-todo', 'tasks'], ['drafts.html', 'AI drafts', 'sparkles', 'drafts'],
     ['slides.html', 'Slide library', 'layers', 'slides'], ['people.html', 'People', 'users', 'people', 'admin'], ['settings.html', 'Site settings', 'settings', 'people']];
   // A system's own page (title, intro, shown) is edited in Home page (home-page.html?system=<id>), so the group has no item for it (#105)
@@ -398,6 +399,7 @@ window.Admin = (() => {
     defaultShows();
     await navSystems(c);
     draftBadge(c); taskBadge(c);
+    if (!window.ClaudeNotes) { const sc = document.createElement('script'); sc.src = '../wireframe/claude-notes.js?v=188'; document.head.appendChild(sc); }   // Notes for Claude tab
     return { session, profile, c };
   }
 
