@@ -86,6 +86,8 @@
   const db = async (fn) => fn(await client());
   // "View as student" (#126, staff on student pages): page data comes from a second client that never reads the saved
   // sign-in, so row level security answers exactly as it does for a student. Sign-in, profile and saving keep the real one.
+  // Caleb, Dec 20, 2026: opening a slide in edit mode always leaves "View as student" (it used to stick and hide the slide)
+  try { if (new URLSearchParams(location.search).get('mode') === 'edit') sessionStorage.removeItem('atlas-as-student'); } catch (e) { /* storage blocked */ }
   const AS_STUDENT = (() => { try { return !window.ATLAS_FORCE_BACKEND && sessionStorage.getItem('atlas-as-student') === '1'; } catch (e) { return false; } })();
   let anonP = null;
   const anon = () => anonP || (anonP = client().then(() => window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey,

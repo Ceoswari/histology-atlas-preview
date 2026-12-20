@@ -35,8 +35,12 @@
     b.innerHTML = `<a class="brand" href="home.html"><b>Histology Atlas</b><span>CMSRU</span></a>
       <nav class="links" aria-label="Atlas">${LINKS.map(([p, l, h]) => `<a href="${h}" data-sec="${SEC[p]}"${p === page || (p === 'home' && page === 'system') ? ' aria-current="page"' : ''}>${l}</a>`).join('')}</nav>`;
     if (search) { search.placeholder = 'Search structures, slides, diseases'; b.append(search); }
-    b.insertAdjacentHTML('beforeend', '<a class="quiet" href="sitemap.html">Site map</a><a class="quiet" href="../admin/login.html">Faculty</a>');
+    // Caleb, Dec 20, 2026: signing in from here brings you back to this page; signed-in faculty get the Dashboard instead
+    const back = encodeURIComponent('../wireframe/' + (location.pathname.split('/').pop() || 'home.html') + location.search + location.hash);
+    b.insertAdjacentHTML('beforeend', `<a class="quiet" href="sitemap.html">Site map</a><a class="quiet" id="facultyLink" href="../admin/login.html?next=${back}">Faculty</a>`);
     b.classList.add('built');
+    Promise.resolve(window.Atlas && Atlas.backend === 'supabase' && Atlas.staff && Atlas.staff()).then(p => { const a = document.getElementById('facultyLink');
+      if (p && a) { a.href = '../admin/index.html'; a.textContent = 'Dashboard'; } }).catch(() => {});
   }
   document.addEventListener('DOMContentLoaded', bar);
 })();

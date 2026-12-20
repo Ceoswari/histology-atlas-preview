@@ -573,8 +573,8 @@ if (new URLSearchParams(location.search).get('mode') !== 'edit' || Atlas.asStude
 // signed-in staff on the database site (the files wireframe keeps them for building), and never while viewing as student.
 (() => { const B = ['modeBtn', 'qOpen'].map(id => document.getElementById(id)), show = on => B.forEach(b => { if (b) b.style.display = on ? '' : 'none'; });
   if (Atlas.backend !== 'supabase') return; show(false);
-  if (Atlas.asStudent) { const u = new URL(location.href); if (u.searchParams.get('mode') === 'edit') { u.searchParams.delete('mode'); history.replaceState(null, '', u); } return; }
-  Promise.resolve(Atlas.staff && Atlas.staff()).then(p => show(!!p)).catch(() => {}); })();
+  // Caleb, Dec 20, 2026: the Faculty edit switch stays reachable while viewing as student, so one click goes back
+  Promise.resolve(Atlas.staff && Atlas.staff()).then(p => { if (!p) return; if (Atlas.asStudent) { const m = document.getElementById('modeBtn'); if (m) m.style.display = ''; } else show(true); }).catch(() => {}); })();
 const saveVis = () => { try { localStorage.setItem(LKEY, JSON.stringify([...labelsOn])); localStorage.setItem(MKEY, JSON.stringify([...markersOn])); } catch {} };
 // Thirth, Dec 17, 2026: a label is never on while its outline is off. Turning a label on turns the outline on;
 // turning an outline off turns the label off.
@@ -594,10 +594,14 @@ function spotSize(ex){ if (!ex || !ex.box) return ''; const m = ex.marker || (ex
   return `about ${fmtL(wu)} × ${fmtL(hu)}, area ${a >= 1e6 ? (a/1e6).toFixed(2) + ' mm²' : Math.round(a).toLocaleString() + ' µm²'}`; }
 const text = (v, ph) => v ? v : `<span class="empty">${ph}</span>`;
 
-Atlas.getSlide(SID, 'heme-onc').then(init).catch(e => {
-  $('pageBody').innerHTML = Atlas.backend === 'supabase'
-    ? `<p>This slide is not published yet, or there is no slide called <code>${SID}</code>.</p><p class="note">Faculty: <a href="../admin/login.html">sign in</a> to see slides that are still hidden.</p>`
-    : `<p>Could not load <code>${SID}</code>. Serve the repo root (not wireframe/) so ../content is reachable.</p>`;
+Atlas.getSlide(SID, 'heme-onc').then(init).catch(async e => {
+  const here = location.pathname.split('/').pop() + location.search + location.hash;
+  let staff = null; try { staff = Atlas.staff && await Atlas.staff(); } catch (x) { /* signed out */ }
+  $('pageBody').innerHTML = Atlas.backend !== 'supabase' ? `<p>Could not load <code>${SID}</code>. Serve the repo root (not wireframe/) so ../content is reachable.</p>`
+    : staff && Atlas.asStudent ? `<p>Students cannot see this slide yet, and you are viewing as a student.</p><p><button class="btn" id="backFaculty">Back to faculty view</button></p>`
+    : staff ? `<p>There is no slide called <code>${SID}</code>.</p>`
+    : `<p>This slide is not published yet, or there is no slide called <code>${SID}</code>.</p><p class="note">Faculty: <a href="../admin/login.html?next=${encodeURIComponent('../wireframe/' + here)}">sign in</a> to see slides that are still hidden. You will come back to this page.</p>`;
+  const b = document.getElementById('backFaculty'); if (b) b.onclick = () => { try { sessionStorage.removeItem('atlas-as-student'); } catch (x) {} location.reload(); };
 });
 
 function init(d){
@@ -1334,6 +1338,7 @@ function setupEditUI(){
   if (editMode) SDB.start();
 }
 $('modeBtn').onclick = () => { const u = new URL(location.href);
+  if (!editMode) { try { sessionStorage.removeItem('atlas-as-student'); } catch (x) {} }
   editMode ? u.searchParams.delete('mode') : u.searchParams.set('mode', 'edit'); location.href = u.toString(); };
 
 // edit box: follows the selected spot; drag to move (outline moves with it), handles to resize

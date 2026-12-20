@@ -292,6 +292,7 @@ window.Admin = (() => {
   }
   // where to go after signing in or choosing a password: an admin page in this folder, never another site
   const nextPage = () => { const n = new URLSearchParams(location.search).get('next') || '';
+    if (/^\.\.\/wireframe\/[a-z-]+\.html(\?[^#]*)?(#[\w=&.%-]*)?$/.test(n)) return n;   // back to the student page you were on (Dec 20, 2026)
     return /^[a-z]+\.html(\?[^#]*)?$/.test(n) && !/^(login|password)\.html/.test(n) ? n : 'index.html'; };
   // right after signing in: the page asked for, else Tasks when you have open tasks, else the Dashboard
   async function landing(){
@@ -313,6 +314,7 @@ window.Admin = (() => {
     if (err) say(`That sign-in did not work (${err}). Sign in with your username and password below.`, 'err');
     let session = null;
     try { session = await Atlas.session(); } catch (e) { say('Could not reach the database: ' + e.message, 'err'); }
+    if (session && /^\.\.\/wireframe\//.test(nextPage())) { location.replace(nextPage()); return; }   // already signed in: straight back
     if (session) {
       $('form').classList.add('hidden');
       $('already').classList.remove('hidden');
