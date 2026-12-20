@@ -742,7 +742,7 @@ function drawOutline(){
         return `<ellipse cx="${((a.x + e.x) / 2).toFixed(1)}" cy="${((a.y + e.y) / 2).toFixed(1)}" rx="${((e.x - a.x) / 2).toFixed(1)}" ry="${((e.y - a.y) / 2).toFixed(1)}"/>`; }).join('') + '</g>'; }); }
   if (sel != null && R[sel] && markersOn.has(R[sel].id)) { const ex = exs(R[sel])[selEx]; if (ex && own(ex)) h += Style.mk(sel, ex, false); }
   if (pin && R[pin.i] && !(pin.i === sel && markersOn.has(R[pin.i].id) && pin.j === selEx)) h += Style.mk(pin.i, pin.ex, false);   // what was clicked
-  if (hov && R[hov.i] && !(pin && pin.i === hov.i && pin.j === hov.j)) h += Style.mk(hov.i, hov.ex, true);           // what the pointer is on
+  if (hov && !hov.quiet && R[hov.i] && !(pin && pin.i === hov.i && pin.j === hov.j)) h += Style.mk(hov.i, hov.ex, true);           // what the pointer is on
   if (SDB.active()) h += SDB.svg();                                   // AI drafts, dashed (edit mode, database only)
   g.innerHTML = h;
 }
@@ -1681,7 +1681,16 @@ function hlTree(i){ document.querySelectorAll('.tpane .nd.hl, #ivList .hl').forE
   if (i != null) document.querySelectorAll(`.tpane .nd[data-row="${i}"], #ivList [data-iv="${i}"]`).forEach(n => n.classList.add('hl')); }
 function placeTip(t, x, y){ const rc = $('osd').getBoundingClientRect();
   Object.assign(t.style, { left: Math.min(x - rc.left + 14, rc.width - t.offsetWidth - 8) + 'px', top: Math.min(y - rc.top + 16, rc.height - 34) + 'px' }); }
-function hoverOff(){ clearTimeout(tipT); tipAt = null; if (hov) { hov = null; hideTip(); drawOutline(); } hideTip(); hlTree(null); }
+const BIG_SHARE = 0.3, BIG_REST = 1200; let bigT = 0;   // share of the view, rest in ms
+function bigInView(hit){ const ex = hit.ex || exs(R[hit.i])[hit.j]; if (!ex || !ex.box || !osd) return false;
+  const v = viewFrac(), [x, y, w, h] = ex.box, ow = Math.max(0, Math.min(x + w, v.x1) - Math.max(x, v.x0)), oh = Math.max(0, Math.min(y + h, v.y1) - Math.max(y, v.y0));
+  const va = (v.x1 - v.x0) * (v.y1 - v.y0); if (ow * oh < BIG_SHARE * va) return false;   // its box is not even that big
+  const G = ex.outline && ex.outline.length ? ex.outline : null; if (!G) return true;
+  const inside = (px, py) => { let c = false; for (const P of G) for (let a = 0, b = P.length - 1; a < P.length; b = a++) {   // even-odd, holes count
+    const [xa, ya] = P[a], [xb, yb] = P[b]; if ((ya > py) !== (yb > py) && px < (xb - xa) * (py - ya) / (yb - ya) + xa) c = !c; } return c; };
+  let n = 0; const N = 14; for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) if (inside(v.x0 + (i + .5) / N * (v.x1 - v.x0), v.y0 + (j + .5) / N * (v.y1 - v.y0))) n++;
+  return n >= BIG_SHARE * N * N; }   // share of the view the shape really covers (a thin capsule ring does not count)
+function hoverOff(){ clearTimeout(tipT); clearTimeout(bigT); tipAt = null; if (hov) { hov = null; hideTip(); drawOutline(); } hideTip(); hlTree(null); }
 function hoverMove(e){
   const onSlide = e.target && e.target.closest && e.target.closest('.openseadragon-canvas');   // not through In view, the tools or a label
   if (!onSlide || !osd || !W || tracing || stroke || (editMode && tool !== 'select') || e.buttons) { hoverOff(); if (!onSlide) $('osd').style.cursor = ''; return; }
@@ -1692,7 +1701,11 @@ function hoverMove(e){
     if (!t) { t = document.createElement('div'); t.id = 'hovtip'; t.hidden = true; osd.canvas.parentNode.appendChild(t); }
     if (!hit) { hoverOff(); $('osd').style.cursor = ''; return; }
     $('osd').style.cursor = 'pointer';
-    if (!same) { hov = hit; drawOutline(); hlTree(hit.i); t.hidden = true; }
+    if (!same) { clearTimeout(bigT); hov = hit;
+      // Caleb, Dec 20, 2026: a structure that fills much of the view (the medulla, red pulp) flashed the whole slide on every
+      // pass of the mouse. Its outline now lights only after the pointer rests on it (or on a click); its name still shows.
+      if (!editMode && bigInView(hit)) { hov.quiet = true; const h0 = hov; bigT = setTimeout(() => { if (hov === h0) { hov.quiet = false; drawOutline(); } }, BIG_REST); }
+      drawOutline(); hlTree(hit.i); t.hidden = true; }
     if (!t.hidden) { placeTip(t, ex, ey); return; }                            // shown: it follows the pointer while you stay on it
     if (same && tipAt && Math.hypot(ex - tipAt.x, ey - tipAt.y) <= 3) return;   // resting: let the timer run
     tipAt = { x: ex, y: ey }; clearTimeout(tipT);
