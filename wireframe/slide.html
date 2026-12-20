@@ -506,6 +506,7 @@
     <div class="panel-body" id="pageBody"></div>
     <div class="pager" id="pager"></div>
     <div class="panel-foot">
+      <a class="btn" id="basicsLink" href="basics.html" hidden title="The schema of this slide, before you explore it">Basics for this slide</a>
       <a class="btn" href="quiz.html">Quiz this slide</a>
       <button class="btn" id="markDone">Mark slide done</button>
       <span class="note" id="done"></span>
@@ -594,6 +595,10 @@ function spotSize(ex){ if (!ex || !ex.box) return ''; const m = ex.marker || (ex
   return `about ${fmtL(wu)} × ${fmtL(hu)}, area ${a >= 1e6 ? (a/1e6).toFixed(2) + ' mm²' : Math.round(a).toLocaleString() + ' µm²'}`; }
 const text = (v, ph) => v ? v : `<span class="empty">${ph}</span>`;
 
+// Caleb, Dec 20, 2026: every slide links to its Basics module (the schema first), and the module links back to the slide.
+// The module is the Basics one whose slug ends in -basics and whose steps use this slide.
+Promise.resolve(Atlas.listBasics && Atlas.listBasics()).then(ms => { const m = (ms || []).find(x => /-basics$/.test(x.slug || '') && (x.steps || []).some(st => st.slide_id === SID));
+  const a = $('basicsLink'); if (m && a) { a.href = `module.html?basics=${encodeURIComponent(m.slug)}`; a.hidden = false; } }).catch(() => {});
 Atlas.getSlide(SID, 'heme-onc').then(init).catch(async e => {
   const here = location.pathname.split('/').pop() + location.search + location.hash;
   let staff = null; try { staff = Atlas.staff && await Atlas.staff(); } catch (x) { /* signed out */ }
