@@ -81,6 +81,7 @@
   .editbar b{margin-right:4px}
   .editbar .st{margin-left:auto;color:#555}
   #ebox{position:absolute;border:2px dashed #111;box-shadow:0 0 0 2px #fff,inset 0 0 0 1px #fff;z-index:7;cursor:move;touch-action:none}
+  .cmpimg{padding:8px 10px 0;overflow:auto}.cmpimg img{display:block;width:100%;max-height:62vh;object-fit:contain;background:#f4f4f4;border-radius:6px;cursor:zoom-in}.cmpimg .credit{font-size:11px;opacity:.75;margin:4px 0 0}
   #rchip{position:absolute;z-index:9;display:flex;align-items:center;gap:8px;background:#fff;color:#111;border:1px solid #111;border-radius:8px;padding:6px 8px;font-size:13px;box-shadow:0 3px 12px rgba(0,0,0,.25);max-width:340px}
   #rchip b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
   #rchip span{opacity:.65} #rchip button{font:inherit;cursor:pointer;border:1px solid #2f80ed;background:#2f80ed;color:#fff;border-radius:6px;padding:4px 8px;white-space:nowrap}
@@ -1063,6 +1064,12 @@ function openInfo(i, j = 0, label = true){ pin = null; sel = i; selEx = j; detai
   const row = document.querySelector(`#pageBody .tpane [data-row="${i}"]`); if (row) row.scrollIntoView({ block: 'nearest' }); }
 function openCompare(i){ const p = D.pathology[i]; $('compare').hidden = false; $('wrap').classList.add('comparing');
   $('cmpTitle').textContent = p.title; $('cmpNote').innerHTML = 'Key features: ' + text(p.key_features, 'write-up goes here.');
+  // Caleb, Dec 20, 2026: open-license pathology pictures (Wikimedia, CDC PHIL), credit and license under each one
+  const im = p.image, box = $('cmpBox');
+  if (im && (im.picture || im.file)) { box.className = 'cmpimg'; const src = '../images/' + (im.picture || im.file);   // picture: a still picture (no micron scale, so the database keeps it out of 'file')
+    box.innerHTML = `<a href="${esc(src)}" target="_blank" rel="noopener" title="Open the full picture"><img src="${esc(src)}" alt="${esc(p.title)}"></a>`
+      + `<p class="credit">${esc(im.credit || im.source || '')}${im.license_url ? `, <a href="${esc(im.license_url)}" target="_blank" rel="noopener">${esc(im.license || '')}</a>` : im.license ? ', ' + esc(im.license) : ''}${im.url ? `. <a href="${esc(im.url)}" target="_blank" rel="noopener">Source</a>` : ''}</p>`; }
+  else { box.className = 'ph'; box.textContent = 'No picture for this one yet.'; }
   const j = R.findIndex(r => r.id === p.compare_to); if (j >= 0) setTimeout(() => pick(j), 50); }
 $('cmpClose').onclick = () => { $('compare').hidden = true; $('wrap').classList.remove('comparing'); };
 
