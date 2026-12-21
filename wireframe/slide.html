@@ -1068,7 +1068,7 @@ function openCompare(i){ const p = D.pathology[i]; $('compare').hidden = false; 
   const im = p.image, box = $('cmpBox');
   if (im && (im.picture || im.file)) { box.className = 'cmpimg'; const src = '../images/' + (im.picture || im.file);   // picture: a still picture (no micron scale, so the database keeps it out of 'file')
     box.innerHTML = `<a href="${esc(src)}" target="_blank" rel="noopener" title="Open the full picture"><img src="${esc(src)}" alt="${esc(p.title)}"></a>`
-      + `<p class="credit">${esc(im.credit || im.source || '')}${im.license_url ? `, <a href="${esc(im.license_url)}" target="_blank" rel="noopener">${esc(im.license || '')}</a>` : im.license ? ', ' + esc(im.license) : ''}${im.url ? `. <a href="${esc(im.url)}" target="_blank" rel="noopener">Source</a>` : ''}</p>`; }
+      + `<p class="credit">${esc(im.credit || im.source || '')}${im.license && !String(im.credit || '').includes(im.license) ? ', ' + esc(im.license) : ''}. ${im.license_url ? `<a href="${esc(im.license_url)}" target="_blank" rel="noopener">License</a>` : ''}${im.license_url && im.url ? ', ' : ''}${im.url ? `<a href="${esc(im.url)}" target="_blank" rel="noopener">Source</a>` : ''}</p>`; }
   else { box.className = 'ph'; box.textContent = 'No picture for this one yet.'; }
   const j = R.findIndex(r => r.id === p.compare_to); if (j >= 0) setTimeout(() => pick(j), 50); }
 $('cmpClose').onclick = () => { $('compare').hidden = true; $('wrap').classList.remove('comparing'); };
