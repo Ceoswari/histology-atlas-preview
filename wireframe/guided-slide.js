@@ -160,12 +160,15 @@ window.GuidedSlide = (() => {
       const big = t.ex ? vpRect(t.ex.box) : r;
       let dest = null;
       if (big.width / px < 12 && big.height / px < 12) {   // a cell that is a dot at this zoom: bring it up to about 60 px
-        const s = Math.max(big.width, big.height, 1e-6) * cs.x / 90, c = big.getCenter();   // about 90 px: a third of a small view
+        // about 90 px, but never past 2.5 times the scan (Caleb, Dec 21, 2026: a Barr body zoomed in far too close)
+        const s = Math.max(Math.max(big.width, big.height, 1e-6) * cs.x / 90, cs.x / (2.5 * W)), c = big.getCenter();
         dest = new OpenSeadragon.Rect(c.x - s / 2, c.y - s * cs.y / cs.x / 2, s, s * cs.y / cs.x);
       } else {
         // Caleb, Dec 21, 2026: zoom out one more step, so a cell sits in its surroundings instead of filling the screen
         const g = Math.max(0, Math.max(big.width * 3, big.height * 3 * cs.x / cs.y) - (big.width + 2 * pad)) / 2;
         const R = new OpenSeadragon.Rect(r.x - pad - g, r.y - pad - g * cs.y / cs.x, r.width + 2 * (pad + g), r.height + 2 * (pad + g * cs.y / cs.x));
+        const minW = cs.x / (2.5 * W);   // never past 2.5 times the scan
+        if (R.width < minW) { const c = R.getCenter(), h = minW * cs.y / cs.x; R.x = c.x - minW / 2; R.y = c.y - h / 2; R.width = minW; R.height = h; }
         if (R.x >= vb.x && R.y >= vb.y && R.x + R.width <= vb.x + vb.width && R.y + R.height <= vb.y + vb.height) return;
         dest = R.width <= vb.width && R.height <= vb.height ? new OpenSeadragon.Rect(R.getCenter().x - vb.width / 2, R.getCenter().y - vb.height / 2, vb.width, vb.height)
           : new OpenSeadragon.Rect(R.x - R.width * 0.1, R.y - R.height * 0.1, R.width * 1.2, R.height * 1.2);

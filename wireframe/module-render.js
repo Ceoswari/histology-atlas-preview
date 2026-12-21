@@ -55,7 +55,7 @@ window.ModuleRender = (() => {
     const el = document.createElement('div'); el.className = 'hsfig';
     el.innerHTML = `<div class="hs-tools"><span class="note">Point at a cell to see what it is.</span><button type="button" class="btn hs-all" aria-pressed="false">Show all names</button></div>
       <div class="hs-wrap"><img src="${E(im.getAttribute('src'))}" alt="${E(im.alt)}">${hs.map((h, i) => { const [x, y, w, hh] = h.box.map(Number);
-        return `<button type="button" class="hs" data-i="${i}" style="left:${x * 100}%;top:${y * 100}%;width:${w * 100}%;height:${hh * 100}%" aria-label="${E(h.label)}"><span class="hs-name">${E(h.label)}</span></button>`; }).join('')}
+        return `<button type="button" class="hs${hs.findIndex(g => g.label === h.label) < i ? ' hs-dup' : ''}" data-i="${i}" style="left:${x * 100}%;top:${y * 100}%;width:${w * 100}%;height:${hh * 100}%" aria-label="${E(h.label)}"><span class="hs-name">${E(h.label)}</span></button>`; }).join('')}
       <div class="hs-card" hidden></div></div>${cap ? `<p class="hs-cap">${cap.innerHTML}</p>` : ''}`;
     fig.replaceWith(el);
     const wrap = el.querySelector('.hs-wrap'), card = wrap.querySelector('.hs-card');
@@ -153,15 +153,12 @@ window.ModuleRender = (() => {
       ${typed ? `<form id="typed" class="typed"><input id="typedIn" autocomplete="off" aria-label="Your answer" placeholder="Type your answer"><button class="btn" type="submit">Check</button></form>`
         : (c.choices || []).map(x => `<button class="c" data-c="${E(x)}">${E(x)}</button>`).join('')}<div id="cAfter" aria-live="polite"></div></div></div>`; }
       if (st.kind === 'slide') {
+        // Caleb, Dec 21, 2026: the slide step is the walk-through's quiz: find each structure on the real slide; free exploring is on the slide's page
         const s = st.s, c = st.check;
-        body = `<div class="stepbody"><div><div class="stage">${s.image && s.image.file ? '<div id="osd"></div>' : `<div class="ph">${s.stain || ''} image of ${s.title} (placeholder)</div>`}</div>
-        ${c ? `<div class="check"><b>Quick check</b><p>${c.prompt}</p>${c.choices.map(x => `<button class="c" data-c="${x.replace(/"/g, '&quot;')}">${x}</button>`).join('')}<div id="cAfter"></div></div>`
-            : '<div class="check empty">Quick check goes here once this slide has write-ups or quiz items.</div>'}
-        <p class="note"><a class="inview" href="slide.html?slide=${s.id}">Open the full viewer</a></p></div>
-      <div><h2 style="margin-top:0"${pencil(st)}>${s.title}</h2>${focus(st)}<p>${s.summary || '<span class="empty">Summary goes here.</span>'}</p>
-        <b>Find these on the slide</b><div class="finds">${s.regions.map(r => `<a class="inview" href="slide.html?slide=${s.id}#s=${r.id}">${r.label}</a>`).join('')}</div>
-        ${(s.pathology || []).length ? `<p class="note">Pathology on this slide: ${s.pathology.map(p => p.title).join(', ')}</p>` : ''}
-        </div></div>`;   // Caleb, Dec 21, 2026: the quick check sits under the slide, where it is seen
+        body = `<div class="box"><span class="kindtag">Find it</span><h2 style="margin-top:0"${pencil(st)}>Find it on the slide: ${E(s.title)}</h2>${focus(st)}
+        ${s.image && s.image.file ? '<div id="findq"></div>' : `<div class="ph">${s.stain || ''} image of ${s.title} (placeholder)</div>`}
+        ${c && !(s.image && s.image.file) ? `<div class="check"><b>Quick check</b><p>${c.prompt}</p>${c.choices.map(x => `<button class="c" data-c="${x.replace(/"/g, '&quot;')}">${x}</button>`).join('')}<div id="cAfter"></div></div>` : ''}
+        <p class="note">Want to look around on your own? <a href="slide.html?slide=${s.id}">Explore the whole slide</a>.</p></div>`;
       }
       const last = step === steps.length - 1;
       const back = step ? '<button class="btn" id="prev">&larr; Back</button>' : '<span></span>';
@@ -179,14 +176,15 @@ window.ModuleRender = (() => {
       if (isGuided(st)) wireGuided(st);
       if (o.onRendered) o.onRendered(st, step, root);   // #132: the in-place editor makes this step editable
       if (st.kind === 'slide') {
-        if (st.check) { const c = st.check;
+        if (st.check && q('#cAfter')) { const c = st.check;
           const paint = () => { const p = answers[step]; if (p == null) return;
             root.querySelectorAll('.check button.c').forEach(b => { if (b.dataset.c === c.answer) b.classList.add('right'); else if (b.dataset.c === p) b.classList.add('wrong'); });
             q('#cAfter').innerHTML = `<p><b>${p === c.answer ? 'Correct.' : 'Not quite. It is ' + c.answer + '.'}</b></p>${c.why ? `<div class="why">${c.why}</div>` : ''}`; markDone(step); };
           root.querySelectorAll('.check button.c').forEach(b => b.onclick = () => { if (answers[step] == null) { answers[step] = b.dataset.c; paint(); } });
           paint(); }
-        if (st.s.image && st.s.image.file && window.OpenSeadragon) osd = OpenSeadragon({ element: q('#osd'), tileSources: `../images/${st.s.image.file}`,
-          showNavigationControl: false, maxZoomPixelRatio: 2.2 });
+        if (st.s.image && st.s.image.file && window.OpenSeadragon && window.AtlasFind && q('#findq')) {
+          const targets = steps.filter(x => isGuided(x) && x.s && x.s.id === st.s.id).flatMap(x => (x.d.terms || []).map(t => t.region)).filter(Boolean);
+          osd = AtlasFind.mount(q('#findq'), st.s, { targets, max: 8, onDone: () => markDone(step) }).osd; }
       }
     }
     // ---- guided slide sections and the review (#116) ----
