@@ -1,0 +1,214 @@
+{
+ "parts": [
+  {
+   "box": [
+    0.0313,
+    0.1524,
+    0.0703,
+    0.179
+   ],
+   "label": "Myeloblast",
+   "text": "Big round nucleus with fine chromatin and nucleoli, a thin rim of blue cytoplasm, no granules."
+  },
+  {
+   "box": [
+    0.1396,
+    0.1298,
+    0.088,
+    0.2242
+   ],
+   "label": "Promyelocyte",
+   "text": "Often the biggest cell of the line. Blue cytoplasm full of coarse purple primary granules, some over the nucleus."
+  },
+  {
+   "box": [
+    0.2646,
+    0.1581,
+    0.0658,
+    0.1677
+   ],
+   "label": "Myelocyte",
+   "text": "Round nucleus, coarser chromatin, no nucleolus. Pink-lilac cytoplasm with fine granules and a pale Golgi patch. The last stage that divides."
+  },
+  {
+   "box": [
+    0.3755,
+    0.1665,
+    0.0592,
+    0.1508
+   ],
+   "label": "Metamyelocyte",
+   "text": "Nucleus dented into a kidney bean; the dent is less than half its width. Pale pink cytoplasm with fine granules."
+  },
+  {
+   "box": [
+    0.479,
+    0.1722,
+    0.0547,
+    0.1395
+   ],
+   "label": "Band",
+   "text": "Nucleus is one even, curved C or U with no thin strands yet."
+  },
+  {
+   "box": [
+    0.5771,
+    0.1722,
+    0.0547,
+    0.1395
+   ],
+   "label": "Segmented neutrophil",
+   "text": "Three to five lobes joined by thin strands. The finished cell, ready to leave for the blood."
+  },
+  {
+   "box": [
+    0.0291,
+    0.6145,
+    0.0747,
+    0.1903
+   ],
+   "label": "Proerythroblast",
+   "text": "Big round nucleus with fine chromatin and nucleoli; the cytoplasm rim is the deepest blue of any cell here, sometimes with small bumps."
+  },
+  {
+   "box": [
+    0.1506,
+    0.6258,
+    0.0658,
+    0.1677
+   ],
+   "label": "Basophilic erythroblast",
+   "text": "Smaller, no nucleolus, chromatin starting to clump in a checkerboard. Cytoplasm still strongly blue."
+  },
+  {
+   "box": [
+    0.2701,
+    0.6399,
+    0.0547,
+    0.1395
+   ],
+   "label": "Polychromatophilic erythroblast",
+   "text": "Gray-blue to lilac cytoplasm: pink hemoglobin mixed with fading blue ribosomes. Round nucleus with coarse clumps."
+  },
+  {
+   "box": [
+    0.3832,
+    0.654,
+    0.0437,
+    0.1113
+   ],
+   "label": "Orthochromatic erythroblast",
+   "text": "About red cell size, cytoplasm nearly pink, a tiny solid black nucleus that is about to be pushed out."
+  },
+  {
+   "box": [
+    0.4863,
+    0.6585,
+    0.0401,
+    0.1023
+   ],
+   "label": "Reticulocyte",
+   "text": "No nucleus, a little bigger than a red cell, faint blue-gray from leftover ribosomes. Leaves the marrow for the blood."
+  },
+  {
+   "box": [
+    0.5859,
+    0.6625,
+    0.037,
+    0.0944
+   ],
+   "label": "Red blood cell",
+   "text": "The finished cell: pink, no nucleus, pale center. Seen in blood, the ruler for size."
+  },
+  {
+   "box": [
+    0.4487,
+    0.7565,
+    0.0139,
+    0.0355
+   ],
+   "label": "Extruded nucleus",
+   "text": "The nucleus pushed out of the orthochromatic erythroblast. A macrophage eats it."
+  },
+  {
+   "box": [
+    0.712,
+    0.0792,
+    0.2342,
+    0.5674
+   ],
+   "label": "Megakaryocyte",
+   "text": "The giant of the marrow, drawn to scale: one huge nucleus folded into many lobes, and pink-purple granular cytoplasm that becomes platelets."
+  },
+  {
+   "box": [
+    0.7956,
+    0.6223,
+    0.0481,
+    0.2919
+   ],
+   "label": "Proplatelet strand",
+   "text": "A long arm of megakaryocyte cytoplasm. In the marrow it reaches into a sinusoid and breaks into platelets."
+  },
+  {
+   "box": [
+    0.7987,
+    0.6981,
+    0.0152,
+    0.0355
+   ],
+   "label": "Platelet",
+   "text": "A 2 to 3 micrometer piece of megakaryocyte cytoplasm. It has no nucleus and plugs damaged vessels."
+  },
+  {
+   "box": [
+    0.8165,
+    0.7868,
+    0.0152,
+    0.0355
+   ],
+   "label": "Platelet",
+   "text": "A 2 to 3 micrometer piece of megakaryocyte cytoplasm. It has no nucleus and plugs damaged vessels."
+  },
+  {
+   "box": [
+    0.8101,
+    0.8868,
+    0.0152,
+    0.0355
+   ],
+   "label": "Platelet",
+   "text": "A 2 to 3 micrometer piece of megakaryocyte cytoplasm. It has no nucleus and plugs damaged vessels."
+  },
+  {
+   "box": [
+    0.8532,
+    0.8513,
+    0.0152,
+    0.0355
+   ],
+   "label": "Platelet",
+   "text": "A 2 to 3 micrometer piece of megakaryocyte cytoplasm. It has no nucleus and plugs damaged vessels."
+  },
+  {
+   "box": [
+    0.7677,
+    0.8352,
+    0.0152,
+    0.0355
+   ],
+   "label": "Platelet",
+   "text": "A 2 to 3 micrometer piece of megakaryocyte cytoplasm. It has no nucleus and plugs damaged vessels."
+  },
+  {
+   "box": [
+    0.85,
+    0.7384,
+    0.0152,
+    0.0355
+   ],
+   "label": "Platelet",
+   "text": "A 2 to 3 micrometer piece of megakaryocyte cytoplasm. It has no nucleus and plugs damaged vessels."
+  }
+ ]
+}

@@ -1,0 +1,964 @@
+{
+"parts": [
+{
+"box": [
+0.0333,
+0.122,
+0.2133,
+0.2561
+],
+"label": "Epithelium",
+"text": "Cells packed side by side on a surface. On these slides you meet it only as the flat cells (endothelium) lining vessels and sinuses."
+},
+{
+"box": [
+0.2733,
+0.122,
+0.2133,
+0.2561
+],
+"label": "Connective tissue",
+"text": "Cells scattered in a material they make: fibers and a gel. The star of the blood and immune slides."
+},
+{
+"box": [
+0.5133,
+0.122,
+0.2133,
+0.2561
+],
+"label": "Muscle tissue",
+"text": "On these slides mostly smooth muscle: spindle cells with cigar-shaped nuclei in the walls of arteries."
+},
+{
+"box": [
+0.7533,
+0.122,
+0.2133,
+0.2561
+],
+"label": "Nervous tissue",
+"text": "Small nerves run with the vessels. They are easy to miss on these slides."
+},
+{
+"box": [
+0.0333,
+0.4878,
+0.2133,
+0.2927
+],
+"label": "Dense irregular connective tissue",
+"text": "Thick pink collagen bundles running every way, with few cells. Tough, so it makes the wrappings and inward struts."
+},
+{
+"box": [
+0.2733,
+0.4878,
+0.2133,
+0.2927
+],
+"label": "Reticular connective tissue",
+"text": "A fine mesh of thin fibers made by reticular cells. The loose cells sit in its spaces, and lymph or blood seeps through."
+},
+{
+"box": [
+0.5133,
+0.4878,
+0.2133,
+0.2927
+],
+"label": "Adipose tissue",
+"text": "Fat cells. The fat dissolves during processing, so each is an empty round hole with a thin rim."
+},
+{
+"box": [
+0.7533,
+0.4878,
+0.2133,
+0.2927
+],
+"label": "Bone",
+"text": "Mineralized collagen: smooth, glassy pink, with small spaces holding osteocytes."
+},
+{
+"box": [
+0.1633,
+0.922,
+0.6733,
+0.039
+],
+"label": "H and E colors",
+"text": "Eosin stains proteins pink; hematoxylin stains nuclei purple-blue. Read every tissue by its pink and its purple."
+},
+{
+"box": [
+0.0667,
+0.2573,
+0.0267,
+0.0146
+],
+"label": "Endothelial cell",
+"text": "A flat lining cell with a thin, dark nucleus. It lines every vessel and sinus."
+},
+{
+"box": [
+0.0667,
+0.3159,
+0.0267,
+0.0146
+],
+"label": "Endothelial cell",
+"text": "A flat lining cell with a thin, dark nucleus. It lines every vessel and sinus."
+},
+{
+"box": [
+0.0973,
+0.2573,
+0.0267,
+0.0146
+],
+"label": "Endothelial cell",
+"text": "A flat lining cell with a thin, dark nucleus. It lines every vessel and sinus."
+},
+{
+"box": [
+0.0973,
+0.3159,
+0.0267,
+0.0146
+],
+"label": "Endothelial cell",
+"text": "A flat lining cell with a thin, dark nucleus. It lines every vessel and sinus."
+},
+{
+"box": [
+0.128,
+0.2573,
+0.0267,
+0.0146
+],
+"label": "Endothelial cell",
+"text": "A flat lining cell with a thin, dark nucleus. It lines every vessel and sinus."
+},
+{
+"box": [
+0.128,
+0.3159,
+0.0267,
+0.0146
+],
+"label": "Endothelial cell",
+"text": "A flat lining cell with a thin, dark nucleus. It lines every vessel and sinus."
+},
+{
+"box": [
+0.1587,
+0.2573,
+0.0267,
+0.0146
+],
+"label": "Endothelial cell",
+"text": "A flat lining cell with a thin, dark nucleus. It lines every vessel and sinus."
+},
+{
+"box": [
+0.1587,
+0.3159,
+0.0267,
+0.0146
+],
+"label": "Endothelial cell",
+"text": "A flat lining cell with a thin, dark nucleus. It lines every vessel and sinus."
+},
+{
+"box": [
+0.1893,
+0.2573,
+0.0267,
+0.0146
+],
+"label": "Endothelial cell",
+"text": "A flat lining cell with a thin, dark nucleus. It lines every vessel and sinus."
+},
+{
+"box": [
+0.1893,
+0.3159,
+0.0267,
+0.0146
+],
+"label": "Endothelial cell",
+"text": "A flat lining cell with a thin, dark nucleus. It lines every vessel and sinus."
+},
+{
+"box": [
+0.0873,
+0.2841,
+0.012,
+0.022
+],
+"label": "Red blood cell",
+"text": "Red cells in the lumen show that this lined space is a blood vessel."
+},
+{
+"box": [
+0.134,
+0.2841,
+0.012,
+0.022
+],
+"label": "Red blood cell",
+"text": "Red cells in the lumen show that this lined space is a blood vessel."
+},
+{
+"box": [
+0.1807,
+0.2841,
+0.012,
+0.022
+],
+"label": "Red blood cell",
+"text": "Red cells in the lumen show that this lined space is a blood vessel."
+},
+{
+"box": [
+0.312,
+0.2537,
+0.016,
+0.0146
+],
+"label": "Fibroblast",
+"text": "The cell that makes the fibers. Usually only its flat nucleus shows."
+},
+{
+"box": [
+0.352,
+0.3146,
+0.016,
+0.0146
+],
+"label": "Fibroblast",
+"text": "The cell that makes the fibers. Usually only its flat nucleus shows."
+},
+{
+"box": [
+0.392,
+0.2537,
+0.016,
+0.0146
+],
+"label": "Fibroblast",
+"text": "The cell that makes the fibers. Usually only its flat nucleus shows."
+},
+{
+"box": [
+0.432,
+0.3146,
+0.016,
+0.0146
+],
+"label": "Fibroblast",
+"text": "The cell that makes the fibers. Usually only its flat nucleus shows."
+},
+{
+"box": [
+0.5453,
+0.2476,
+0.0347,
+0.022
+],
+"label": "Smooth muscle cell",
+"text": "A spindle-shaped cell with one cigar-shaped nucleus in the middle."
+},
+{
+"box": [
+0.5827,
+0.2476,
+0.0347,
+0.022
+],
+"label": "Smooth muscle cell",
+"text": "A spindle-shaped cell with one cigar-shaped nucleus in the middle."
+},
+{
+"box": [
+0.62,
+0.2476,
+0.0347,
+0.022
+],
+"label": "Smooth muscle cell",
+"text": "A spindle-shaped cell with one cigar-shaped nucleus in the middle."
+},
+{
+"box": [
+0.6573,
+0.2476,
+0.0347,
+0.022
+],
+"label": "Smooth muscle cell",
+"text": "A spindle-shaped cell with one cigar-shaped nucleus in the middle."
+},
+{
+"box": [
+0.5573,
+0.2841,
+0.0347,
+0.022
+],
+"label": "Smooth muscle cell",
+"text": "A spindle-shaped cell with one cigar-shaped nucleus in the middle."
+},
+{
+"box": [
+0.5947,
+0.2841,
+0.0347,
+0.022
+],
+"label": "Smooth muscle cell",
+"text": "A spindle-shaped cell with one cigar-shaped nucleus in the middle."
+},
+{
+"box": [
+0.632,
+0.2841,
+0.0347,
+0.022
+],
+"label": "Smooth muscle cell",
+"text": "A spindle-shaped cell with one cigar-shaped nucleus in the middle."
+},
+{
+"box": [
+0.6693,
+0.2841,
+0.0347,
+0.022
+],
+"label": "Smooth muscle cell",
+"text": "A spindle-shaped cell with one cigar-shaped nucleus in the middle."
+},
+{
+"box": [
+0.5453,
+0.3207,
+0.0347,
+0.022
+],
+"label": "Smooth muscle cell",
+"text": "A spindle-shaped cell with one cigar-shaped nucleus in the middle."
+},
+{
+"box": [
+0.5827,
+0.3207,
+0.0347,
+0.022
+],
+"label": "Smooth muscle cell",
+"text": "A spindle-shaped cell with one cigar-shaped nucleus in the middle."
+},
+{
+"box": [
+0.62,
+0.3207,
+0.0347,
+0.022
+],
+"label": "Smooth muscle cell",
+"text": "A spindle-shaped cell with one cigar-shaped nucleus in the middle."
+},
+{
+"box": [
+0.6573,
+0.3207,
+0.0347,
+0.022
+],
+"label": "Smooth muscle cell",
+"text": "A spindle-shaped cell with one cigar-shaped nucleus in the middle."
+},
+{
+"box": [
+0.7853,
+0.2537,
+0.1493,
+0.022
+],
+"label": "Nerve fiber",
+"text": "A wavy pale fiber with small flat nuclei of the cells that wrap it."
+},
+{
+"box": [
+0.7853,
+0.2854,
+0.1493,
+0.022
+],
+"label": "Nerve fiber",
+"text": "A wavy pale fiber with small flat nuclei of the cells that wrap it."
+},
+{
+"box": [
+0.7853,
+0.3171,
+0.1493,
+0.022
+],
+"label": "Nerve fiber",
+"text": "A wavy pale fiber with small flat nuclei of the cells that wrap it."
+},
+{
+"box": [
+0.0427,
+0.5159,
+0.0213,
+0.0171
+],
+"label": "Fibroblast nucleus",
+"text": "Thin, flat and dark, squeezed between the collagen bundles. Few cells is a clue to dense tissue."
+},
+{
+"box": [
+0.07,
+0.5976,
+0.0213,
+0.0171
+],
+"label": "Fibroblast nucleus",
+"text": "Thin, flat and dark, squeezed between the collagen bundles. Few cells is a clue to dense tissue."
+},
+{
+"box": [
+0.0973,
+0.6793,
+0.0213,
+0.0171
+],
+"label": "Fibroblast nucleus",
+"text": "Thin, flat and dark, squeezed between the collagen bundles. Few cells is a clue to dense tissue."
+},
+{
+"box": [
+0.1247,
+0.5293,
+0.0213,
+0.0171
+],
+"label": "Fibroblast nucleus",
+"text": "Thin, flat and dark, squeezed between the collagen bundles. Few cells is a clue to dense tissue."
+},
+{
+"box": [
+0.152,
+0.611,
+0.0213,
+0.0171
+],
+"label": "Fibroblast nucleus",
+"text": "Thin, flat and dark, squeezed between the collagen bundles. Few cells is a clue to dense tissue."
+},
+{
+"box": [
+0.1793,
+0.6927,
+0.0213,
+0.0171
+],
+"label": "Fibroblast nucleus",
+"text": "Thin, flat and dark, squeezed between the collagen bundles. Few cells is a clue to dense tissue."
+},
+{
+"box": [
+0.2067,
+0.5427,
+0.0213,
+0.0171
+],
+"label": "Fibroblast nucleus",
+"text": "Thin, flat and dark, squeezed between the collagen bundles. Few cells is a clue to dense tissue."
+},
+{
+"box": [
+0.036,
+0.4927,
+0.08,
+0.0317
+],
+"label": "Collagen bundle",
+"text": "A thick bundle of type I collagen fibers. Bundles run in many directions, so it resists pull from any side."
+},
+{
+"box": [
+0.2777,
+0.4968,
+0.0133,
+0.0171
+],
+"label": "Reticular cell",
+"text": "The cell that makes and wraps the reticular fibers. Its pale, oval nucleus sits where fibers meet."
+},
+{
+"box": [
+0.4232,
+0.5024,
+0.0133,
+0.0171
+],
+"label": "Reticular cell",
+"text": "The cell that makes and wraps the reticular fibers. Its pale, oval nucleus sits where fibers meet."
+},
+{
+"box": [
+0.3564,
+0.5758,
+0.0133,
+0.0171
+],
+"label": "Reticular cell",
+"text": "The cell that makes and wraps the reticular fibers. Its pale, oval nucleus sits where fibers meet."
+},
+{
+"box": [
+0.2753,
+0.623,
+0.0133,
+0.0171
+],
+"label": "Reticular cell",
+"text": "The cell that makes and wraps the reticular fibers. Its pale, oval nucleus sits where fibers meet."
+},
+{
+"box": [
+0.43,
+0.622,
+0.0133,
+0.0171
+],
+"label": "Reticular cell",
+"text": "The cell that makes and wraps the reticular fibers. Its pale, oval nucleus sits where fibers meet."
+},
+{
+"box": [
+0.354,
+0.69,
+0.0133,
+0.0171
+],
+"label": "Reticular cell",
+"text": "The cell that makes and wraps the reticular fibers. Its pale, oval nucleus sits where fibers meet."
+},
+{
+"box": [
+0.2831,
+0.7532,
+0.0133,
+0.0171
+],
+"label": "Reticular cell",
+"text": "The cell that makes and wraps the reticular fibers. Its pale, oval nucleus sits where fibers meet."
+},
+{
+"box": [
+0.4232,
+0.7606,
+0.0133,
+0.0171
+],
+"label": "Reticular cell",
+"text": "The cell that makes and wraps the reticular fibers. Its pale, oval nucleus sits where fibers meet."
+},
+{
+"box": [
+0.2943,
+0.5244,
+0.0147,
+0.0268
+],
+"label": "Lymphocyte",
+"text": "A loose cell held in a space of the mesh. On H and E you see these cells, not the thin fibers."
+},
+{
+"box": [
+0.3734,
+0.5282,
+0.0147,
+0.0268
+],
+"label": "Lymphocyte",
+"text": "A loose cell held in a space of the mesh. On H and E you see these cells, not the thin fibers."
+},
+{
+"box": [
+0.4466,
+0.5278,
+0.0147,
+0.0268
+],
+"label": "Lymphocyte",
+"text": "A loose cell held in a space of the mesh. On H and E you see these cells, not the thin fibers."
+},
+{
+"box": [
+0.3307,
+0.592,
+0.0147,
+0.0268
+],
+"label": "Lymphocyte",
+"text": "A loose cell held in a space of the mesh. On H and E you see these cells, not the thin fibers."
+},
+{
+"box": [
+0.4108,
+0.5886,
+0.0147,
+0.0268
+],
+"label": "Lymphocyte",
+"text": "A loose cell held in a space of the mesh. On H and E you see these cells, not the thin fibers."
+},
+{
+"box": [
+0.2944,
+0.6544,
+0.0147,
+0.0268
+],
+"label": "Lymphocyte",
+"text": "A loose cell held in a space of the mesh. On H and E you see these cells, not the thin fibers."
+},
+{
+"box": [
+0.3725,
+0.6601,
+0.0147,
+0.0268
+],
+"label": "Lymphocyte",
+"text": "A loose cell held in a space of the mesh. On H and E you see these cells, not the thin fibers."
+},
+{
+"box": [
+0.4478,
+0.6567,
+0.0147,
+0.0268
+],
+"label": "Lymphocyte",
+"text": "A loose cell held in a space of the mesh. On H and E you see these cells, not the thin fibers."
+},
+{
+"box": [
+0.3335,
+0.7241,
+0.0147,
+0.0268
+],
+"label": "Lymphocyte",
+"text": "A loose cell held in a space of the mesh. On H and E you see these cells, not the thin fibers."
+},
+{
+"box": [
+0.4089,
+0.7243,
+0.0147,
+0.0268
+],
+"label": "Lymphocyte",
+"text": "A loose cell held in a space of the mesh. On H and E you see these cells, not the thin fibers."
+},
+{
+"box": [
+0.276,
+0.4927,
+0.0173,
+0.0317
+],
+"label": "Reticular fiber",
+"text": "Thin type III collagen. Too fine to see well on H and E; a silver stain shows it as black lines."
+},
+{
+"box": [
+0.5167,
+0.4939,
+0.0493,
+0.0902
+],
+"label": "Fat cell",
+"text": "One big fat droplet, gone after processing, so the cell is an empty round hole with a thin pink rim."
+},
+{
+"box": [
+0.57,
+0.4939,
+0.0493,
+0.0902
+],
+"label": "Fat cell",
+"text": "One big fat droplet, gone after processing, so the cell is an empty round hole with a thin pink rim."
+},
+{
+"box": [
+0.6233,
+0.4939,
+0.0493,
+0.0902
+],
+"label": "Fat cell",
+"text": "One big fat droplet, gone after processing, so the cell is an empty round hole with a thin pink rim."
+},
+{
+"box": [
+0.6767,
+0.4939,
+0.0493,
+0.0902
+],
+"label": "Fat cell",
+"text": "One big fat droplet, gone after processing, so the cell is an empty round hole with a thin pink rim."
+},
+{
+"box": [
+0.542,
+0.589,
+0.0493,
+0.0902
+],
+"label": "Fat cell",
+"text": "One big fat droplet, gone after processing, so the cell is an empty round hole with a thin pink rim."
+},
+{
+"box": [
+0.5953,
+0.589,
+0.0493,
+0.0902
+],
+"label": "Fat cell",
+"text": "One big fat droplet, gone after processing, so the cell is an empty round hole with a thin pink rim."
+},
+{
+"box": [
+0.6487,
+0.589,
+0.0493,
+0.0902
+],
+"label": "Fat cell",
+"text": "One big fat droplet, gone after processing, so the cell is an empty round hole with a thin pink rim."
+},
+{
+"box": [
+0.702,
+0.589,
+0.0247,
+0.0902
+],
+"label": "Fat cell",
+"text": "One big fat droplet, gone after processing, so the cell is an empty round hole with a thin pink rim."
+},
+{
+"box": [
+0.5167,
+0.6841,
+0.0493,
+0.0902
+],
+"label": "Fat cell",
+"text": "One big fat droplet, gone after processing, so the cell is an empty round hole with a thin pink rim."
+},
+{
+"box": [
+0.57,
+0.6841,
+0.0493,
+0.0902
+],
+"label": "Fat cell",
+"text": "One big fat droplet, gone after processing, so the cell is an empty round hole with a thin pink rim."
+},
+{
+"box": [
+0.6233,
+0.6841,
+0.0493,
+0.0902
+],
+"label": "Fat cell",
+"text": "One big fat droplet, gone after processing, so the cell is an empty round hole with a thin pink rim."
+},
+{
+"box": [
+0.6767,
+0.6841,
+0.0493,
+0.0902
+],
+"label": "Fat cell",
+"text": "One big fat droplet, gone after processing, so the cell is an empty round hole with a thin pink rim."
+},
+{
+"box": [
+0.5547,
+0.5024,
+0.012,
+0.0317
+],
+"label": "Fat cell nucleus",
+"text": "Flattened and pushed to the edge by the fat droplet."
+},
+{
+"box": [
+0.7147,
+0.5024,
+0.012,
+0.0317
+],
+"label": "Fat cell nucleus",
+"text": "Flattened and pushed to the edge by the fat droplet."
+},
+{
+"box": [
+0.6867,
+0.5976,
+0.012,
+0.0317
+],
+"label": "Fat cell nucleus",
+"text": "Flattened and pushed to the edge by the fat droplet."
+},
+{
+"box": [
+0.608,
+0.6927,
+0.012,
+0.0317
+],
+"label": "Fat cell nucleus",
+"text": "Flattened and pushed to the edge by the fat droplet."
+},
+{
+"box": [
+0.7533,
+0.5732,
+0.2133,
+0.1341
+],
+"label": "Bone trabecula",
+"text": "A strut of spongy bone: smooth, glassy pink, harder looking than any soft tissue."
+},
+{
+"box": [
+0.7787,
+0.611,
+0.016,
+0.022
+],
+"label": "Osteocyte in its lacuna",
+"text": "A bone cell trapped in a small space (lacuna) inside the bone."
+},
+{
+"box": [
+0.8253,
+0.6598,
+0.016,
+0.022
+],
+"label": "Osteocyte in its lacuna",
+"text": "A bone cell trapped in a small space (lacuna) inside the bone."
+},
+{
+"box": [
+0.8653,
+0.5988,
+0.016,
+0.022
+],
+"label": "Osteocyte in its lacuna",
+"text": "A bone cell trapped in a small space (lacuna) inside the bone."
+},
+{
+"box": [
+0.912,
+0.6476,
+0.016,
+0.022
+],
+"label": "Osteocyte in its lacuna",
+"text": "A bone cell trapped in a small space (lacuna) inside the bone."
+},
+{
+"box": [
+0.9387,
+0.5927,
+0.016,
+0.022
+],
+"label": "Osteocyte in its lacuna",
+"text": "A bone cell trapped in a small space (lacuna) inside the bone."
+},
+{
+"box": [
+0.762,
+0.5378,
+0.0173,
+0.022
+],
+"label": "Osteoblast",
+"text": "A plump cell in a row on the bone surface where new bone is being laid down."
+},
+{
+"box": [
+0.7953,
+0.5296,
+0.0173,
+0.022
+],
+"label": "Osteoblast",
+"text": "A plump cell in a row on the bone surface where new bone is being laid down."
+},
+{
+"box": [
+0.8287,
+0.5289,
+0.0173,
+0.022
+],
+"label": "Osteoblast",
+"text": "A plump cell in a row on the bone surface where new bone is being laid down."
+},
+{
+"box": [
+0.862,
+0.5364,
+0.0173,
+0.022
+],
+"label": "Osteoblast",
+"text": "A plump cell in a row on the bone surface where new bone is being laid down."
+},
+{
+"box": [
+0.8953,
+0.5452,
+0.0173,
+0.022
+],
+"label": "Osteoblast",
+"text": "A plump cell in a row on the bone surface where new bone is being laid down."
+},
+{
+"box": [
+0.9287,
+0.5472,
+0.0173,
+0.022
+],
+"label": "Osteoblast",
+"text": "A plump cell in a row on the bone surface where new bone is being laid down."
+}
+]
+}

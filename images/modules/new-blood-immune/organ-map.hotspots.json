@@ -1,0 +1,664 @@
+{
+"parts": [
+{
+"box": [
+0.0333,
+0.11,
+0.28,
+0.19
+],
+"label": "Bone marrow",
+"text": "Inside spongy bone. Makes red cells, platelets and all white cells, and is where B cells mature. A primary lymphoid organ."
+},
+{
+"box": [
+0.0333,
+0.69,
+0.28,
+0.19
+],
+"label": "Thymus",
+"text": "In the chest above the heart. T cell precursors from the marrow mature here and learn not to attack the body. A primary lymphoid organ."
+},
+{
+"box": [
+0.3633,
+0.4,
+0.2667,
+0.19
+],
+"label": "Blood",
+"text": "Carries new cells from the marrow to everywhere else, and carries lymphocytes between the immune organs."
+},
+{
+"box": [
+0.3633,
+0.69,
+0.2667,
+0.19
+],
+"label": "Body tissues",
+"text": "Fluid leaks out of capillaries into the tissues. What does not go back into the blood drains away as lymph."
+},
+{
+"box": [
+0.6867,
+0.11,
+0.28,
+0.19
+],
+"label": "Spleen",
+"text": "Blood flows through it. Red pulp removes old red cells; white pulp lets lymphocytes check the blood for invaders. A secondary lymphoid organ."
+},
+{
+"box": [
+0.6867,
+0.69,
+0.28,
+0.19
+],
+"label": "Lymph node",
+"text": "Lymph flows through it on the way back to the blood. Macrophages catch debris and lymphocytes check for invaders. A secondary lymphoid organ."
+},
+{
+"box": [
+0.3453,
+0.296,
+0.0753,
+0.03
+],
+"label": "New cells",
+"text": "Finished blood cells cross the marrow sinusoids into the blood."
+},
+{
+"box": [
+0.18,
+0.448,
+0.0831,
+0.056
+],
+"label": "T cell precursors",
+"text": "Young cells leave the marrow for the thymus, where they become T cells."
+},
+{
+"box": [
+0.2763,
+0.606,
+0.0597,
+0.056
+],
+"label": "Trained T cells",
+"text": "T cells that pass training leave the thymus in the blood."
+},
+{
+"box": [
+0.6667,
+0.398,
+0.0675,
+0.056
+],
+"label": "Blood in and out",
+"text": "Blood enters the spleen in the splenic artery and leaves in the splenic vein."
+},
+{
+"box": [
+0.504,
+0.622,
+0.1919,
+0.03
+],
+"label": "Fluid leaves the blood",
+"text": "Pressure in the capillaries pushes fluid out into the tissues."
+},
+{
+"box": [
+0.6346,
+0.748,
+0.0442,
+0.03
+],
+"label": "Lymph",
+"text": "Tissue fluid in lymphatic vessels, carried to the nearest lymph nodes."
+},
+{
+"box": [
+0.832,
+0.578,
+0.1064,
+0.056
+],
+"label": "Lymph returns to the blood",
+"text": "Filtered lymph leaves the node and, after passing more nodes, drains into a large vein near the heart."
+},
+{
+"box": [
+0.0307,
+0.894,
+0.5219,
+0.036
+],
+"label": "Primary lymphoid organ",
+"text": "Bone marrow and thymus."
+},
+{
+"box": [
+0.0307,
+0.934,
+0.4753,
+0.036
+],
+"label": "Secondary lymphoid organ",
+"text": "Lymph nodes, spleen, and the lymphoid patches along the gut and airways."
+},
+{
+"box": [
+0.0467,
+0.14,
+0.0933,
+0.024
+],
+"label": "Bone trabecula",
+"text": "A pink strut of spongy bone. The marrow fills the spaces between struts."
+},
+{
+"box": [
+0.0467,
+0.246,
+0.0933,
+0.024
+],
+"label": "Bone trabecula",
+"text": "A pink strut of spongy bone. The marrow fills the spaces between struts."
+},
+{
+"box": [
+0.0587,
+0.18,
+0.016,
+0.024
+],
+"label": "Fat cell",
+"text": "An empty round space in the marrow. Fat fills more of the marrow with age."
+},
+{
+"box": [
+0.1053,
+0.208,
+0.016,
+0.024
+],
+"label": "Fat cell",
+"text": "An empty round space in the marrow. Fat fills more of the marrow with age."
+},
+{
+"box": [
+0.0853,
+0.174,
+0.016,
+0.024
+],
+"label": "Fat cell",
+"text": "An empty round space in the marrow. Fat fills more of the marrow with age."
+},
+{
+"box": [
+0.1228,
+0.2188,
+0.008,
+0.012
+],
+"label": "Developing blood cell",
+"text": "Red marrow is packed with blood cells of every line at every stage."
+},
+{
+"box": [
+0.1105,
+0.1806,
+0.008,
+0.012
+],
+"label": "Developing blood cell",
+"text": "Red marrow is packed with blood cells of every line at every stage."
+},
+{
+"box": [
+0.0665,
+0.2272,
+0.008,
+0.012
+],
+"label": "Developing blood cell",
+"text": "Red marrow is packed with blood cells of every line at every stage."
+},
+{
+"box": [
+0.1134,
+0.1788,
+0.008,
+0.012
+],
+"label": "Developing blood cell",
+"text": "Red marrow is packed with blood cells of every line at every stage."
+},
+{
+"box": [
+0.0741,
+0.2074,
+0.008,
+0.012
+],
+"label": "Developing blood cell",
+"text": "Red marrow is packed with blood cells of every line at every stage."
+},
+{
+"box": [
+0.1197,
+0.1717,
+0.008,
+0.012
+],
+"label": "Developing blood cell",
+"text": "Red marrow is packed with blood cells of every line at every stage."
+},
+{
+"box": [
+0.0978,
+0.2103,
+0.008,
+0.012
+],
+"label": "Developing blood cell",
+"text": "Red marrow is packed with blood cells of every line at every stage."
+},
+{
+"box": [
+0.1241,
+0.2231,
+0.008,
+0.012
+],
+"label": "Developing blood cell",
+"text": "Red marrow is packed with blood cells of every line at every stage."
+},
+{
+"box": [
+0.122,
+0.2038,
+0.008,
+0.012
+],
+"label": "Developing blood cell",
+"text": "Red marrow is packed with blood cells of every line at every stage."
+},
+{
+"box": [
+0.1199,
+0.222,
+0.008,
+0.012
+],
+"label": "Developing blood cell",
+"text": "Red marrow is packed with blood cells of every line at every stage."
+},
+{
+"box": [
+0.0972,
+0.1944,
+0.008,
+0.012
+],
+"label": "Developing blood cell",
+"text": "Red marrow is packed with blood cells of every line at every stage."
+},
+{
+"box": [
+0.0527,
+0.725,
+0.0453,
+0.124
+],
+"label": "Thymus lobe",
+"text": "Dark outer cortex packed with young T cells, pale inner medulla where the survivors finish training."
+},
+{
+"box": [
+0.0953,
+0.725,
+0.0453,
+0.124
+],
+"label": "Thymus lobe",
+"text": "Dark outer cortex packed with young T cells, pale inner medulla where the survivors finish training."
+},
+{
+"box": [
+0.3853,
+0.445,
+0.02,
+0.03
+],
+"label": "Red blood cell",
+"text": "Carries oxygen. No nucleus and a pale center."
+},
+{
+"box": [
+0.4133,
+0.441,
+0.02,
+0.03
+],
+"label": "Red blood cell",
+"text": "Carries oxygen. No nucleus and a pale center."
+},
+{
+"box": [
+0.4413,
+0.451,
+0.02,
+0.03
+],
+"label": "Red blood cell",
+"text": "Carries oxygen. No nucleus and a pale center."
+},
+{
+"box": [
+0.3867,
+0.493,
+0.02,
+0.03
+],
+"label": "Red blood cell",
+"text": "Carries oxygen. No nucleus and a pale center."
+},
+{
+"box": [
+0.4173,
+0.519,
+0.02,
+0.03
+],
+"label": "Red blood cell",
+"text": "Carries oxygen. No nucleus and a pale center."
+},
+{
+"box": [
+0.4453,
+0.507,
+0.02,
+0.03
+],
+"label": "Red blood cell",
+"text": "Carries oxygen. No nucleus and a pale center."
+},
+{
+"box": [
+0.3933,
+0.527,
+0.02,
+0.03
+],
+"label": "Red blood cell",
+"text": "Carries oxygen. No nucleus and a pale center."
+},
+{
+"box": [
+0.414,
+0.474,
+0.0293,
+0.044
+],
+"label": "White blood cell",
+"text": "Here a neutrophil. White cells ride the blood from the marrow to the tissues, where they work."
+},
+{
+"box": [
+0.4073,
+0.478,
+0.008,
+0.012
+],
+"label": "Platelet",
+"text": "A small fragment of a megakaryocyte that plugs leaks in vessels."
+},
+{
+"box": [
+0.4447,
+0.488,
+0.008,
+0.012
+],
+"label": "Platelet",
+"text": "A small fragment of a megakaryocyte that plugs leaks in vessels."
+},
+{
+"box": [
+0.4367,
+0.542,
+0.008,
+0.012
+],
+"label": "Platelet",
+"text": "A small fragment of a megakaryocyte that plugs leaks in vessels."
+},
+{
+"box": [
+0.3767,
+0.75,
+0.0933,
+0.04
+],
+"label": "Capillary",
+"text": "The smallest blood vessel. Fluid seeps out through its thin wall into the tissue."
+},
+{
+"box": [
+0.3913,
+0.804,
+0.0107,
+0.016
+],
+"label": "Tissue fluid",
+"text": "Fluid that left the capillary. It drains into lymphatic vessels and becomes lymph."
+},
+{
+"box": [
+0.4153,
+0.816,
+0.0107,
+0.016
+],
+"label": "Tissue fluid",
+"text": "Fluid that left the capillary. It drains into lymphatic vessels and becomes lymph."
+},
+{
+"box": [
+0.4407,
+0.802,
+0.0107,
+0.016
+],
+"label": "Tissue fluid",
+"text": "Fluid that left the capillary. It drains into lymphatic vessels and becomes lymph."
+},
+{
+"box": [
+0.4033,
+0.83,
+0.0107,
+0.016
+],
+"label": "Tissue fluid",
+"text": "Fluid that left the capillary. It drains into lymphatic vessels and becomes lymph."
+},
+{
+"box": [
+0.712,
+0.144,
+0.0733,
+0.13
+],
+"label": "Red pulp",
+"text": "Most of the spleen: blood-filled cords and sinusoids where macrophages remove old red cells."
+},
+{
+"box": [
+0.724,
+0.162,
+0.0187,
+0.028
+],
+"label": "White pulp",
+"text": "A dark island of lymphocytes around a central arteriole (the pale dot), where the blood is checked for invaders."
+},
+{
+"box": [
+0.7547,
+0.168,
+0.0187,
+0.028
+],
+"label": "White pulp",
+"text": "A dark island of lymphocytes around a central arteriole (the pale dot), where the blood is checked for invaders."
+},
+{
+"box": [
+0.74,
+0.21,
+0.0187,
+0.028
+],
+"label": "White pulp",
+"text": "A dark island of lymphocytes around a central arteriole (the pale dot), where the blood is checked for invaders."
+},
+{
+"box": [
+0.764,
+0.222,
+0.0187,
+0.028
+],
+"label": "White pulp",
+"text": "A dark island of lymphocytes around a central arteriole (the pale dot), where the blood is checked for invaders."
+},
+{
+"box": [
+0.7173,
+0.226,
+0.0187,
+0.028
+],
+"label": "White pulp",
+"text": "A dark island of lymphocytes around a central arteriole (the pale dot), where the blood is checked for invaders."
+},
+{
+"box": [
+0.708,
+0.714,
+0.0853,
+0.144
+],
+"label": "Lymph node",
+"text": "A bean-shaped filter on a lymphatic vessel, wrapped in a thin capsule. Vessels enter and leave at the notch, the hilum."
+},
+{
+"box": [
+0.7267,
+0.756,
+0.0293,
+0.06
+],
+"label": "Medulla",
+"text": "The pale center, where sinuses gather the lymph and carry it out at the hilum."
+},
+{
+"box": [
+0.7251,
+0.7298,
+0.016,
+0.024
+],
+"label": "Lymphoid nodule",
+"text": "A ball of B cells in the outer cortex. A pale center (germinal center) means a response is under way."
+},
+{
+"box": [
+0.74,
+0.7202,
+0.016,
+0.024
+],
+"label": "Lymphoid nodule",
+"text": "A ball of B cells in the outer cortex. A pale center (germinal center) means a response is under way."
+},
+{
+"box": [
+0.7571,
+0.7263,
+0.016,
+0.024
+],
+"label": "Lymphoid nodule",
+"text": "A ball of B cells in the outer cortex. A pale center (germinal center) means a response is under way."
+},
+{
+"box": [
+0.7692,
+0.747,
+0.016,
+0.024
+],
+"label": "Lymphoid nodule",
+"text": "A ball of B cells in the outer cortex. A pale center (germinal center) means a response is under way."
+},
+{
+"box": [
+0.7733,
+0.774,
+0.016,
+0.024
+],
+"label": "Lymphoid nodule",
+"text": "A ball of B cells in the outer cortex. A pale center (germinal center) means a response is under way."
+},
+{
+"box": [
+0.7692,
+0.801,
+0.016,
+0.024
+],
+"label": "Lymphoid nodule",
+"text": "A ball of B cells in the outer cortex. A pale center (germinal center) means a response is under way."
+},
+{
+"box": [
+0.7571,
+0.8217,
+0.016,
+0.024
+],
+"label": "Lymphoid nodule",
+"text": "A ball of B cells in the outer cortex. A pale center (germinal center) means a response is under way."
+},
+{
+"box": [
+0.74,
+0.8278,
+0.016,
+0.024
+],
+"label": "Lymphoid nodule",
+"text": "A ball of B cells in the outer cortex. A pale center (germinal center) means a response is under way."
+},
+{
+"box": [
+0.7251,
+0.8182,
+0.016,
+0.024
+],
+"label": "Lymphoid nodule",
+"text": "A ball of B cells in the outer cortex. A pale center (germinal center) means a response is under way."
+}
+]
+}

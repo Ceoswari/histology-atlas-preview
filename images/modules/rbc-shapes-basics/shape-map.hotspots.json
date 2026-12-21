@@ -1,0 +1,174 @@
+{
+ "parts": [
+  {
+   "box": [
+    0.0243,
+    0.125,
+    0.1571,
+    0.1042
+   ],
+   "label": "The ruler",
+   "text": "Start every smear by finding normal red cells in the reading area."
+  },
+  {
+   "box": [
+    0.1929,
+    0.1062,
+    0.2571,
+    0.1417
+   ],
+   "label": "Normal red cell",
+   "text": "A biconcave disc about 7 to 8 micrometers across. Its pale center fills about a third of its width; every shape is judged against it."
+  },
+  {
+   "box": [
+    0.0243,
+    0.3021,
+    0.1571,
+    0.1042
+   ],
+   "label": "Membrane",
+   "text": "The membrane or its skeleton is faulty, so the cell rounds up, stretches or cups."
+  },
+  {
+   "box": [
+    0.1929,
+    0.2833,
+    0.2571,
+    0.1417
+   ],
+   "label": "Spherocyte",
+   "text": "Lost membrane, so it rounded up. Hereditary spherocytosis or warm autoimmune hemolysis."
+  },
+  {
+   "box": [
+    0.4643,
+    0.2833,
+    0.2571,
+    0.1417
+   ],
+   "label": "Elliptocyte",
+   "text": "Weak membrane skeleton. Hereditary elliptocytosis; thin pencil forms in iron deficiency."
+  },
+  {
+   "box": [
+    0.7357,
+    0.2833,
+    0.2571,
+    0.1417
+   ],
+   "label": "Stomatocyte",
+   "text": "A cup-shaped cell. Inherited leak disorders, alcohol, liver disease, or a drying artifact."
+  },
+  {
+   "box": [
+    0.0243,
+    0.4792,
+    0.1571,
+    0.1042
+   ],
+   "label": "Hemoglobin",
+   "text": "The hemoglobin inside is abnormal or damaged, and the cell changes around it."
+  },
+  {
+   "box": [
+    0.1929,
+    0.4604,
+    0.2571,
+    0.1417
+   ],
+   "label": "Sickle cell",
+   "text": "Hemoglobin S polymerizes when it gives up oxygen and bends the cell. Sickle cell disease."
+  },
+  {
+   "box": [
+    0.4643,
+    0.4604,
+    0.2571,
+    0.1417
+   ],
+   "label": "Target cell",
+   "text": "Too much membrane for its contents. Thalassemia, hemoglobin C, liver disease, no spleen."
+  },
+  {
+   "box": [
+    0.7357,
+    0.4604,
+    0.2571,
+    0.1417
+   ],
+   "label": "Bite cell",
+   "text": "The spleen plucked out clumped hemoglobin (Heinz bodies). G6PD deficiency after oxidant stress."
+  },
+  {
+   "box": [
+    0.0243,
+    0.6562,
+    0.1571,
+    0.1042
+   ],
+   "label": "Torn or spiky",
+   "text": "Cells cut apart in small vessels, or cells whose membrane lipids pull the edge into spikes."
+  },
+  {
+   "box": [
+    0.1929,
+    0.6375,
+    0.2571,
+    0.1417
+   ],
+   "label": "Schistocyte",
+   "text": "Sliced on fibrin strands or a mechanical valve. DIC, TTP, HUS, HELLP."
+  },
+  {
+   "box": [
+    0.4643,
+    0.6375,
+    0.2571,
+    0.1417
+   ],
+   "label": "Acanthocyte",
+   "text": "Abnormal membrane lipids. Severe liver disease, abetalipoproteinemia, no spleen."
+  },
+  {
+   "box": [
+    0.7357,
+    0.6375,
+    0.2571,
+    0.1417
+   ],
+   "label": "Echinocyte",
+   "text": "Usually a drying artifact over a whole area. When real: kidney failure, stored blood."
+  },
+  {
+   "box": [
+    0.0243,
+    0.8333,
+    0.1571,
+    0.1042
+   ],
+   "label": "Marrow",
+   "text": "Clues to how the marrow is doing: a scarred marrow, or one working hard."
+  },
+  {
+   "box": [
+    0.1929,
+    0.8146,
+    0.2571,
+    0.1417
+   ],
+   "label": "Dacrocyte",
+   "text": "Squeezed out of a scarred or crowded marrow. Myelofibrosis and marrow infiltration."
+  },
+  {
+   "box": [
+    0.4643,
+    0.8146,
+    0.2571,
+    0.1417
+   ],
+   "label": "Polychromatic cell",
+   "text": "A young red cell still holding ribosomes. Many of them mean the marrow is answering anemia."
+  }
+ ]
+}

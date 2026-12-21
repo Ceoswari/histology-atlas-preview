@@ -1,0 +1,724 @@
+{
+ "parts": [
+  {
+   "box": [
+    0.0033,
+    0.09,
+    0.03,
+    0.8325
+   ],
+   "label": "Red pulp cord",
+   "text": "A purple strand of red pulp crowded with macrophages. Blood pours in here and must squeeze into a sinusoid to leave."
+  },
+  {
+   "box": [
+    0.0288,
+    0.09,
+    0.0242,
+    0.8325
+   ],
+   "label": "Sinusoid",
+   "text": "A wide, thin-walled channel full of red cells. Its wall has narrow slits that only a flexible red cell can bend through."
+  },
+  {
+   "box": [
+    0.0483,
+    0.09,
+    0.03,
+    0.8325
+   ],
+   "label": "Red pulp cord",
+   "text": "A purple strand of red pulp crowded with macrophages. Blood pours in here and must squeeze into a sinusoid to leave."
+  },
+  {
+   "box": [
+    0.0737,
+    0.09,
+    0.0242,
+    0.8325
+   ],
+   "label": "Sinusoid",
+   "text": "A wide, thin-walled channel full of red cells. Its wall has narrow slits that only a flexible red cell can bend through."
+  },
+  {
+   "box": [
+    0.0933,
+    0.09,
+    0.03,
+    0.8325
+   ],
+   "label": "Red pulp cord",
+   "text": "A purple strand of red pulp crowded with macrophages. Blood pours in here and must squeeze into a sinusoid to leave."
+  },
+  {
+   "box": [
+    0.1187,
+    0.09,
+    0.0242,
+    0.8325
+   ],
+   "label": "Sinusoid",
+   "text": "A wide, thin-walled channel full of red cells. Its wall has narrow slits that only a flexible red cell can bend through."
+  },
+  {
+   "box": [
+    0.1383,
+    0.09,
+    0.03,
+    0.8325
+   ],
+   "label": "Red pulp cord",
+   "text": "A purple strand of red pulp crowded with macrophages. Blood pours in here and must squeeze into a sinusoid to leave."
+  },
+  {
+   "box": [
+    0.1638,
+    0.09,
+    0.0242,
+    0.8325
+   ],
+   "label": "Sinusoid",
+   "text": "A wide, thin-walled channel full of red cells. Its wall has narrow slits that only a flexible red cell can bend through."
+  },
+  {
+   "box": [
+    0.1833,
+    0.09,
+    0.03,
+    0.8325
+   ],
+   "label": "Red pulp cord",
+   "text": "A purple strand of red pulp crowded with macrophages. Blood pours in here and must squeeze into a sinusoid to leave."
+  },
+  {
+   "box": [
+    0.2087,
+    0.09,
+    0.0242,
+    0.8325
+   ],
+   "label": "Sinusoid",
+   "text": "A wide, thin-walled channel full of red cells. Its wall has narrow slits that only a flexible red cell can bend through."
+  },
+  {
+   "box": [
+    0.2283,
+    0.09,
+    0.03,
+    0.8325
+   ],
+   "label": "Red pulp cord",
+   "text": "A purple strand of red pulp crowded with macrophages. Blood pours in here and must squeeze into a sinusoid to leave."
+  },
+  {
+   "box": [
+    0.2537,
+    0.09,
+    0.0242,
+    0.8325
+   ],
+   "label": "Sinusoid",
+   "text": "A wide, thin-walled channel full of red cells. Its wall has narrow slits that only a flexible red cell can bend through."
+  },
+  {
+   "box": [
+    0.2733,
+    0.09,
+    0.03,
+    0.8325
+   ],
+   "label": "Red pulp cord",
+   "text": "A purple strand of red pulp crowded with macrophages. Blood pours in here and must squeeze into a sinusoid to leave."
+  },
+  {
+   "box": [
+    0.2988,
+    0.09,
+    0.0242,
+    0.8325
+   ],
+   "label": "Sinusoid",
+   "text": "A wide, thin-walled channel full of red cells. Its wall has narrow slits that only a flexible red cell can bend through."
+  },
+  {
+   "box": [
+    0.3183,
+    0.09,
+    0.03,
+    0.8325
+   ],
+   "label": "Red pulp cord",
+   "text": "A purple strand of red pulp crowded with macrophages. Blood pours in here and must squeeze into a sinusoid to leave."
+  },
+  {
+   "box": [
+    0.3438,
+    0.09,
+    0.0242,
+    0.8325
+   ],
+   "label": "Sinusoid",
+   "text": "A wide, thin-walled channel full of red cells. Its wall has narrow slits that only a flexible red cell can bend through."
+  },
+  {
+   "box": [
+    0.3633,
+    0.09,
+    0.03,
+    0.8325
+   ],
+   "label": "Red pulp cord",
+   "text": "A purple strand of red pulp crowded with macrophages. Blood pours in here and must squeeze into a sinusoid to leave."
+  },
+  {
+   "box": [
+    0.3887,
+    0.09,
+    0.0242,
+    0.8325
+   ],
+   "label": "Sinusoid",
+   "text": "A wide, thin-walled channel full of red cells. Its wall has narrow slits that only a flexible red cell can bend through."
+  },
+  {
+   "box": [
+    0.4083,
+    0.09,
+    0.03,
+    0.8325
+   ],
+   "label": "Red pulp cord",
+   "text": "A purple strand of red pulp crowded with macrophages. Blood pours in here and must squeeze into a sinusoid to leave."
+  },
+  {
+   "box": [
+    0.4338,
+    0.09,
+    0.0242,
+    0.8325
+   ],
+   "label": "Sinusoid",
+   "text": "A wide, thin-walled channel full of red cells. Its wall has narrow slits that only a flexible red cell can bend through."
+  },
+  {
+   "box": [
+    0.4533,
+    0.09,
+    0.03,
+    0.8325
+   ],
+   "label": "Red pulp cord",
+   "text": "A purple strand of red pulp crowded with macrophages. Blood pours in here and must squeeze into a sinusoid to leave."
+  },
+  {
+   "box": [
+    0.4788,
+    0.09,
+    0.0242,
+    0.8325
+   ],
+   "label": "Sinusoid",
+   "text": "A wide, thin-walled channel full of red cells. Its wall has narrow slits that only a flexible red cell can bend through."
+  },
+  {
+   "box": [
+    0.4983,
+    0.09,
+    0.03,
+    0.8325
+   ],
+   "label": "Red pulp cord",
+   "text": "A purple strand of red pulp crowded with macrophages. Blood pours in here and must squeeze into a sinusoid to leave."
+  },
+  {
+   "box": [
+    0.5238,
+    0.09,
+    0.0242,
+    0.8325
+   ],
+   "label": "Sinusoid",
+   "text": "A wide, thin-walled channel full of red cells. Its wall has narrow slits that only a flexible red cell can bend through."
+  },
+  {
+   "box": [
+    0.5433,
+    0.09,
+    0.03,
+    0.8325
+   ],
+   "label": "Red pulp cord",
+   "text": "A purple strand of red pulp crowded with macrophages. Blood pours in here and must squeeze into a sinusoid to leave."
+  },
+  {
+   "box": [
+    0.5687,
+    0.09,
+    0.0242,
+    0.8325
+   ],
+   "label": "Sinusoid",
+   "text": "A wide, thin-walled channel full of red cells. Its wall has narrow slits that only a flexible red cell can bend through."
+  },
+  {
+   "box": [
+    0.5883,
+    0.09,
+    0.03,
+    0.8325
+   ],
+   "label": "Red pulp cord",
+   "text": "A purple strand of red pulp crowded with macrophages. Blood pours in here and must squeeze into a sinusoid to leave."
+  },
+  {
+   "box": [
+    0.6138,
+    0.09,
+    0.0242,
+    0.8325
+   ],
+   "label": "Sinusoid",
+   "text": "A wide, thin-walled channel full of red cells. Its wall has narrow slits that only a flexible red cell can bend through."
+  },
+  {
+   "box": [
+    0.6333,
+    0.09,
+    0.03,
+    0.8325
+   ],
+   "label": "Red pulp cord",
+   "text": "A purple strand of red pulp crowded with macrophages. Blood pours in here and must squeeze into a sinusoid to leave."
+  },
+  {
+   "box": [
+    0.6587,
+    0.09,
+    0.0242,
+    0.8325
+   ],
+   "label": "Sinusoid",
+   "text": "A wide, thin-walled channel full of red cells. Its wall has narrow slits that only a flexible red cell can bend through."
+  },
+  {
+   "box": [
+    0.6783,
+    0.09,
+    0.03,
+    0.8325
+   ],
+   "label": "Red pulp cord",
+   "text": "A purple strand of red pulp crowded with macrophages. Blood pours in here and must squeeze into a sinusoid to leave."
+  },
+  {
+   "box": [
+    0.7037,
+    0.09,
+    0.0242,
+    0.8325
+   ],
+   "label": "Sinusoid",
+   "text": "A wide, thin-walled channel full of red cells. Its wall has narrow slits that only a flexible red cell can bend through."
+  },
+  {
+   "box": [
+    0.7233,
+    0.09,
+    0.03,
+    0.8325
+   ],
+   "label": "Red pulp cord",
+   "text": "A purple strand of red pulp crowded with macrophages. Blood pours in here and must squeeze into a sinusoid to leave."
+  },
+  {
+   "box": [
+    0.7488,
+    0.09,
+    0.0242,
+    0.8325
+   ],
+   "label": "Sinusoid",
+   "text": "A wide, thin-walled channel full of red cells. Its wall has narrow slits that only a flexible red cell can bend through."
+  },
+  {
+   "box": [
+    0.7683,
+    0.09,
+    0.03,
+    0.8325
+   ],
+   "label": "Red pulp cord",
+   "text": "A purple strand of red pulp crowded with macrophages. Blood pours in here and must squeeze into a sinusoid to leave."
+  },
+  {
+   "box": [
+    0.7937,
+    0.09,
+    0.0242,
+    0.8325
+   ],
+   "label": "Sinusoid",
+   "text": "A wide, thin-walled channel full of red cells. Its wall has narrow slits that only a flexible red cell can bend through."
+  },
+  {
+   "box": [
+    0.8133,
+    0.09,
+    0.03,
+    0.8325
+   ],
+   "label": "Red pulp cord",
+   "text": "A purple strand of red pulp crowded with macrophages. Blood pours in here and must squeeze into a sinusoid to leave."
+  },
+  {
+   "box": [
+    0.8387,
+    0.09,
+    0.0242,
+    0.8325
+   ],
+   "label": "Sinusoid",
+   "text": "A wide, thin-walled channel full of red cells. Its wall has narrow slits that only a flexible red cell can bend through."
+  },
+  {
+   "box": [
+    0.8583,
+    0.09,
+    0.03,
+    0.8325
+   ],
+   "label": "Red pulp cord",
+   "text": "A purple strand of red pulp crowded with macrophages. Blood pours in here and must squeeze into a sinusoid to leave."
+  },
+  {
+   "box": [
+    0.8838,
+    0.09,
+    0.0242,
+    0.8325
+   ],
+   "label": "Sinusoid",
+   "text": "A wide, thin-walled channel full of red cells. Its wall has narrow slits that only a flexible red cell can bend through."
+  },
+  {
+   "box": [
+    0.9033,
+    0.09,
+    0.03,
+    0.8325
+   ],
+   "label": "Red pulp cord",
+   "text": "A purple strand of red pulp crowded with macrophages. Blood pours in here and must squeeze into a sinusoid to leave."
+  },
+  {
+   "box": [
+    0.9287,
+    0.09,
+    0.0242,
+    0.8325
+   ],
+   "label": "Sinusoid",
+   "text": "A wide, thin-walled channel full of red cells. Its wall has narrow slits that only a flexible red cell can bend through."
+  },
+  {
+   "box": [
+    0.9483,
+    0.09,
+    0.03,
+    0.8325
+   ],
+   "label": "Red pulp cord",
+   "text": "A purple strand of red pulp crowded with macrophages. Blood pours in here and must squeeze into a sinusoid to leave."
+  },
+  {
+   "box": [
+    0.9738,
+    0.09,
+    0.0242,
+    0.8325
+   ],
+   "label": "Sinusoid",
+   "text": "A wide, thin-walled channel full of red cells. Its wall has narrow slits that only a flexible red cell can bend through."
+  },
+  {
+   "box": [
+    0.8683,
+    0.09,
+    0.0633,
+    0.435
+   ],
+   "label": "Trabecula",
+   "text": "A pink strand of connective tissue running in from the capsule, carrying the larger vessels."
+  },
+  {
+   "box": [
+    0.8867,
+    0.2662,
+    0.03,
+    0.0425
+   ],
+   "label": "Trabecular artery",
+   "text": "An artery inside a trabecula. When it leaves the trabecula and picks up a cuff of lymphocytes it becomes a central arteriole."
+  },
+  {
+   "box": [
+    0.8883,
+    0.385,
+    0.03,
+    0.03
+   ],
+   "label": "Trabecular vein",
+   "text": "Collects blood from the red pulp and carries it out toward the hilum."
+  },
+  {
+   "box": [
+    0.0,
+    0.05,
+    1.0,
+    0.0375
+   ],
+   "label": "Capsule",
+   "text": "A thin pink layer of dense connective tissue around the spleen, covered by a flat mesothelium."
+  },
+  {
+   "box": [
+    0.4825,
+    0.3837,
+    0.03,
+    0.045
+   ],
+   "label": "Marginal zone",
+   "text": "The paler band around the white pulp where blood first meets macrophages and marginal zone B cells."
+  },
+  {
+   "box": [
+    0.4295,
+    0.5384,
+    0.03,
+    0.045
+   ],
+   "label": "Marginal zone",
+   "text": "The paler band around the white pulp where blood first meets macrophages and marginal zone B cells."
+  },
+  {
+   "box": [
+    0.3017,
+    0.6025,
+    0.03,
+    0.045
+   ],
+   "label": "Marginal zone",
+   "text": "The paler band around the white pulp where blood first meets macrophages and marginal zone B cells."
+  },
+  {
+   "box": [
+    0.1738,
+    0.5384,
+    0.03,
+    0.045
+   ],
+   "label": "Marginal zone",
+   "text": "The paler band around the white pulp where blood first meets macrophages and marginal zone B cells."
+  },
+  {
+   "box": [
+    0.1208,
+    0.3837,
+    0.03,
+    0.045
+   ],
+   "label": "Marginal zone",
+   "text": "The paler band around the white pulp where blood first meets macrophages and marginal zone B cells."
+  },
+  {
+   "box": [
+    0.1738,
+    0.2291,
+    0.03,
+    0.045
+   ],
+   "label": "Marginal zone",
+   "text": "The paler band around the white pulp where blood first meets macrophages and marginal zone B cells."
+  },
+  {
+   "box": [
+    0.3017,
+    0.165,
+    0.03,
+    0.045
+   ],
+   "label": "Marginal zone",
+   "text": "The paler band around the white pulp where blood first meets macrophages and marginal zone B cells."
+  },
+  {
+   "box": [
+    0.4295,
+    0.2291,
+    0.03,
+    0.045
+   ],
+   "label": "Marginal zone",
+   "text": "The paler band around the white pulp where blood first meets macrophages and marginal zone B cells."
+  },
+  {
+   "box": [
+    0.51,
+    0.7612,
+    0.0267,
+    0.04
+   ],
+   "label": "Marginal zone",
+   "text": "The paler band around the white pulp where blood first meets macrophages and marginal zone B cells."
+  },
+  {
+   "box": [
+    0.83,
+    0.7612,
+    0.0267,
+    0.04
+   ],
+   "label": "Marginal zone",
+   "text": "The paler band around the white pulp where blood first meets macrophages and marginal zone B cells."
+  },
+  {
+   "box": [
+    0.62,
+    0.8387,
+    0.0267,
+    0.04
+   ],
+   "label": "Marginal zone",
+   "text": "The paler band around the white pulp where blood first meets macrophages and marginal zone B cells."
+  },
+  {
+   "box": [
+    0.7617,
+    0.8387,
+    0.0267,
+    0.04
+   ],
+   "label": "Marginal zone",
+   "text": "The paler band around the white pulp where blood first meets macrophages and marginal zone B cells."
+  },
+  {
+   "box": [
+    0.5867,
+    0.6587,
+    0.0267,
+    0.04
+   ],
+   "label": "Marginal zone",
+   "text": "The paler band around the white pulp where blood first meets macrophages and marginal zone B cells."
+  },
+  {
+   "box": [
+    0.77,
+    0.6587,
+    0.0267,
+    0.04
+   ],
+   "label": "Marginal zone",
+   "text": "The paler band around the white pulp where blood first meets macrophages and marginal zone B cells."
+  },
+  {
+   "box": [
+    0.175,
+    0.2375,
+    0.1917,
+    0.0625
+   ],
+   "label": "Mantle zone",
+   "text": "The dark ring of small resting B cells around the germinal center. It is part of the secondary nodule."
+  },
+  {
+   "box": [
+    0.1625,
+    0.2313,
+    0.225,
+    0.3375
+   ],
+   "label": "Secondary nodule",
+   "text": "A B cell follicle that has met antigen: pale germinal center, dark mantle zone."
+  },
+  {
+   "box": [
+    0.1992,
+    0.3113,
+    0.1267,
+    0.19
+   ],
+   "label": "Germinal center",
+   "text": "Large, dividing B cells fine-tuning their antibody. This is why the center looks pale."
+  },
+  {
+   "box": [
+    0.3933,
+    0.3438,
+    0.09,
+    0.1875
+   ],
+   "label": "PALS",
+   "text": "The periarteriolar lymphoid sheath: a cuff of T cells wrapped around the central arteriole."
+  },
+  {
+   "box": [
+    0.405,
+    0.4075,
+    0.04,
+    0.06
+   ],
+   "label": "Central arteriole",
+   "text": "A small thick-walled artery inside the white pulp, usually off to one side of the nodule."
+  },
+  {
+   "box": [
+    0.4433,
+    0.2375,
+    0.0517,
+    0.1625
+   ],
+   "label": "Marginal zone branch",
+   "text": "A small branch of the central arteriole that empties into the marginal zone."
+  },
+  {
+   "box": [
+    0.6467,
+    0.6412,
+    0.1067,
+    0.095
+   ],
+   "label": "Primary nodule",
+   "text": "An evenly dark ball of resting B cells, bulging off the side of the PALS."
+  },
+  {
+   "box": [
+    0.5417,
+    0.7388,
+    0.2833,
+    0.03
+   ],
+   "label": "PALS",
+   "text": "The periarteriolar lymphoid sheath: here cut along its length, a dark sleeve of T cells around the arteriole."
+  },
+  {
+   "box": [
+    0.5417,
+    0.7937,
+    0.2833,
+    0.03
+   ],
+   "label": "PALS",
+   "text": "The periarteriolar lymphoid sheath: here cut along its length, a dark sleeve of T cells around the arteriole."
+  },
+  {
+   "box": [
+    0.5583,
+    0.77,
+    0.25,
+    0.0225
+   ],
+   "label": "Central arteriole",
+   "text": "The same small artery cut along its length: a pink tube running through the sleeve of lymphocytes."
+  }
+ ]
+}
