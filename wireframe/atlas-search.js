@@ -6,7 +6,7 @@
 (function () {
   if (window.AtlasSearch) return;
   const VERSION = 2;
-  const TYPES = [['structure', 'Structures'], ['slide', 'Slides'], ['disease', 'Diseases'], ['module', 'Modules'], ['lecture', 'Lectures']];
+  const TYPES = [['structure', 'Structures'], ['slide', 'Slides'], ['disease', 'Diseases'], ['module', 'Modules']];
   const ORDER = Object.fromEntries(TYPES.map(([t], i) => [t, i]));
 
   // case and accent insensitive text: 'Döhle' and 'dohle' are the same word
@@ -40,7 +40,7 @@
         .map(s => A.getSlide(s.id, sys.id).catch(() => null)))).filter(d => shown(d) && !hiddenSlides.has(d.id));
       for (const d of slides) {
         const at = 'slide.html?slide=' + encodeURIComponent(d.id);
-        out.push({ t: 'slide', name: d.title, ctx: [d.stain, (d.lectures || []).length ? 'Lectures ' + d.lectures.join(', ') : ''].filter(Boolean).join(', '),
+        out.push({ t: 'slide', name: d.title, ctx: d.stain || '',
           href: at, aux: d.stain || '',
           body: [d.summary, ...(d.stains || []).filter(shown).map(x => [x.title, x.key_features].join(' '))].join(' ') });   // other stains: weak
         for (const r of d.regions || []) {
@@ -57,13 +57,10 @@
       for (const m of modules.filter(shown)) {
         const href = SUPA ? `module.html?system=${encodeURIComponent(sys.id)}&module=${encodeURIComponent(m.id)}`
           : `module.html?system=${encodeURIComponent(sys.id)}&lecture=${encodeURIComponent(m.lecture)}`;
-        out.push({ t: 'module', name: m.title, ctx: [m.lecture ? 'After lecture ' + m.lecture : 'Module', sys.title].join(', '), href,
-          aux: m.lecture || '', body: m.intro || '' });
+        out.push({ t: 'module', name: m.title, ctx: ['Module', sys.title].join(', '), href,
+          aux: '', body: m.intro || '' });
       }
-      for (const l of lectures) {
-        out.push({ t: 'lecture', name: l.title, ctx: [sys.title, l.week ? 'week ' + l.week : '', 'lecture ' + l.number].filter(Boolean).join(', '),
-          href: `system.html?system=${encodeURIComponent(sys.id)}#lec-${encodeURIComponent(l.number)}`, aux: 'lecture ' + l.number, body: '' });
-      }
+      // Caleb, Dec 21, 2026: no lecture entries; the atlas is not tied to one school's lectures
     }
     const basics = await A.listBasics().catch(() => []);
     for (const m of basics.filter(shown)) {

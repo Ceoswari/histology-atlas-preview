@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Systems (wireframe)</title>
+<link rel="stylesheet" href="shell.css">
+<script src="site-nav.js"></script>
+<script src="atlas-config.js"></script><script src="atlas-data.js"></script>
+<style>
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-top:14px}
+  .sys{display:block;border:2px solid #222;background:#fff;padding:8px;text-decoration:none;color:#222}
+  .sys .ph{min-height:110px;font-size:12px}
+  .sys b{display:block;margin-top:6px}
+  .sys.soon{opacity:.5;border-style:dashed;pointer-events:none}
+  .sys .tag{font-size:12px;color:#555}
+</style>
+</head>
+<body>
+<script src="nav.js"></script>
+<main>
+  <p class="note"><a href="home.html">Home</a> / Systems</p>
+  <h1 style="margin:0 0 4px" id="systems">Systems</h1>
+  <p class="note">Pick a system to see its slides and the walk-throughs that go with them.</p>
+  <div class="grid" id="grid"><p class="note">Loading...</p></div>
+</main>
+<script>
+  // Caleb, Dec 21, 2026: one list of systems, not split by a school's year or calendar. Systems without slides are greyed.
+  const SUPA = Atlas.backend === 'supabase', LIVE = {}, VIS = {};
+  const UI = window.ATLAS_THEME !== 'wire', CUT = { 'heme-onc': 'spleen', cardio: 'heart', pulm: 'lung', gi: 'colon', renal: 'kidney', endo: 'thyroid' };
+  const plate = (id, text) => !UI ? text : CUT[id] ? `<img src="../images/cutouts/${CUT[id]}.png" alt="">` : '';
+  const ed = (kind, ref, vis) => SUPA ? ` data-edit="${kind}:${Atlas.esc(ref)}"${vis === false ? ' data-hidden="1"' : ''}` : '';
+  const card = s => LIVE[s.id]
+    ? `<a class="sys" href="system.html?system=${s.id}"${ed('system', s.id, VIS[s.id])}><div class="ph">${plate(s.id, 'Tissue image for ' + s.title)}</div><b>${s.title}</b><span class="tag">${LIVE[s.id]} slides</span></a>`
+    : `<div class="sys soon"${ed('system', s.id, VIS[s.id])}><div class="ph">${plate(s.id, s.title)}</div><b>${s.title}</b><span class="tag">Coming later</span></div>`;
+  if (UI) document.querySelector('main').insertAdjacentHTML('beforeend', '<p class="credit-line">Tissue cut-outs: GTEx Portal, CC BY 4.0 (GTEx Consortium).</p>');
+  Atlas.listSystems().then(async systems => {
+    const staff = SUPA ? await Atlas.staff() : null;
+    systems = systems.filter(s => s.visible || staff); systems.forEach(s => { VIS[s.id] = s.visible; });
+    if (SUPA) systems_h(); 
+    for (const s of systems.filter(s => s.live)) LIVE[s.id] = (await Atlas.listSlides(s.id)).length;
+    systems.sort((a, b) => (LIVE[b.id] ? 1 : 0) - (LIVE[a.id] ? 1 : 0));   // systems with slides first
+    grid.innerHTML = systems.map(card).join('') || '<p class="note">No systems are published yet.</p>';
+  }).catch(() => { grid.innerHTML = '<p class="note">Could not load the systems. Try again in a minute.</p>'; });
+  function systems_h(){ document.getElementById('systems').setAttribute('data-edit', 'systems'); }
+</script>
+</body>
+</html>

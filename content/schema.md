@@ -101,6 +101,6 @@ never see them drawn until they point.
 ## Pathology pictures (Caleb, Dec 17, 2026)
 
 A `pathology` (or `stains`) entry's `image` may be a still picture instead of a whole slide:
-`{"kind": "picture", "file": "pathology/<id>.jpg", "source": "...", "license": "CC BY-SA 3.0", "credit": "author", "url": "source page"}`.
-No `microns_per_pixel` is needed for a picture. Only open licenses (CC0, public domain, CC BY, CC BY-SA; never NC or ND)
+`{"kind": "picture", "picture": "pathology/<slide>/<id>.jpg", "source": "...", "license": "CC BY-SA 3.0", "credit": "author", "url": "source page"}`.
+No `microns_per_pixel` is needed for a picture. The path goes in `picture`, not `file`, because the database requires a micron scale on any image with a `file` (the slide page reads either). Only open licenses (CC0, public domain, CC BY, CC BY-SA; never NC or ND)
 or CMSRU Aperio (internal). The slide's Pathology tab opens it beside the normal structure, with the credit line under it.

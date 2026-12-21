@@ -36,6 +36,7 @@
   .stage{position:relative;display:flex;flex-direction:column;min-width:0;border-right:2px solid #222}
   .slidehead{display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:2px solid #222;background:#fff;font-size:13px;flex-wrap:wrap}
   .slidehead .crumbs{margin-right:auto;color:#555}
+  .slidehead .btn[hidden]{display:none}
   .slidehead a{color:#222}
   .viewwrap{position:relative;flex:1;display:flex;min-height:0}
   #osd{position:relative;flex:1;background:#f4f4f4;min-width:0}
@@ -439,8 +440,8 @@
   <section class="stage">
     <button id="chromeTab" title="Show the top bars"><i data-lucide="chevrons-down"></i></button>
     <div class="slidehead">
-      <span class="crumbs"><a href="home.html">Home</a> / <a href="system.html">Heme/Onc</a> / <span id="lec"></span> / <b id="crumbTitle"></b></span>
-      <a class="btn" href="#">&larr; Prev</a><a class="btn" href="#">Next &rarr;</a>
+      <span class="crumbs"><a href="home.html">Home</a> / <a href="systems.html">Systems</a> / <a href="system.html?system=heme-onc">Heme/Onc</a> / <b id="crumbTitle"></b></span>
+      <a class="btn" id="prevSlide" href="#" hidden>&larr; Prev slide</a><a class="btn" id="nextSlide" href="#" hidden>Next slide &rarr;</a>
       <button class="btn" id="modeBtn" title="Switch between the student view and faculty edit mode">Faculty edit</button>
       <button class="btn" id="qOpen" title="Open questions about this page"><i data-lucide="circle-help"></i></button>
       <button class="btn" id="chromeBtn" title="Hide the top bars for a bigger slide (show them again with the tab at the top)"><i data-lucide="chevrons-up"></i></button>
@@ -600,6 +601,10 @@ const text = (v, ph) => v ? v : `<span class="empty">${ph}</span>`;
 // The module is the Basics one whose slug ends in -basics and whose steps use this slide.
 Promise.resolve(Atlas.listBasics && Atlas.listBasics()).then(ms => { const m = (ms || []).find(x => /-basics$/.test(x.slug || '') && (x.steps || []).some(st => st.slide_id === SID));
   const a = $('basicsLink'); if (m && a) { a.href = `module.html?basics=${encodeURIComponent(m.slug)}`; a.hidden = false; } }).catch(() => {});
+// Caleb, Dec 21, 2026: Prev and Next step through the system's slides in the order the system page lists them
+Atlas.listSlides('heme-onc').then(list => { const ids = list.map(x => x.id), i = ids.indexOf(SID); if (i < 0) return;
+  const set = (el, id) => { if (id) { el.href = `slide.html?slide=${encodeURIComponent(id)}`; el.hidden = false; } };
+  set($('prevSlide'), ids[i - 1]); set($('nextSlide'), ids[i + 1]); }).catch(() => {});
 Atlas.getSlide(SID, 'heme-onc').then(init).catch(async e => {
   const here = location.pathname.split('/').pop() + location.search + location.hash;
   let staff = null; try { staff = Atlas.staff && await Atlas.staff(); } catch (x) { /* signed out */ }
@@ -618,7 +623,6 @@ function init(d){
   document.title = `${d.title} (wireframe)`;
   $('title').textContent = d.title; $('crumbTitle').textContent = d.title;
   $('stain').textContent = d.stain || ''; if (STAFF_MARKS && !editMode) document.querySelector('.crumbs').setAttribute('data-edit', `slide:${SID} zoom:${SID}`);
-  $('lec').textContent = 'Lectures ' + (d.lectures || []).join(', ');
   // views: whole image, then each structure that has a box
   buildViews();
   renderPage(); showDone();

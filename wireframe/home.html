@@ -8,123 +8,63 @@
 <script src="site-nav.js"></script>
 <script src="atlas-config.js"></script><script src="atlas-data.js"></script>
 <style>
-  /* Grayscale layout for #20. Thirth's styled direction for the same page is home-atlas.html (#48). */
-  .hero{display:grid;grid-template-columns:1.3fr 1fr;gap:16px;align-items:stretch}
-  .hero h1{margin:0 0 6px;font-size:26px}
-  .cont{display:grid;grid-template-columns:110px 1fr;gap:12px;align-items:center;text-decoration:none;color:#222}
-  .cont .ph{min-height:90px;font-size:12px}
-  .bar{height:8px;border:1.5px solid #222;margin-top:6px}.bar i{display:block;height:100%;background:#222}
-  h2.sec{font-size:15px;text-transform:uppercase;letter-spacing:.08em;border-top:2px solid #222;padding-top:8px;margin:22px 0 8px}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
-  .sys{display:block;border:2px solid #222;background:#fff;padding:8px;text-decoration:none;color:#222}
-  .sys .ph{min-height:110px;font-size:12px}
-  .sys b{display:block;margin-top:6px}
-  .sys.soon{opacity:.5;border-style:dashed;pointer-events:none}
-  .sys .tag{font-size:12px;color:#555}
-  .yr{font-size:12px;color:#555;margin:10px 0 4px}
-  .mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
-  .mods a{border:2px solid #222;background:#fff;padding:10px;text-decoration:none;color:#222;display:block}
-  .mods a .k{font-size:12px;color:#555}
-  .basics{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
-  .basics a{border:2px solid #222;background:#fff;padding:10px;text-decoration:none;color:#222;text-align:center}
+  /* Caleb, Dec 21, 2026: home is five large doors (systems, modules, quizzes, basics, body map), each with a short blurb.
+     Nothing on home opens a particular system, and nothing names a school's lectures or calendar. */
+  .intro h1{margin:0 0 6px;font-size:28px}
+  .doors{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin-top:18px}
+  .door{display:flex;flex-direction:column;gap:8px;min-height:190px;border:2px solid #222;background:#fff;padding:20px;color:#222;text-decoration:none}
+  .door .k{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#555}
+  .door h2{margin:0;font-size:24px}
+  .door p{margin:0;color:#444;font-size:15.5px;line-height:1.5}
+  .door .meta{margin-top:auto;font-size:13px;color:#555;display:flex;justify-content:space-between;gap:8px}
+  .door.soon{border-style:dashed;opacity:.7}
+  html.ui .door{background:var(--paper-raised);border:1px solid var(--rule);border-radius:var(--r-card);box-shadow:inset 0 4px 0 var(--c);transition:border-color .15s,transform .15s}
+  html.ui a.door:hover,html.ui a.door:focus-visible{border-color:var(--c);transform:translateY(-2px);outline:none}
+  html.ui .door .k{color:var(--c-ink);font:600 11.5px var(--sans);letter-spacing:.08em}
+  html.ui .door h2{font:600 26px/1.2 var(--serif);color:var(--ink)}
+  html.ui .door p{font:16px/1.55 var(--serif);color:var(--ink-muted)}
+  html.ui .door .meta{color:var(--ink-muted);font:500 13px var(--sans)}
+  html.ui .door .meta .go{color:var(--c-ink)}
+  html.ui .door.soon{background:var(--paper);box-shadow:inset 0 4px 0 var(--rule)}
+  html.ui .intro h1{font:600 40px/1.1 var(--serif);margin:8px 0 10px}
+  html.ui .intro p{font:18px/1.55 var(--serif);color:var(--ink-muted);margin:0;max-width:60ch}
 </style>
 </head>
 <body>
 <script src="nav.js"></script>
 <main>
-  <section class="hero">
-    <div class="box">
-      <h1>Histology Atlas</h1>
-      <p>Real slides you can zoom, every structure labeled and explained, and a short module after each lecture.</p>
-      <p class="note">One-line pitch goes here once we pick a name (D1).</p>
-      <a class="btn" href="system.html?system=heme-onc">Start Heme/Onc</a>
-      <a class="btn" href="basics.html">New to histology? Start with the basics</a>
-    </div>
-    <a class="box cont" id="cont" href="slide.html?slide=heme-spleen-aperio169">
-      <div class="ph">Thumbnail of the last slide</div>
-      <div><span class="note">Pick up where you left off</span><b style="display:block" id="contTitle">Spleen, normal</b>
-        <span class="note" id="contNote">Heme/Onc</span><div class="bar"><i id="contBar" style="width:0"></i></div></div>
-    </a>
+  <section class="intro">
+    <h1>Histology Atlas</h1>
+    <p>Real slides you can zoom, every structure outlined and explained, with walk-throughs, modules and quizzes to practice on. Pick where to start.</p>
   </section>
-
-  <h2 class="sec" id="systems">Systems</h2>
-  <div class="yr">First year</div>
-  <div class="grid" id="m1"></div>
-  <div class="yr">Second year</div>
-  <div class="grid" id="m2"></div>
-
-  <h2 class="sec">Modules and quizzes</h2>
-  <p class="note">Every system's lecture modules in one place, like VCU's quizzes. Each also lives on its system page.</p>
-  <div class="mods" id="mods">
-    <a href="module.html?system=heme-onc"><span class="k">Heme/Onc · after lecture</span><b style="display:block">Red cells on a smear</b><span class="note">Walks the slides, then a quiz</span></a>
-    <a href="module.html?system=heme-onc"><span class="k">Heme/Onc · after lecture</span><b style="display:block">Lymphomas in the node</b><span class="note">Walks the slides, then a quiz</span></a>
-    <a href="quiz.html?system=heme-onc"><span class="k">Heme/Onc · quiz</span><b style="display:block">Whole-block review</b><span class="note">Every structure on every slide</span></a>
-    <a href="quiz.html"><span class="k">Quick quiz</span><b style="display:block">Ten random structures</b><span class="note">Not tied to a lecture (open question)</span></a>
-  </div>
-
-  <h2 class="sec">Basics</h2>
-  <p class="note">Always here, never required.</p>
-  <div class="basics" id="basicsList">
-    <a href="basics.html#he">Reading an H&amp;E</a>
-    <a href="basics.html#epithelium">Epithelium</a>
-    <a href="basics.html#connective">Connective tissue</a>
-    <a href="basics.html#bone">Bone and cartilage</a>
-    <a href="basics.html#blood">Blood cells</a>
-  </div>
-
-  <h2 class="sec">Explore the body (later)</h2>
-  <a class="box" href="body.html" style="display:grid;grid-template-columns:200px 1fr;gap:12px;text-decoration:none;color:#222;border-style:dashed">
-    <div class="ph" style="min-height:120px">3D body placeholder</div>
-    <div><b>Click a region, open the dissection, land on the slide</b><p class="note">Built after the Heme/Onc slides are done.</p></div>
-  </a>
-
-  <div class="open-q">
-    <h3>Open questions</h3>
-    <ul>
-      <li>Which other systems show on day one: only Heme/Onc live with the rest greyed, or hide the ones with no slides yet?</li>
-      <li>Does "Pick up where you left off" need accounts, or is the last slide in this browser enough for now?</li>
-      <li>Quick quizzes not tied to a lecture: in the modules spot or not (still open from the site map)?</li>
-      <li>Which home look: this plain layout, or Thirth's specimen cut-outs in <a href="home-atlas.html">home-atlas.html</a>?</li>
-    </ul>
+  <div class="doors">
+    <a class="door" data-sec="slides" href="systems.html"><span class="k">Systems</span><h2>Slides by system</h2>
+      <p>Every slide grouped by organ system. Zoom in, point at a structure to see its name, click it for what it is and what it does.</p>
+      <span class="meta"><span id="nSys"></span><span class="go">Open &rarr;</span></span></a>
+    <a class="door" data-sec="content" href="basics.html"><span class="k">Basics</span><h2>Learn to read a slide</h2>
+      <p>Short guided walk-throughs: how to look at a slide, what each cell and tissue looks like, and where to find it on a real slide.</p>
+      <span class="meta"><span id="nBas"></span><span class="go">Open &rarr;</span></span></a>
+    <a class="door" data-sec="modules" href="modules.html"><span class="k">Modules</span><h2>Topic modules</h2>
+      <p>Longer lessons built around one topic, walking several slides side by side with checks along the way.</p>
+      <span class="meta"><span id="nMod"></span><span class="go">Open &rarr;</span></span></a>
+    <a class="door" data-sec="quizzes" href="quiz.html"><span class="k">Quizzes</span><h2>Test yourself</h2>
+      <p>Name the structure on a real slide. Practice one slide, one system, or everything you have studied.</p>
+      <span class="meta"><span></span><span class="go">Open &rarr;</span></span></a>
+    <a class="door soon" data-sec="lectures" href="body.html"><span class="k">Body map</span><h2>Explore the body</h2>
+      <p>Click a region of the body, open it up, and land on the slide that shows that tissue.</p>
+      <span class="meta"><span>Coming later</span><span class="go">Preview &rarr;</span></span></a>
   </div>
 </main>
 <script>
-  // Systems in CMSRU teaching order, from content/site/systems.json via Atlas (#82). Systems without slides are greyed.
-  const LIVE = {}, SUPA = Atlas.backend === 'supabase';
-  // atlas look (#82): a GTEx specimen cut-out stands in for each system's plate where one exists (images/cutouts, CC BY 4.0, internal only)
-  const UI = window.ATLAS_THEME !== 'wire', CUT = { 'heme-onc': 'spleen', cardio: 'heart', pulm: 'lung', gi: 'colon', renal: 'kidney', endo: 'thyroid' };
-  const plate = (id, text) => !UI ? text : CUT[id] ? `<img src="../images/cutouts/${CUT[id]}.png" alt="">` : '';
-  // database mode: staff also see hidden rows, labeled, and Edit pencils (staff-edit.js); students never get those rows
-  const ed = (kind, ref, vis) => SUPA ? ` data-edit="${kind}:${Atlas.esc(ref)}"${vis === false ? ' data-hidden="1"' : ''}` : '';
-  const VIS = {};
-  const card = ([id,name]) => LIVE[id]
-    ? `<a class="sys" href="system.html?system=${id}"${ed('system', id, VIS[id])}><div class="ph">${plate(id, 'Tissue image for ' + name)}</div><b>${name}</b><span class="tag">${LIVE[id]} slides · live</span></a>`
-    : `<div class="sys soon"${ed('system', id, VIS[id])}><div class="ph">${plate(id, name)}</div><b>${name}</b><span class="tag">Coming later</span></div>`;
-  if (UI) { document.querySelector('.cont .ph').innerHTML = '<img src="../images/cutouts/spleen.png" alt="" style="max-width:86px;max-height:76px">';
-    document.querySelector('main').insertAdjacentHTML('beforeend', '<p class="credit-line">Tissue cut-outs: GTEx Portal, CC BY 4.0 (GTEx Consortium). Not CMSRU images; internal only.</p>'); }
+  // live counts under each door; staff-only rows (hidden content) are not counted
+  const SUPA = Atlas.backend === 'supabase', n = (k, one, many) => k ? `${k} ${k === 1 ? one : many}` : '';
   Atlas.listSystems().then(async systems => {
-    const staff = SUPA ? await Atlas.staff() : null;
-    systems = systems.filter(s => s.visible || staff); systems.forEach(s => { VIS[s.id] = s.visible; });
-    if (SUPA) document.getElementById('systems').setAttribute('data-edit', 'systems');
-    for (const s of systems.filter(s => s.live)) LIVE[s.id] = (await Atlas.listSlides(s.id)).length;
-    const row = y => systems.filter(s => s.year === y).map(s => [s.id, s.title]);
-    m1.innerHTML = row('M1').map(card).join(''); m2.innerHTML = row('M2').map(card).join('');
-    if (SUPA) {   // database: empty years say so; modules and basics come from what editors made visible
-      if (!m1.innerHTML) m1.innerHTML = '<p class="note">Nothing published for first year yet.</p>';
-      if (!m2.innerHTML) m2.innerHTML = '<p class="note">Nothing published for second year yet.</p>';
-      const live = systems.filter(s => s.live), lists = await Promise.all(live.map(s => Atlas.listModules(s.id).catch(() => [])));
-      const E = Atlas.esc, mods = live.flatMap((y, i) => lists[i].map(m => `<a href="module.html?system=${y.id}&module=${encodeURIComponent(m.id)}"${ed('module', m.id, m.visible)}><span class="k">${E(y.title)} · after lecture</span><b style="display:block">${E(m.title)}</b><span class="note">Walks the slides, then a quiz</span></a>`));
-      const quizzes = live.map(y => `<a href="quiz.html?system=${y.id}"><span class="k">${E(y.title)} · quiz</span><b style="display:block">Whole-block review</b><span class="note">Every structure on every slide</span></a>`);
-      document.getElementById('mods').innerHTML = mods.concat(quizzes).join('') || '<p class="note">No modules or quizzes are published yet.</p>';
-      const topics = await Atlas.listBasics().catch(() => []);   // Basics topics are modules now (module.html?basics=<topic id>)
-      document.getElementById('basicsList').innerHTML = topics.map(t => `<a href="module.html?basics=${encodeURIComponent(t.slug)}"${ed('basics', t.id, t.visible)}>${E(t.title)}</a>`).join('') || '<p class="note">Basics topics are on the way.</p>';
-    }
-    // Progress: slide.html saves finished slides in this browser under histo-done.
-    if (!LIVE['heme-onc']) { contNote.textContent = 'Heme/Onc'; return; }
-    try { const done = JSON.parse(localStorage.getItem('histo-done') || '[]').filter(s => s.startsWith('heme-'));
-      contBar.style.width = Math.round(done.length / LIVE['heme-onc'] * 100) + '%';
-      contNote.textContent = `Heme/Onc · ${done.length} of ${LIVE['heme-onc']} slides done`; } catch {}
-  });
+    const live = systems.filter(s => s.visible !== false && s.live);
+    nSys.textContent = live.length ? n(live.length, 'system', 'systems') + ' with slides' : 'Slides on the way';
+    const mods = (await Promise.all(live.map(s => Atlas.listModules(s.id).catch(() => [])))).flat().filter(m => m.visible !== false && (!SUPA || m.steps.length));
+    nMod.textContent = mods.length ? n(mods.length, 'module', 'modules') : 'First topics on the way';
+  }).catch(() => {});
+  Atlas.listBasics().then(b => { b = b.filter(m => m.visible !== false); nBas.textContent = b.length ? n(b.length, 'walk-through', 'walk-throughs') : ''; }).catch(() => {});
 </script>
 </body>
 </html>

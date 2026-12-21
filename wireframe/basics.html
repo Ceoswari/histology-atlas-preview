@@ -35,6 +35,8 @@
   html.ui .tcard.lead ol{font:15px/1.45 var(--sans);color:var(--ink)}
   html.ui .tcard.lead ol .todo{color:var(--ink-faint)}
   html.ui .tcard.target{outline:3px solid var(--sec-content-glow)}
+  h2.grp{margin:22px 0 0;font-size:16px}
+  html.ui h2.grp{font:600 13px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--sec-content-ink)}
   .pill{display:inline-flex;align-items:center;height:22px;padding:0 9px;border:1px solid #888;border-radius:11px;font-size:12px}
   html.ui .pill{border-color:var(--rule);background:var(--paper);color:var(--ink-muted)}
 </style>
@@ -46,17 +48,7 @@
   <h1 style="margin:0 0 4px" id="title">Basics</h1>
   <p class="note">Start here if histology is new, or come back any time something on a slide does not make sense. Each topic is a short walk
     through readings, pictures, real slides and a quick check.</p>
-  <div class="topics" id="topics"><p class="note">Loading...</p></div>
-  <div class="open-q">
-    <h3>Open questions</h3>
-    <ul>
-      <li>Depth: one screen per step, or a full page like a textbook chapter (Junqueira depth was the baseline for slide write-ups)?</li>
-      <li>Do basics topics get their own zoomable slides (a real H&amp;E of each epithelium), or still images?</li>
-      <li>How many quick checks per topic?</li>
-      <li>Which topics are in v1 beyond these five (muscle, nerve, glands, special stains)?</li>
-      <li>Should slide write-ups link terms back here (click "simple columnar" in a write-up, land on its basics topic)?</li>
-    </ul>
-  </div>
+  <div id="topics"><p class="note">Loading...</p></div>
 </main>
 <script>
 // Basics topics as modules (#82): files mode builds them from content/site/basics-topics.json (each type an empty reading),
@@ -82,8 +74,11 @@ function card(m, lead){
 }
 Atlas.listBasics().then(mods => {
   if (!mods.length) { topics.innerHTML = '<p class="note">No basics topics are published yet. Check back soon.</p>'; return; }
-  const lead = mods.find(m => m.slug === 'he') || mods[0];
-  topics.innerHTML = card(lead, true) + mods.filter(m => m !== lead).map(m => card(m, false)).join('');
+  // Caleb, Dec 21, 2026: grouped so a student sees what each walk-through is for
+  const groups = [['New to histology', m => /^new-/.test(m.slug)], ['Walk-throughs for each slide', m => /-basics$/.test(m.slug) && m.slug !== 'rbc-shapes-basics'],
+    ['More topics', () => true]], used = new Set();
+  topics.innerHTML = groups.map(([h, f]) => { const ms = mods.filter(m => !used.has(m) && f(m)); ms.forEach(m => used.add(m));
+    return ms.length ? `<h2 class="grp">${h}</h2><div class="topics">${ms.map(m => card(m, false)).join('')}</div>` : ''; }).join('');
   if (SUPA) title.setAttribute('data-edit', 'basicslist');
   const t = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
   if (t) { t.classList.add('target'); t.scrollIntoView(); }

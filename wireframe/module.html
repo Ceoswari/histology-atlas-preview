@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lecture module (wireframe)</title>
+<title>Module (wireframe)</title>
 <link rel="stylesheet" href="shell.css">
 <script src="site-nav.js"></script>
 <script src="atlas-config.js"></script><script src="atlas-data.js"></script>
@@ -24,20 +24,10 @@
   <p class="note" id="crumbs"></p>
   <div class="pick" id="pick"></div>
   <section id="mod"></section>
-  <div class="open-q">
-    <h3>Open questions</h3>
-    <ul>
-      <li>One module per lecture (this page), or one per group of lectures (anemias, leukemias, lymphomas)? Some slides repeat across lectures.</li>
-      <li>Should a module show only the structures and pathology from that lecture? Slide files do not yet say which pathology belongs to which lecture.</li>
-      <li>How long should a module take: 10 minutes, 20? That sets how many checks per slide.</li>
-      <li>Must a student pass the check to move on, or can they skip?</li>
-      <li>Who writes module intros: us, or faculty (Dr. Dedkov, Dr. Maykovich)?</li>
-    </ul>
-  </div>
 </main>
 <script>
 const QS = new URLSearchParams(location.search), SUPA = Atlas.backend === 'supabase';
-const BASICS = QS.get('basics'), MID = QS.get('module') || QS.get('id'), LEC = QS.get('lecture') || (MID || BASICS ? null : '21-22'), SYSTEM = QS.get('system') || 'heme-onc';
+const BASICS = QS.get('basics'), MID = QS.get('module') || QS.get('id'), LEC = QS.get('lecture') || null, SYSTEM = QS.get('system') || 'heme-onc';
 let M = null, PKEY = LEC, L = [0, LEC, LEC];
 const E = Atlas.esc;
 // Modules come from Atlas.listModules: in files mode one per lecture that has slides (as before), in the database
@@ -45,7 +35,8 @@ const E = Atlas.esc;
 // Basics topics are modules too (module.html?basics=<topic id>): readings, pictures, slides and quick checks (#82).
 // The walk-through itself is wireframe/module-render.js, shared with the faculty in-place editor (admin/module-edit.html, #132).
 const modHref = m => m.collection === 'basics' ? `module.html?basics=${encodeURIComponent(m.slug)}` : SUPA ? `module.html?module=${encodeURIComponent(m.id)}` : `module.html?lecture=${m.lecture}`;
-const modName = m => m.lecture ? `${m.lecture} ${m.title}` : m.title;
+const modName = m => m.title;   // Caleb, Dec 21, 2026: no lecture numbers anywhere a student looks
+if (!BASICS && !MID && !LEC) location.replace('modules.html');
 const isBasics = () => !!(M && M.collection === 'basics');
 const kindOf = st => st.kind || 'slide', needsSlide = st => kindOf(st) === 'slide' || kindOf(st) === 'guided';   // #116: guided sections sit on a slide too
 
@@ -64,20 +55,20 @@ const kindOf = st => st.kind || 'slide', needsSlide = st => kindOf(st) === 'slid
   if (M && (SUPA || isBasics())) PKEY = (isBasics() ? 'b:' : 'm:') + (isBasics() ? M.slug : M.id);
   pick.innerHTML = !mods.length ? '' : isBasics() || BASICS
     ? '<span class="note" style="align-self:center">Other basics:</span>' + mods.map(m => `<a class="btn" href="${modHref(m)}"${m === M ? ' style="background:#222;color:#fff"' : ''}>${E(m.title)}</a>`).join('')
-    : '<span class="note" style="align-self:center">Other modules:</span>' + mods.map(m => `<a class="btn" href="${modHref(m)}"${m === M ? ' style="background:#222;color:#fff"' : ''}>${Atlas.esc(SUPA ? (m.lecture || m.title) : m.lecture)}</a>`).join('');
+    : '<span class="note" style="align-self:center">Other modules:</span>' + mods.map(m => `<a class="btn" href="${modHref(m)}"${m === M ? ' style="background:#222;color:#fff"' : ''}>${Atlas.esc(m.title)}</a>`).join('');
   const head = M ? modName(M) : `${L[1]} ${L[2]}`;
   crumbs.innerHTML = isBasics() || BASICS ? `<a href="home.html">Home</a> / <a href="basics.html">Basics</a> / ${M ? E(M.title) : 'Topic'}`
-    : `<a href="home.html">Home</a> / <a href="system.html">Heme/Onc</a> / Module: ${SUPA ? Atlas.esc(head) : head}`;
+    : `<a href="home.html">Home</a> / <a href="modules.html">Modules</a> / ${SUPA ? Atlas.esc(head) : head}`;
   if (SUPA && M) { crumbs.setAttribute('data-edit', (isBasics() ? 'basics:' : 'module:') + M.id); if (M.visible === false) crumbs.setAttribute('data-hidden', '1'); }
   if (!M && (SUPA || BASICS)) {
     mod.innerHTML = BASICS ? `<div class="box"><h2 style="margin-top:0">No such topic</h2><p>This basics topic is not here, or it is not published yet.</p><a class="btn" href="basics.html">Back to Basics</a></div>`
       : `<div class="box"><h2 style="margin-top:0">No module here yet</h2><p>${mods.length ? 'This module is not published. Pick one of the published modules above.'
-      : 'No modules are published yet. They appear here once faculty make them visible.'}</p><a class="btn" href="system.html">Back to Heme/Onc</a></div>`;
+      : 'No modules are published yet. They appear here once faculty make them visible.'}</p><a class="btn" href="modules.html">Back to modules</a></div>`;
     return;
   }
   if (SUPA && M && !M.steps.length) {   // every step sits on a slide that is not shown yet (row level security dropped them)
     mod.innerHTML = `<div class="box"><h2 style="margin-top:0">No histology yet</h2><p>This module has nothing you can open yet. It fills in once its slides are published.</p>
-      <a class="btn" href="${BASICS || isBasics() ? 'basics.html' : 'system.html'}">Back</a></div>`;
+      <a class="btn" href="${BASICS || isBasics() ? 'basics.html' : 'modules.html'}">Back</a></div>`;
     return;
   }
   if (isBasics()) document.title = `${M.title}, Basics (wireframe)`;

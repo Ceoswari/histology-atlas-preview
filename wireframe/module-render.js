@@ -77,7 +77,7 @@ window.ModuleRender = (() => {
     ${stepName(st)}${unwritten(st) ? '<span class="todo" title="To be written by faculty"></span>' : ''}</button>`).join('')}<div class="prog" role="progressbar" aria-label="Progress" aria-valuemin="1" aria-valuemax="${steps.length}" aria-valuenow="${step + 1}"
     aria-valuetext="Step ${step + 1} of ${steps.length}" data-label="Step ${step + 1} of ${steps.length}"><i style="width:${pct}%"></i></div></nav>`;
       const st = steps[step]; let body = '';
-      const title = M ? (M.lecture ? `${M.lecture}: ${M.title}` : M.title) : `${L[1]}: ${L[2]}`;
+      const title = M ? M.title : 'Module';
       if (st.kind === 'intro' && isBasics()) {
         const todo = steps.filter(unwritten).length, rest = steps.slice(1);
         body = `<div class="box"><span class="kindtag">Basics</span><h2 style="margin-top:0">${E(M.title)}</h2><div class="mr-intro">${intro(M)}</div>
@@ -85,10 +85,9 @@ window.ModuleRender = (() => {
         : '<p class="empty">The steps of this topic are on the way.</p>'}
       ${todo && todo === rest.length ? '<p class="note">Faculty are still writing this topic. The outline above shows what it will cover.</p>' : ''}</div>`;
       } else if (st.kind === 'intro') body = `<div class="box"><h2 style="margin-top:0">${SUPA ? Atlas.esc(title) : title}</h2>
-    <div class="mr-intro">${M && (M.intro || M.intro_html) ? intro(M) : `<p>After this lecture, walk its slides in order. Each slide has a few structures to find and one short check. A quiz closes it out.</p>
-    <p class="note">Module intro written for this lecture goes here (what the lecture taught, what to look for).</p>`}</div>
-    ${slides.length ? `<p><b>${slides.length} ${slides.length === 1 ? 'slide' : 'slides'}:</b> ${slides.map(s => s.title).join(', ')}</p>` : '<p class="empty">No slides are tagged with this lecture yet.</p>'}</div>`;
-      if (st.kind === 'quiz') body = `<div class="box"><h2 style="margin-top:0">Quiz</h2><p>Every quiz item from this lecture's slides, with the why after each answer and a score at the end.</p>
+    <div class="mr-intro">${M && (M.intro || M.intro_html) ? intro(M) : `<p>Walk these slides in order. Each slide has a few structures to find and one short check. A quiz closes it out.</p>`}</div>
+    ${slides.length ? `<p><b>${slides.length} ${slides.length === 1 ? 'slide' : 'slides'}:</b> ${slides.map(s => s.title).join(', ')}</p>` : '<p class="empty">No slides are in this module yet.</p>'}</div>`;
+      if (st.kind === 'quiz') body = `<div class="box"><h2 style="margin-top:0">Quiz</h2><p>Every quiz item from this module's slides, with the why after each answer and a score at the end.</p>
     <a class="btn" href="${SUPA && M ? 'quiz.html?module=' + encodeURIComponent(M.id || '') : 'quiz.html?lecture=' + encodeURIComponent((M && M.lecture) || LEC)}">Start the quiz</a></div>`;
       if (st.kind === 'reading') body = `<article class="box reading"><span class="kindtag">Reading</span><h2 style="margin-top:0"${pencil(st)}>${E(st.d.title || 'Reading')}</h2>
     ${reading(st.d, st)}</article>`;

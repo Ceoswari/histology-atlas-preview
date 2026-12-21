@@ -17,7 +17,7 @@
   if (!document.querySelector('script[src="atlas-search.js"]')) { const s = document.createElement('script'); s.src = 'atlas-search.js'; document.head.append(s); }
   if (theme === 'wire') return;
   document.documentElement.classList.add('ui');
-  if (!document.documentElement.dataset.sec) document.documentElement.dataset.sec = { home: 'slides', system: 'slides', slide: 'slides', module: 'modules',
+  if (!document.documentElement.dataset.sec) document.documentElement.dataset.sec = { home: 'home', systems: 'slides', system: 'slides', slide: 'slides', module: 'modules', modules: 'modules',
     quiz: 'quizzes', basics: 'content', body: 'lectures' }[(location.pathname.split('/').pop() || 'home.html').replace(/\.html$/, '')] || 'home';
   ['atlas-ui.css', 'atlas-student.css'].forEach(h => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = h; document.head.append(l); });
 
@@ -25,15 +25,15 @@
   const basicsMod = /(^|[?&])basics=/.test(location.search) && /module\.html$/.test(location.pathname);
   if (basicsMod) document.documentElement.dataset.sec = 'content';
   const page = basicsMod ? 'basics' : (location.pathname.split('/').pop() || 'home.html').replace(/\.html$/, '');
-  const LINKS = [['home', 'Systems', 'home.html#systems'], ['module', 'Modules', 'module.html'], ['quiz', 'Quizzes', 'quiz.html'],
-    ['basics', 'Basics', 'basics.html'], ['body', 'Body map', 'body.html']];
+  const LINKS = [['systems', 'Systems', 'systems.html'], ['basics', 'Basics', 'basics.html'], ['modules', 'Modules', 'modules.html'], ['quiz', 'Quizzes', 'quiz.html'],
+    ['body', 'Body map', 'body.html']];
   // the admin's section colors (atlas-ui.css [data-sec]) on the student links and their pages
-  const SEC = { home: 'slides', system: 'slides', slide: 'slides', module: 'modules', quiz: 'quizzes', basics: 'content', body: 'lectures' };
+  const SEC = { systems: 'slides', system: 'slides', slide: 'slides', modules: 'modules', module: 'modules', quiz: 'quizzes', basics: 'content', body: 'lectures' };
   function bar() {
     const b = document.querySelector('.topbar'); if (!b || b.classList.contains('built')) return;
     const search = b.querySelector('.search');
-    b.innerHTML = `<a class="brand" href="home.html"><b>Histology Atlas</b><span>CMSRU</span></a>
-      <nav class="links" aria-label="Atlas">${LINKS.map(([p, l, h]) => `<a href="${h}" data-sec="${SEC[p]}"${p === page || (p === 'home' && page === 'system') ? ' aria-current="page"' : ''}>${l}</a>`).join('')}</nav>`;
+    b.innerHTML = `<a class="brand" href="home.html"><b>Histology Atlas</b></a>
+      <nav class="links" aria-label="Atlas">${LINKS.map(([p, l, h]) => `<a href="${h}" data-sec="${SEC[p]}"${p === page || (p === 'systems' && (page === 'system' || page === 'slide')) || (p === 'modules' && page === 'module') ? ' aria-current="page"' : ''}>${l}</a>`).join('')}</nav>`;
     if (search) { search.placeholder = 'Search structures, slides, diseases'; b.append(search); }
     // Caleb, Dec 20, 2026: signing in from here brings you back to this page; signed-in faculty get the Dashboard instead
     const back = encodeURIComponent('../wireframe/' + (location.pathname.split('/').pop() || 'home.html') + location.search + location.hash);
