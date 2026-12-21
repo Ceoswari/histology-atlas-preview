@@ -160,10 +160,12 @@ window.GuidedSlide = (() => {
       const big = t.ex ? vpRect(t.ex.box) : r;
       let dest = null;
       if (big.width / px < 12 && big.height / px < 12) {   // a cell that is a dot at this zoom: bring it up to about 60 px
-        const s = Math.max(big.width, big.height, 1e-6) * cs.x / 60, c = big.getCenter();
+        const s = Math.max(big.width, big.height, 1e-6) * cs.x / 90, c = big.getCenter();   // about 90 px: a third of a small view
         dest = new OpenSeadragon.Rect(c.x - s / 2, c.y - s * cs.y / cs.x / 2, s, s * cs.y / cs.x);
       } else {
-        const R = new OpenSeadragon.Rect(r.x - pad, r.y - pad, r.width + 2 * pad, r.height + 2 * pad);
+        // Caleb, Dec 21, 2026: zoom out one more step, so a cell sits in its surroundings instead of filling the screen
+        const g = Math.max(0, Math.max(big.width * 3, big.height * 3 * cs.x / cs.y) - (big.width + 2 * pad)) / 2;
+        const R = new OpenSeadragon.Rect(r.x - pad - g, r.y - pad - g * cs.y / cs.x, r.width + 2 * (pad + g), r.height + 2 * (pad + g * cs.y / cs.x));
         if (R.x >= vb.x && R.y >= vb.y && R.x + R.width <= vb.x + vb.width && R.y + R.height <= vb.y + vb.height) return;
         dest = R.width <= vb.width && R.height <= vb.height ? new OpenSeadragon.Rect(R.getCenter().x - vb.width / 2, R.getCenter().y - vb.height / 2, vb.width, vb.height)
           : new OpenSeadragon.Rect(R.x - R.width * 0.1, R.y - R.height * 0.1, R.width * 1.2, R.height * 1.2);
@@ -188,6 +190,7 @@ window.GuidedSlide = (() => {
       return [...seen.values()];
     }
     const number = t => onSlide().indexOf(t) + 1;
+    const size = t => t.ex && t.ex.box ? t.ex.box[2] * t.ex.box[3] : 0;
     function termSVG(t, label){
       const outline = !!t.ex && t.show !== 'arrow', arrow = t.show !== 'outline' || !t.ex;
       let g = outline ? spotSVG(P, t.ex, t.color, t.style) : '', tail = null;
@@ -217,7 +220,20 @@ window.GuidedSlide = (() => {
         const [x, y] = ex.box, p = P(x, y);
         h += `<g class="gs-t gs-pick" data-region="${esc(r.id)}">${spotSVG(P, ex, c, st)}${labelSVG(p.x, p.y - 16, r.label || r.id, st, c)}</g>`; });
       const shown = new Set();
-      if (all || numbers) onSlide().forEach(t => { shown.add(t.key); h += termSVG(t, numbers ? (revealed.has(t.key) ? `${number(t)}. ${t.label}` : String(number(t))) : t.label); });
+      if (numbers) onSlide().forEach(t => { shown.add(t.key); h += termSVG(t, revealed.has(t.key) ? `${number(t)}. ${t.label}` : String(number(t))); });
+      // Caleb, Dec 21, 2026: Highlight all was "way too clunky": outlines always, but an arrow and name only once that
+      // structure is big enough on screen (zoomed in) and its name does not land on another name
+      else if (all) { const cs = osd.viewport.getContainerSize(), taken = [];
+        let hidden = 0;
+        onSlide().slice().sort((a, b) => size(b) - size(a)).forEach(t => { shown.add(t.key);
+          const bx = t.ex && t.ex.box, a = bx && P(bx[0], bx[1]), b = bx && P(bx[0] + bx[2], bx[1] + bx[3]);
+          const w = bx ? b.x - a.x : 0, onScreen = bx && b.x > 0 && b.y > 0 && a.x < cs.x && a.y < cs.y;
+          const big = !bx || (w >= 34 && w <= cs.x * 1.5);
+          const box = bx && [Math.max(a.x, 0), Math.max(a.y - 22, 0), String(t.label).length * 7.1 + 16, 22];
+          const free = box && !taken.some(o => box[0] < o[0] + o[2] && o[0] < box[0] + box[2] && box[1] < o[1] + o[3] && o[1] < box[1] + box[3]);
+          if (onScreen && big && free) { taken.push(box); h += spotSVG(P, t.ex, t.color, t.style) + labelSVG(box[0], box[1] + 11, t.label, t.style, t.color); }
+          else { if (onScreen) hidden++; if (t.ex && t.show !== 'arrow') h += spotSVG(P, t.ex, t.color, t.style); } });
+        el.classList.toggle('gs-more', hidden > 0); }
       [...pinned, hover].forEach(k => { const t = k && T(k); if (!t || !t.ok || t.slide !== slide || shown.has(k)) return; shown.add(k); h += termSVG(t, null); });
       svg.innerHTML = h;
     }
@@ -261,7 +277,18 @@ window.GuidedSlide = (() => {
     svg.addEventListener('click', e => { const g = e.target.closest('.gs-t'); if (!g) return; e.stopPropagation();
       if (g.dataset.cand) { if (pickCb) pickCb(g.dataset.cand); return; }
       if (g.dataset.region) { picked.delete(g.dataset.region); drawerList(); draw(); return; }
-      const k = g.dataset.key; if (numbers) { chosen = k; draw(); paintText(); if (opts.onChoose) opts.onChoose(k, number(T(k))); } else pin(k); });
+      const k = g.dataset.key; if (numbers) { chosen = k; draw(); paintText(); if (opts.onChoose) opts.onChoose(k, number(T(k))); } else { pin(k); retraceChip(T(k), e); } });
+    // signed-in staff: clicking an outline offers Retrace this (opens the editor on that exact shape), even on the student view
+    function retraceChip(t, e){
+      el.querySelectorAll('.gs-rchip').forEach(c => c.remove());
+      if (!t || !t.region || !opts.canRetrace || !opts.canRetrace() || !opts.onRetrace) return;
+      const rc = el.getBoundingClientRect(), c = document.createElement('div'); c.className = 'gs-rchip';
+      c.innerHTML = `<b>${esc(t.region.label || t.region.id)}</b><button type="button" data-a="r">Retrace this</button><button type="button" data-a="x" aria-label="Close">&times;</button>`;
+      Object.assign(c.style, { left: Math.min(e.clientX - rc.left + 10, rc.width - 260) + 'px', top: Math.max(e.clientY - rc.top - 10, 8) + 'px' });
+      el.append(c); c.addEventListener('pointerdown', ev => ev.stopPropagation());
+      c.querySelector('[data-a=r]').onclick = () => { c.remove(); opts.onRetrace(t.slide.id || t.slide, t.region.id, t.exIndex || 0); };
+      c.querySelector('[data-a=x]').onclick = () => c.remove();
+    }
 
     // ---- the Structures drawer (closed by default): the slide's structures, nested by parent ----
     function drawerList(){

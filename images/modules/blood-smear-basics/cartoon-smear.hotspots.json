@@ -1,0 +1,114 @@
+{
+ "parts": [
+  {
+   "box": [
+    0.4447,
+    0.2467,
+    0.0459,
+    0.0845
+   ],
+   "label": "Red blood cell",
+   "text": "No nucleus, about 7 to 8 micrometers across, with a pale center because it is a biconcave disc. Every other cell is sized against it."
+  },
+  {
+   "box": [
+    0.1793,
+    0.2645,
+    0.07,
+    0.1289
+   ],
+   "label": "Neutrophil",
+   "text": "The most common white cell. Three to five lobes joined by thin strands, faint lilac granules. About two red cells wide."
+  },
+  {
+   "box": [
+    0.3829,
+    0.5737,
+    0.0486,
+    0.0895
+   ],
+   "label": "Small lymphocyte",
+   "text": "About the size of a red cell. A round, dark nucleus fills almost all of it, with a thin rim of sky-blue cytoplasm."
+  },
+  {
+   "box": [
+    0.5686,
+    0.2842,
+    0.0914,
+    0.1684
+   ],
+   "label": "Monocyte",
+   "text": "The biggest white cell, two to three red cells wide. A folded, kidney-shaped nucleus with lacy chromatin and gray-blue cytoplasm."
+  },
+  {
+   "box": [
+    0.7851,
+    0.5515,
+    0.0727,
+    0.1339
+   ],
+   "label": "Eosinophil",
+   "text": "Big orange-pink granules fill the cell, and the nucleus usually shows two lobes."
+  },
+  {
+   "box": [
+    0.082,
+    0.6773,
+    0.0646,
+    0.1191
+   ],
+   "label": "Basophil",
+   "text": "The rarest white cell. Dark purple granules crowd over the nucleus and hide it."
+  },
+  {
+   "box": [
+    0.8293,
+    0.1855,
+    0.07,
+    0.1289
+   ],
+   "label": "Band neutrophil",
+   "text": "A young neutrophil. One even, curved band of nucleus with no thin strands."
+  },
+  {
+   "box": [
+    0.4779,
+    0.7225,
+    0.0727,
+    0.1339
+   ],
+   "label": "Large granular lymphocyte",
+   "text": "A lymphocyte with more pale blue cytoplasm and a few purple granules in it (often a natural killer cell)."
+  },
+  {
+   "box": [
+    0.3219,
+    0.1587,
+    0.0277,
+    0.051
+   ],
+   "label": "Platelet",
+   "text": "A fragment of a megakaryocyte, not a whole cell. Small, purple and granular, about a third of a red cell. Platelets plug leaks."
+  },
+  {
+   "box": [
+    0.7076,
+    0.8166,
+    0.0277,
+    0.051
+   ],
+   "label": "Platelet",
+   "text": "A fragment of a megakaryocyte, not a whole cell. Small, purple and granular, about a third of a red cell. Platelets plug leaks."
+  },
+  {
+   "box": [
+    0.0504,
+    0.4087,
+    0.0277,
+    0.051
+   ],
+   "label": "Platelet",
+   "text": "A fragment of a megakaryocyte, not a whole cell. Small, purple and granular, about a third of a red cell. Platelets plug leaks."
+  }
+ ]
+}

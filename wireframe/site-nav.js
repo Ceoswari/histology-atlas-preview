@@ -13,6 +13,9 @@
     t = localStorage.getItem(KEY);
   } catch (e) { /* storage blocked: default look */ }
   const theme = window.ATLAS_THEME = t === 'wire' ? 'wire' : 'ui';
+  // ?embed=1: the page sits inside the walk-through's in-page viewer (viewer-overlay.js), so it has no top bar of its own
+  if (/[?&]embed=1(&|$)/.test(location.search)) { window.ATLAS_EMBED = true; document.documentElement.classList.add('embed');
+    const s = document.createElement('style'); s.textContent = 'html.embed .topbar{display:none!important}'; document.head.append(s); }
   // search (#68) in both looks: atlas-search.js wires the top bar's search box and the / shortcut
   if (!document.querySelector('script[src="atlas-search.js"]')) { const s = document.createElement('script'); s.src = 'atlas-search.js'; document.head.append(s); }
   if (theme === 'wire') return;

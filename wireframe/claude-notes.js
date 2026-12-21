@@ -4,14 +4,18 @@
 // member may write), with the page it was written on, so Claude can read them all in one place and act on each.
 // Students never load this file (atlas-data.js and admin.js load it only for staff).
 (() => {
-  if (window.ClaudeNotes || !window.Atlas || Atlas.backend !== 'supabase') return;
+  if (window.ClaudeNotes || !window.Atlas || Atlas.backend !== 'supabase' || /[?&]embed=1(&|$)/.test(location.search)) return;
   const TITLE = 'Notes for Claude', E = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const EM = String.fromCharCode(8212);
   const here = () => {   // the page, as a path a person can open again (admin/... or wireframe/...)
     const p = location.pathname.split('/'), f = p.pop() || 'index.html', dir = p.pop() || '';
     return `${dir}/${f}${location.search.replace(/[?&]backend=supabase/, '').replace(/^&/, '?')}${location.hash}`; };
   const pageKey = () => { const p = location.pathname.split('/'), f = p.pop(), dir = p.pop(), q = new URLSearchParams(location.search);
-    return `${dir}/${f}?${['slide', 'basics', 'module', 'id', 'system'].filter(k => q.get(k)).map(k => k + '=' + q.get(k)).join('&')}`; };
+    return `${dir}/${f}?${['slide', 'basics', 'module', 'id', 'system'].filter(k => q.get(k)).map(k => k + '=' + q.get(k)).join('&')}${ctxKey()}`; };
+  // Caleb, Dec 21, 2026: a note belongs to the part of the page it is about (one step of a walk-through), not the whole page.
+  // A page that has parts sets window.ClaudeNotesContext = () => ({ key: 'step=4', label: 'Step 4: Where to read' }).
+  const ctx = () => { try { return window.ClaudeNotesContext ? window.ClaudeNotesContext() : null; } catch (e) { return null; } };
+  const ctxKey = () => { const c = ctx(); return c && c.key ? '#' + c.key : ''; };
   const css = `
   #cnTab{position:fixed;right:0;top:46%;z-index:2147483000;writing-mode:vertical-rl;transform:rotate(180deg);background:#1f3a5f;color:#fff;
     border:none;border-radius:0 8px 8px 0;padding:12px 7px;font:600 13px/1 system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25)}
@@ -49,15 +53,18 @@
   }
   const parse = b => { const m = String(b).match(/^\[page\] (.*?) \| (\S+)\n([\s\S]*)$/); return m ? { title: m[1], url: m[2], text: m[3] } : { title: '', url: '', text: String(b) }; };
   const keyOf = url => { try { const u = new URL(url, location.origin + '/x/'); const q = u.searchParams, parts = u.pathname.split('/'), f = parts.pop(), dir = parts.pop();
-    return `${dir}/${f}?${['slide', 'basics', 'module', 'id', 'system'].filter(k => q.get(k)).map(k => k + '=' + q.get(k)).join('&')}`; } catch (e) { return ''; } };
+    const m = /(?:^#|&)(step=\d+)/.exec(u.hash);
+    return `${dir}/${f}?${['slide', 'basics', 'module', 'id', 'system'].filter(k => q.get(k)).map(k => k + '=' + q.get(k)).join('&')}${m ? '#' + m[1] : ''}`; } catch (e) { return ''; } };
   function render(){
     const L = document.getElementById('cnList'); if (!L) return;
-    const k = pageKey(), rows = view === 'page' ? all.filter(x => keyOf(parse(x.body).url) === k) : all;
+    const k = pageKey(), rows = view === 'page' ? all.filter(x => keyOf(parse(x.body).url) === k) : all, c0 = ctx();
+    const pb = document.querySelector('#cnBox .cn-tabs button[data-v=page]'); if (pb) pb.textContent = c0 && c0.label ? 'This step' : 'This page';
+    const sub = document.querySelector('#cnBox .cn-sub'); if (sub) sub.textContent = c0 && c0.label ? `Notes on ${c0.label}. Claude reads every note and replies here.` : 'What should change on this page? Claude reads every note and replies here.';
     document.querySelectorAll('#cnBox .cn-tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === view));
     L.innerHTML = rows.length ? rows.map(x => { const p = parse(x.body), who = names[x.author] || 'Someone', claude = /^claude\b/i.test(p.text) || /^Claude:/.test(x.body);
       const back = p.url ? (p.url.startsWith('admin/') ? '../' + p.url : '../' + p.url) : '';
       return `<div class="n${claude ? ' claude' : ''}"><div class="m">${E(who)}, ${new Date(x.created_at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}${view === 'all' && p.url ? ` on <a href="${E(back)}">${E(p.title || p.url)}</a>` : ''}</div>${E(p.text)}</div>`; }).join('')
-      : `<p class="empty">${view === 'page' ? 'No notes on this page yet.' : 'No notes yet.'} Write what you want changed, and Claude will pick it up.</p>`;
+      : `<p class="empty">${view === 'page' ? (c0 && c0.label ? 'No notes on this step yet.' : 'No notes on this page yet.') : 'No notes yet.'} Write what you want changed, and Claude will pick it up.</p>`;
     L.scrollTop = L.scrollHeight;
     const t = document.getElementById('cnCount'); if (t) { const n = all.filter(x => keyOf(parse(x.body).url) === k).length; t.textContent = n || ''; t.hidden = !n; }
   }
@@ -82,12 +89,14 @@
     document.body.append(box);
     const open = on => { box.hidden = !on; tab.style.display = on ? 'none' : ''; if (on) { render(); document.getElementById('cnText').focus(); } };
     tab.onclick = () => open(true); document.getElementById('cnClose').onclick = () => open(false);
+    addEventListener('atlas:context', () => render());
     box.querySelectorAll('.cn-tabs button').forEach(b => b.onclick = () => { view = b.dataset.v; render(); });
     const msg = document.getElementById('cnMsg'), text = document.getElementById('cnText');
     text.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) document.getElementById('cnForm').requestSubmit(); });
     document.getElementById('cnForm').onsubmit = async e => {
       e.preventDefault(); const v = text.value.trim().split(EM).join(', '); if (!v) return;
-      const body = `[page] ${(document.title || '').replace(/\s*\((wireframe|admin)\)$/i, '').replace(/[|\n]/g, ' ').slice(0, 120)} | ${here()}\n${v}`.slice(0, 4000);
+      const c0 = ctx(), title = (document.title || '').replace(/\s*\((wireframe|admin)\)$/i, '') + (c0 && c0.label ? ', ' + c0.label : '');
+      const body = `[page] ${title.replace(/[|\n]/g, ' ').slice(0, 160)} | ${here()}\n${v}`.slice(0, 4000);
       msg.textContent = 'Sending...';
       const r = await c.from('atlas_task_comments').insert({ task_id: task, author: profile.user_id || profile.id, body });
       if (r.error) { msg.textContent = 'Could not save: ' + r.error.message; return; }

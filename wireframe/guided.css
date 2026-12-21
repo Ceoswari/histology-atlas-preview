@@ -85,3 +85,11 @@ html.ui .gs-tool[aria-pressed="true"]{background:var(--accent);border-color:var(
 /* #132 the in-place editor's structure picking: candidates faint, the hovered one strong */
 .gs-stage.gs-picking .gs-cand{opacity:.45;cursor:crosshair}
 .gs-stage.gs-picking .gs-cand:hover{opacity:1;filter:drop-shadow(0 0 4px #fff)}
+/* Caleb, Dec 21, 2026: staff retrace from inside a walk-through; Highlight all names come in as you zoom */
+.gs-rchip{position:absolute;z-index:8;display:flex;align-items:center;gap:6px;background:#fff;border:1px solid rgba(0,0,0,.25);border-radius:8px;
+  padding:5px 6px 5px 10px;box-shadow:0 4px 14px rgba(0,0,0,.18);font:13px system-ui,sans-serif}
+.gs-rchip b{max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gs-rchip button{border:1px solid #1f3a5f;background:#1f3a5f;color:#fff;border-radius:6px;padding:3px 9px;font:600 12px system-ui,sans-serif;cursor:pointer}
+.gs-rchip button[data-a=x]{background:#fff;color:#333;border-color:#bbb}
+.gs-stage.gs-more::after{content:'Zoom in to see more names';position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:6;
+  background:rgba(255,255,255,.94);border:1px solid rgba(0,0,0,.2);border-radius:14px;padding:3px 12px;font:12.5px system-ui,sans-serif;color:#333;pointer-events:none}
