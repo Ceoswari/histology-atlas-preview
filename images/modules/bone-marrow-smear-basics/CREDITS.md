@@ -26,3 +26,5 @@ Photos are cut from CMSRU Aperio slides (internal use; CMSRU Aperio, internal us
 - sort-color.jpg: CMSRU Aperio bone marrow smear 2 (internal use).
 - sort-line.jpg: CMSRU Aperio bone marrow smear 2 (internal use).
 - sort-nucleus.jpg: CMSRU Aperio bone marrow smear 2 (internal use).
+
+- `cover.jpg`: picture on the Basics page card. Cut from our CMSRU Aperio slides (internal use).

@@ -16,3 +16,5 @@ Every photo here is cut from the CMSRU Aperio bone marrow core slide 33 (interna
 - parts-marrow.jpg: CMSRU Aperio bone marrow core 33 (internal use).
 - parts-mk-sinusoid.jpg: CMSRU Aperio bone marrow core 33 (internal use).
 - parts-not-marrow.jpg: CMSRU Aperio bone marrow core 33 (internal use).
+
+- `cover.jpg`: picture on the Basics page card. Cut from our CMSRU Aperio slides (internal use).

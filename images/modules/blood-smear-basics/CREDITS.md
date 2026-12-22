@@ -10,3 +10,5 @@
 
 A picture step whose picture is `images/<name>.jpg` shows hover names when `images/<name>.hotspots.json` sits beside it
 (`{"parts": [{"box": [x, y, w, h] as fractions, "label", "text"}]}`), see `wireframe/module-render.js` wireHotspots.
+
+- `cover.jpg`: picture on the Basics page card. Cut from our CMSRU Aperio slides (internal use).

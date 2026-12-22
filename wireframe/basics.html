@@ -14,6 +14,8 @@
   .topics{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-top:14px}
   .tcard{display:flex;flex-direction:column;gap:6px;border:2px solid #222;background:#fff;padding:14px;color:#222;text-decoration:none;min-height:170px;scroll-margin-top:80px}
   .tcard h2{margin:0;font-size:20px}
+  .tcard .cover{display:block;margin:-14px -14px 8px;aspect-ratio:16/9;overflow:hidden;background:#f4f1ea}
+  .tcard .cover img{display:block;width:100%;height:100%;object-fit:cover}
   .tcard .intro{margin:0;color:#555}
   .tcard .meta{margin-top:auto;font-size:13px;color:#555;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
   .tcard .go{font-weight:600}
@@ -24,6 +26,8 @@
   .tcard.lead ol .todo{color:#888;font-size:12.5px;margin-left:6px}
   .tcard.target{outline:3px solid #222;outline-offset:2px}
   html.ui .tcard{background:var(--paper-raised);border:1px solid var(--rule);border-radius:var(--r-card);padding:18px 20px;box-shadow:inset 0 3px 0 var(--sec-content);transition:border-color .15s}
+  html.ui .tcard{overflow:hidden}
+  html.ui .tcard .cover{margin:-18px -20px 10px;border-bottom:3px solid var(--sec-content)}
   html.ui .tcard:hover,html.ui .tcard:focus-visible{border-color:var(--sec-content);outline:none}
   html.ui .tcard h2{font:600 22px/1.25 var(--serif);color:var(--ink)}
   html.ui .tcard .intro{font:16px/1.5 var(--serif);color:var(--ink-muted)}
@@ -61,6 +65,16 @@ function counts(m){
   const by = {}; m.steps.forEach(st => { by[st.kind] = (by[st.kind] || 0) + 1; });
   return Object.keys(KIND).filter(k => by[k]).map(k => `${by[k]} ${KIND[k][by[k] === 1 ? 0 : 1]}`).join(', ');
 }
+// Caleb, Dec 21, 2026: every topic shows a picture. images/modules/<slug>/cover.jpg (16:9, no words on it); a topic without
+// one falls back to the first picture in its own steps, and to no picture at all when it has none.
+function firstPic(m){
+  for (const st of m.steps) { const d = st.data || {}, u = d.url || (d.image && d.image.url) || (/<img[^>]+src="([^"]+)"/i.exec(d.html || '') || [])[1];
+    if (u && /^(https:\/\/|images\/)/.test(u)) return u.startsWith('images/') ? '../' + u : u; }
+  return '';
+}
+const coverOf = m => `<span class="cover"><img src="../images/modules/${encodeURIComponent(m.slug)}/cover.jpg" alt="" data-alt="${E(firstPic(m))}"></span>`;
+document.addEventListener('error', e => { const i = e.target; if (!i.matches || !i.matches('.cover img')) return;
+  const next = i.dataset.alt; i.dataset.alt = ''; if (next) i.src = next; else i.parentNode.remove(); }, true);
 function card(m, lead){
   const n = m.steps.length, todo = m.steps.filter(st => !written(st)).length;
   const status = !n ? 'Steps to come' : todo === n ? 'To be written by faculty' : todo ? `${todo} still to be written` : '';
@@ -70,7 +84,7 @@ function card(m, lead){
   if (lead) return `<a class="tcard lead" id="${E(m.slug)}" href="${href}"${attrs}><div><span class="k">Start here</span><h2>${E(m.title)}</h2>
       <p class="intro">${m.intro ? E(m.intro) : ''}</p>${meta}</div>
       <ol>${m.steps.map(st => `<li>${E((st.data && st.data.title) || st.slide_title || KIND[st.kind][0].replace(/^./, c => c.toUpperCase()))}${written(st) ? '' : '<span class="todo">to be written</span>'}</li>`).join('')}</ol></a>`;
-  return `<a class="tcard" id="${E(m.slug)}" href="${href}"${attrs}><h2>${E(m.title)}</h2><p class="intro">${m.intro ? E(m.intro) : ''}</p>${meta}</a>`;
+  return `<a class="tcard" id="${E(m.slug)}" href="${href}"${attrs}>${coverOf(m)}<h2>${E(m.title)}</h2><p class="intro">${m.intro ? E(m.intro) : ''}</p>${meta}</a>`;
 }
 Atlas.listBasics().then(mods => {
   if (!mods.length) { topics.innerHTML = '<p class="note">No basics topics are published yet. Check back soon.</p>'; return; }

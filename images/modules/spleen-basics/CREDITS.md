@@ -20,3 +20,5 @@
 | spleen-blood-flow.jpg | Histology Atlas schematic (existing spleen-blood-flow.svg), rendered to JPG | Histology Atlas, own work |
 | spleen-map.hotspots.json | Hover boxes for spleen-map.jpg, computed from the SVG coordinates | Histology Atlas, own work |
 | spleen-map.jpg | Drawn for the Histology Atlas (own schematic, rendered from SVG) | Histology Atlas, own work |
+
+- `cover.jpg`: picture on the Basics page card. Cut from our CMSRU Aperio slides (internal use).

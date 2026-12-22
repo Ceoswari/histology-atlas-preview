@@ -21,3 +21,5 @@
 | parts-edge.jpg | CMSRU Aperio lymph node slide 39 (crops cut from faculty-checked region examples; labels added by the Histology Atlas) | CMSRU Aperio, internal use only |
 | parts-nodules.jpg | CMSRU Aperio lymph node slide 39 (crops cut from faculty-checked region examples; labels added by the Histology Atlas) | CMSRU Aperio, internal use only |
 | real-fields-lineup.jpg | CMSRU Aperio lymph node slide 39 (crops cut from faculty-checked region examples; labels added by the Histology Atlas) | CMSRU Aperio, internal use only |
+
+- `cover.jpg`: picture on the Basics page card. Cut from our CMSRU Aperio slides (internal use).

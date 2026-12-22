@@ -6,3 +6,5 @@
   vessel example 5), marrow core 33 (adipocyte example 3, a bone trabecula near the megakaryocyte box).
 - `tissue-family.jpg` + `tissue-family.hotspots.json`: drawn for the atlas (SVG generator), in the style of the OpenStax Anatomy and
   Physiology 2e drawings (CC BY 4.0). Not traced. Hotspot boxes computed from the SVG coordinates.
+
+- `cover.jpg`: picture on the Basics page card. Cut from our CMSRU Aperio slides (internal use).

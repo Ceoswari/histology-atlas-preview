@@ -6,3 +6,5 @@
   Nodules are the slides' own faculty-checked examples (primary nodule example 6, secondary nodule box, spleen white pulp example 8).
 - `organ-map.jpg` + `organ-map.hotspots.json`: drawn for the atlas (SVG generator), in the style of the OpenStax Anatomy and
   Physiology 2e drawings (CC BY 4.0). Not traced. Hotspot boxes computed from the SVG coordinates.
+
+- `cover.jpg`: picture on the Basics page card. Cut from our CMSRU Aperio slides (internal use).

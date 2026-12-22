@@ -8,3 +8,5 @@
   `la-sinus.jpg`, `la-fat.jpg`, `la-vessel.jpg`: cut from CMSRU Aperio slides (internal use): lymph node 39, spleen 169, marrow core 33.
   Fold and tear are unlabeled areas of the spleen picked by eye; the clot is inside the core's `blood-clot` region; fat, sinus and
   vessel crops are centred on faculty-checked region examples.
+
+- `cover.jpg`: picture on the Basics page card. Cut from our CMSRU Aperio slides (internal use).

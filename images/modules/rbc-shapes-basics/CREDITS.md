@@ -21,3 +21,5 @@ No outside pictures are used.
 Real echinocytes (crenated cells, a drying artifact) are at pixel (2563, 3753), (2230, 2970) and (1480, 1660) of the 8300 px composite.
 Still drawings only (our smear is normal): spherocyte, elliptocyte, stomatocyte, sickle cell, target cell, bite cell,
 schistocyte, acanthocyte, dacrocyte. Open-license photos would need a person's go-ahead to download.
+
+- `cover.jpg`: picture on the Basics page card. Our own drawings.
