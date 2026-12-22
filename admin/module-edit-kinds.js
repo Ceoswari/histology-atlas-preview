@@ -216,11 +216,11 @@ Admin.meKinds = (() => {
   }
   function review(root, step, ctx){
     const d = step.data || (step.data = {}), col = root.querySelector('.gs-col'); if (!col) return;
-    line(col.querySelector('h2'), d.title, 'Review title', v => { d.title = v; }, ctx);
+    line(root.querySelector('.gs-title h2'), d.title, 'Review title', v => { d.title = v; }, ctx);
     const host = col.querySelector('.mr-rintro');
     if (host) rich(host, d.html || '', 'compact', 'Review intro', 'A short intro before the review (optional).', h => { d.html = h; }, ctx);
     const sw = (k, l) => `<label class="chk"><input type="checkbox" data-k="${k}"${d[k] === false ? '' : ' checked'}> ${l}</label>`;
-    col.querySelector('h2').insertAdjacentHTML('afterend', `<fieldset class="me-panel me-switches"><legend>Tools students get</legend>
+    col.insertAdjacentHTML('afterbegin', `<fieldset class="me-panel me-switches"><legend>Tools students get</legend>
       ${sw('highlight', 'Highlight all')}${sw('selftest', 'Hide labels self-test')}${sw('quiz', 'Link to the quiz')}</fieldset>`);
     col.querySelectorAll('.me-switches input').forEach(c => c.onchange = () => { d[c.dataset.k] = c.checked; ctx.changed(); ctx.restructure(); });
     if (!ctx.ed) Admin.readOnly(col.querySelector('.me-switches'));

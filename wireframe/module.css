@@ -1,12 +1,26 @@
 /* The module walk-through (module.html, #24, #82, #105, #116): moved out of module.html for #132 so the faculty in-place
    editor (admin/module-edit.html) wears exactly the same rules. Unchanged otherwise. */
 /* #24. The after-lecture activity: walk the lecture's slides in order with a short check on each, then the quiz.
-   module.html?lecture=<num> (default 21-22). Steps come from the slide files tagged with that lecture. */
-.layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:14px;align-items:start}
-.steps{border:2px solid #222;background:#fff;position:sticky;top:10px}
-.steps button{display:flex;gap:8px;width:100%;text-align:left;border:none;border-bottom:1px solid #bbb;background:#fff;font:inherit;padding:8px 10px;cursor:pointer}
-.steps button.on{background:#222;color:#fff}
-.steps .ck{width:16px;flex:none}
+   module.html?lecture=<num>. Steps come from the slide files tagged with that lecture. */
+/* Thirth, Dec 22, 2026: one frame for every step: the step list on the left, the step on the right, Back and Next at the
+   bottom. --fit is the window height below the page header (module-render.js, fit). */
+.layout{display:grid;grid-template-columns:236px minmax(0,1fr);gap:22px;align-items:start}
+.layout.slim{grid-template-columns:44px minmax(0,1fr)}
+.steps{position:sticky;top:72px;display:flex;flex-direction:column;max-height:var(--fit,80vh)}
+.steps button{display:flex;align-items:center;width:100%;border:none;background:none;font:inherit;text-align:left;cursor:pointer;color:inherit}
+.steps .st-h{justify-content:space-between;padding:6px 8px;border-radius:8px;font-weight:600;font-size:14px;flex:none}
+.steps .st-h svg{width:16px;height:16px;flex:none;transition:transform .2s}
+.steps .st-h:hover,.steps .st:hover{background:rgba(31,29,26,.055)}
+.st-list{overflow-y:auto;min-height:0;scrollbar-width:none;display:flex;flex-direction:column;gap:2px}.st-list::-webkit-scrollbar{display:none}
+.steps .st{gap:10px;padding:7px 8px;border-radius:8px;font-size:14.5px;line-height:1.3;flex:none}
+.steps .ck{display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;flex:none;font-size:12.5px;font-weight:600;background:#e8e5de;color:#555}
+.st-t{min-width:0;flex:1}
+.steps .st.on{font-weight:600;background:#e8e5de}.steps .st.on .ck{background:#222;color:#fff}
+.slim .st-t,.slim .st-n,.slim .steps .todo{display:none}
+.slim .steps .st{padding:6px 9px}.slim .steps .st-h{justify-content:center}.slim .st-h svg{transform:rotate(180deg)}.slim .steps .prog{margin:4px 9px 10px}
+.mb{display:flex;flex-direction:column;min-height:var(--fit,60vh)}
+.mb-body{flex:1;min-height:0}.mb-body > .box{margin-bottom:0}
+.mb-slide{height:var(--fit,80vh)}.mb-slide .mb-body{display:flex}
 .stepbody{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(280px,1fr);gap:14px}
 .stage{position:relative;height:380px;border:2px solid #222;background:#eee}
 .stage .ph{position:absolute;inset:0;min-height:0}
@@ -17,14 +31,13 @@
 .check button.c{display:block;width:100%;text-align:left;border:1.5px solid #222;background:#fff;font:inherit;padding:6px 8px;margin:4px 0;cursor:pointer}
 .check button.right{background:#222;color:#fff}.check button.wrong{text-decoration:line-through}
 .why{border:1.5px solid #222;background:#f4f4f4;padding:6px 8px;margin-top:6px}
-.navrow{display:flex;justify-content:space-between;margin-top:12px}
-.pick{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.mb .navrow{position:sticky;bottom:0;z-index:8;display:flex;justify-content:space-between;align-items:center;margin:0;padding:12px 0 10px;background:#fafafa}
+.why > p:first-child{margin-top:0}.why > p:last-child{margin-bottom:0}
 .empty{color:#888;font-style:italic}
 /* #82: progress under the step list, step kinds (reading, picture, quick check) and the calm "to be written" state */
 .prog{height:6px;background:#ddd;margin:10px;position:relative}
 .prog i{display:block;height:100%;background:#222}
-.prog::after{content:attr(data-label);position:absolute;left:0;top:9px;font-size:12px;color:#555}
-.steps .prog{margin-bottom:30px}
+.steps .prog{margin:4px 8px 12px;flex:none}
 .steps .todo{margin-left:auto;width:8px;height:8px;border-radius:50%;border:1.5px solid #888;flex:none;align-self:center}
 .kindtag{display:inline-block;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#555;margin-bottom:6px}
 .reading .prose p{margin:0 0 12px}
@@ -38,9 +51,8 @@
 .typed{display:flex;gap:8px}.typed input{flex:1;font:inherit;padding:6px 8px;border:1.5px solid #222}
 .typed input.right{border-color:#2F6B3B;background:#E2EFE3}.typed input.wrong{border-color:#A23B2A;background:#F6E3DF}
 .outline{margin:6px 0 10px;padding-left:22px}.outline li{margin:3px 0}
-html.ui .prog{height:6px;border-radius:3px;background:var(--paper-sunk);margin:12px 14px 34px}
+html.ui .prog{height:5px;border-radius:3px;background:var(--rule)}
 html.ui .prog i{background:var(--c,var(--accent));border-radius:3px}
-html.ui .prog::after{color:var(--ink-muted);font:500 12.5px var(--sans)}
 html.ui .steps .todo{border-color:var(--rule-strong)}
 html.ui .kindtag{color:var(--c-ink,var(--ink-muted));font:600 11.5px var(--sans);letter-spacing:.08em}
 html.ui .reading .prose{font:17px/1.65 var(--serif);color:var(--ink);max-width:68ch}
@@ -60,7 +72,10 @@ html.ui .check button.c.wrong,html.ui .check button.c.wrong:hover{background:var
 html.ui .check button.c.right,html.ui .check button.c.right:hover{background:var(--released-bg);border-color:var(--released);color:var(--released)}
 html.ui .check button.c:disabled:not(.right):not(.wrong):hover{background:var(--paper-raised);border-color:var(--field)}
 /* #105: on a phone the step list sits above the step instead of beside it */
-@media (max-width: 700px){ .layout{grid-template-columns:minmax(0,1fr)} .steps{position:static} .stepbody{grid-template-columns:minmax(0,1fr)} }
+@media (max-width: 900px){ .layout,.layout.slim{grid-template-columns:minmax(0,1fr);gap:10px} .steps{position:static;max-height:none}
+  .st-list{display:none}.list-open .st-list{display:flex}.slim .st-t{display:block}.slim .st-n{display:inline}.slim .steps .st-h{justify-content:space-between}
+  .steps .st-h svg,.slim .st-h svg{transform:rotate(-90deg)}.list-open .steps .st-h svg{transform:rotate(90deg)}
+  .mb-slide{height:auto}.mb,.mb-slide{min-height:0}.stepbody{grid-template-columns:minmax(0,1fr)} }
 
 /* Caleb, Dec 21, 2026: a picture whose cells name themselves (image step hotspots) and look-alike pairs of real cells */
 .hsfig .hs-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 8px}
@@ -87,7 +102,7 @@ html.ui .check button.c:disabled:not(.right):not(.wrong):hover{background:var(--
 .hs-cap .rt-credit,.hs-cap .credit{display:block;font-size:12px;color:#888;margin-top:2px}
 /* Find it on the slide (Caleb, Dec 21, 2026) */
 .fq{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;margin-top:8px}
-.fq-stage{position:relative;height:min(68vh,620px);border:1px solid #c8c2b6;border-radius:8px;overflow:hidden;background:#fff}
+.fq-stage{position:relative;height:clamp(360px,calc(var(--fit,80vh) - 236px),640px);border:1px solid #c8c2b6;border-radius:8px;overflow:hidden;background:#fff}
 .fq-osd{width:100%;height:100%;cursor:crosshair}
 .fq-olay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .fq-olay path{fill:none;stroke-width:3;stroke-linejoin:round}
@@ -97,7 +112,7 @@ html.ui .check button.c:disabled:not(.right):not(.wrong):hover{background:var(--
 .fq-n{margin:0;font-size:13px;color:#777;text-transform:uppercase;letter-spacing:.06em}
 .fq-hint{font-size:14px;color:#555;margin:0 0 8px}
 .fq-ok b{color:#1f5fbf}.fq-no b{color:#7a5400}.fq-say p{margin:6px 0;font-size:15px;line-height:1.4}
-.fq-look{background:#f1f5fb;border-left:3px solid #1f5fbf;padding:6px 8px;border-radius:4px}
+.fq-look{background:#f1f5fb;padding:6px 8px;border-radius:4px}
 .fq-row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}
 @media (max-width: 860px){ .fq{grid-template-columns:minmax(0,1fr)} }
 .hs-named .hs.hs-dup .hs-name{display:none}.hs-named .hs.hs-dup{border-color:transparent}

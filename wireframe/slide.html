@@ -518,7 +518,7 @@
     <div class="pager" id="pager"></div>
     <div class="panel-foot">
       <a class="btn" id="basicsLink" href="basics.html" hidden title="The schema of this slide, before you explore it">Basics for this slide</a>
-      <a class="btn" href="quiz.html">Quiz this slide</a>
+      <a class="btn" id="quizLink" href="quiz.html">Quiz this slide</a>
       <button class="btn" id="markDone">Mark slide done</button>
       <span class="note" id="done"></span>
     </div>
@@ -561,6 +561,7 @@
 <script>
 const $ = id => document.getElementById(id);
 const SID = new URLSearchParams(location.search).get('slide') || 'heme-spleen-aperio169';
+document.getElementById("quizLink").href = `quiz.html?slide=${encodeURIComponent(SID)}`;   // this slide, not the quiz start page
 const HASH0 = location.hash;   // the link's #s= / #e= / #d=, read before the viewer starts rewriting the hash
 // database mode: marks for staff-edit.js (Edit pencils on the slide and each structure); students never see them
 const STAFF_MARKS = Atlas.backend === 'supabase' && !Atlas.asStudent;

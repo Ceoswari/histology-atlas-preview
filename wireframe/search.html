@@ -22,7 +22,7 @@
   <p class="note"><a href="home.html">Home</a> / Search</p>
   <h1 style="margin:0 0 4px" id="title">Search</h1>
   <form class="sr-form" action="search.html" role="search">
-    <input type="search" name="q" id="q" data-atlas-search aria-label="Search the atlas" placeholder="Search structures, slides, diseases, modules, lectures">
+    <input type="search" name="q" id="q" data-atlas-search aria-label="Search the atlas" placeholder="Search structures, slides, diseases, modules">
     <button class="btn" type="submit">Search</button>
   </form>
   <p class="note sr-sum" id="sum">Loading...</p>
@@ -65,7 +65,7 @@ document.getElementById('q').value = Q;   // the page's own box: works when the 
 if (!Q) document.getElementById('q').focus();
 document.addEventListener('DOMContentLoaded', () => { const box = document.querySelector('.topbar .search'); if (box && Q) box.value = Q; });
 if (!Q) {
-  sum.textContent = 'Type in the search box at the top of any page (or press /) to find a structure, slide, disease, module or lecture.';
+  sum.textContent = 'Type in the search box at the top of any page (or press /) to find a structure, slide, disease or module.';
 } else {
   document.title = `Search: ${Q} (wireframe)`;
   document.getElementById('title').textContent = `Results for "${Q}"`;
@@ -73,7 +73,7 @@ if (!Q) {
     ALL = S.search(idx, Q);
     if (!ALL.some(e => e.t === tab) && tab !== 'all') tab = 'all';
     sum.textContent = ALL.length ? `${ALL.length} ${ALL.length === 1 ? 'result' : 'results'}, best first in each group.`
-      : `Nothing matches "${Q}". Try fewer words, another spelling, or the name of a structure, a slide, a disease or a lecture.`;
+      : `Nothing matches "${Q}". Try fewer words, another spelling, or the name of a structure, a slide, a disease or a module.`;
     render();
   }).catch(() => { sum.textContent = 'Search could not load. Check the connection and try again in a minute.'; });
 }

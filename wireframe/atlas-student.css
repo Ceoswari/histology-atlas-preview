@@ -160,46 +160,29 @@ html.ui .mk button.on{background:var(--accent)}
 
 /* ---- module ---- */
 html.ui #crumbs{margin:0 0 6px}
-html.ui .pick{gap:6px;margin-bottom:18px;align-items:center}
-html.ui .pick .btn{min-height:30px;padding:0 10px;font-size:13px}
-html.ui .pick a[style]{background:var(--accent) !important;border-color:var(--accent);color:#fff !important}
-html.ui .layout{gap:24px}
-html.ui .steps{background:var(--paper-raised);border:1px solid var(--rule);border-radius:var(--r-card);overflow:hidden;top:76px}
-html.ui .steps button{border-bottom:1px solid var(--hair2);padding:11px 14px;font:500 14.5px var(--sans);color:var(--ink);background:var(--paper-raised);align-items:baseline}
-html.ui .steps button:hover{background:var(--paper)}
-html.ui .steps button.on{background:var(--accent-tint);color:var(--ink);box-shadow:inset 3px 0 0 var(--accent);font-weight:600}
-html.ui .steps .ck{color:var(--ink-muted);font:600 13px var(--sans);width:22px}
+html.ui .steps{color:var(--ink);font-family:var(--sans)}
+html.ui .steps .ck{background:var(--paper-sunk);color:var(--ink-muted)}
+html.ui .steps .did .ck{background:var(--c-tint,var(--accent-tint));color:var(--c-ink,var(--accent))}
+html.ui .steps .st.on{background:var(--c-tint,var(--accent-tint))}
+html.ui .steps .st.on .ck{background:var(--c,var(--accent));color:#fff}
 html.ui .stepbody{gap:24px}
 html.ui .stepbody .stage,html.ui .qwrap .stage,html.ui .cwrap .stage{border:1px solid var(--rule);border-radius:var(--r-card);overflow:hidden;background:var(--viewer)}
 html.ui .stage .ph{background:var(--viewer);color:var(--viewer-ink);border:none}
 html.ui .finds a,html.ui .seeit a{border:1px solid var(--rule);border-radius:14px;padding:4px 12px;margin:3px 4px 3px 0;color:var(--accent);background:var(--paper-raised);font-size:14px}
 html.ui .finds a:hover,html.ui .seeit a:hover{border-color:var(--accent)}
-html.ui .check{background:var(--paper-raised);border:1px solid var(--rule);border-radius:var(--r-card);padding:14px 16px;margin-top:16px}
+html.ui .check{background:none;border:none;padding:0;margin-top:4px;max-width:760px}
 html.ui .check button.c,html.ui .choices button{border:1px solid var(--field);border-radius:var(--r);background:var(--paper-raised);padding:10px 14px;margin:6px 0;font:15px var(--sans);color:var(--ink)}
 html.ui .check button.c:hover,html.ui .choices button:hover{border-color:var(--accent);background:var(--accent-tint)}
 html.ui .check button.right,html.ui .choices button.right{background:var(--released-bg);border-color:var(--released);color:var(--released);font-weight:600}
 html.ui .check button.wrong,html.ui .choices button.wrong{background:var(--danger-bg);border-color:var(--danger);color:var(--danger)}
-html.ui .why{background:var(--paper-raised);border:none;border-left:3px solid var(--accent);border-radius:0;padding:10px 14px;font:16px/1.55 var(--serif)}
-html.ui .navrow{margin-top:20px}
+html.ui .why{background:var(--accent-tint);border:none;border-radius:8px;padding:10px 14px;font:16px/1.55 var(--serif)}
+html.ui .mb .navrow{background:var(--paper)}
 html.ui #nxt{background:var(--accent);border-color:var(--accent);color:#fff}
 
-/* ---- quiz ---- */
-html.ui .qwrap{gap:24px}
-html.ui .top{margin-bottom:14px}
-html.ui .dots{gap:4px}
-html.ui .dots i{width:12px;height:12px;border:1px solid var(--rule-strong);border-radius:2px;background:var(--paper-raised)}
-html.ui .dots i.ok{background:var(--released);border-color:var(--released)}
-html.ui .dots i.no{background:repeating-linear-gradient(45deg,var(--danger) 0 2px,var(--danger-bg) 2px 5px);border-color:var(--danger)}
-html.ui .dots i.cur{outline:2px solid var(--accent);outline-offset:2px}
-html.ui .prompt{font:600 20px/1.4 var(--serif)}
-html.ui .choices button.picked{outline:2px solid var(--accent);outline-offset:-3px}
-html.ui .verdict{font:600 16px var(--sans)}
-html.ui .score{font:600 40px/1.1 var(--serif)}
-html.ui .end table,html.ui main > table,html.ui .box table{border-collapse:separate;border-spacing:0;background:var(--paper-raised);border:1px solid var(--rule);border-radius:var(--r-card);overflow:hidden}
-html.ui .end td,html.ui .end th,html.ui main > table td,html.ui main > table th{border:none;border-bottom:1px solid var(--hair2);padding:10px 12px}
-html.ui .end th,html.ui main > table th{background:var(--paper-sunk);font:600 12px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-muted)}
-html.ui .modes{gap:8px;margin-bottom:16px}
-html.ui .modes .btn{min-height:32px;font-size:13.5px}
+/* ---- quiz: quiz.html and quiz-parts.css ---- */
+html.ui .box table,html.ui main > table{border-collapse:separate;border-spacing:0;background:var(--paper-raised);border:1px solid var(--rule);border-radius:var(--r-card);overflow:hidden}
+html.ui main > table td,html.ui main > table th{border:none;border-bottom:1px solid var(--hair2);padding:10px 12px}
+html.ui main > table th{background:var(--paper-sunk);font:600 12px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-muted)}
 
 /* ---- basics ---- */
 html.ui .toc{background:var(--paper-raised);border:1px solid var(--rule);border-radius:var(--r-card);padding:8px 0;top:76px}
@@ -251,4 +234,3 @@ html.ui a.sys:not(.soon) .ph{background:var(--sec-slides-wash)}
 html.ui .mods a{border-top:4px solid var(--sec-modules)}
 html.ui .mods a .k{color:var(--sec-modules-ink)}
 html.ui .basics a{box-shadow:inset 3px 0 0 var(--sec-content)}
-html.ui .steps button.on{background:var(--c-wash,var(--accent-tint));box-shadow:inset 3px 0 0 var(--c,var(--accent))}

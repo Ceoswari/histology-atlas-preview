@@ -1,7 +1,7 @@
 {
   "id": "heme-blood-smear-aperio",
   "system": "heme-onc",
-  "title": "Peripheral blood smear, normal (CMSRU Aperio 4, 5, 6)",
+  "title": "Peripheral blood smear, normal",
   "lectures": [
     "04",
     "10"

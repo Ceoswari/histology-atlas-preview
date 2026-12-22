@@ -8,10 +8,11 @@
 <script src="site-nav.js"></script>
 <script src="atlas-config.js"></script><script src="atlas-data.js"></script>
 <style>
-  /* Caleb, Dec 21, 2026: home is five large doors (systems, modules, quizzes, basics, body map), each with a short blurb.
+  /* Caleb, Dec 21, 2026: home is large doors (systems, basics, modules, quizzes), each with a short blurb. The body map
+     comes back as a door when it is ready for students (#181).
      Nothing on home opens a particular system, and nothing names a school's lectures or calendar. */
   .intro h1{margin:0 0 6px;font-size:28px}
-  .doors{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin-top:18px}
+  .doors{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:16px;margin-top:18px}
   .door{display:flex;flex-direction:column;gap:8px;min-height:190px;border:2px solid #222;background:#fff;padding:20px;color:#222;text-decoration:none}
   .door .k{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#555}
   .door h2{margin:0;font-size:24px}
@@ -50,9 +51,6 @@
     <a class="door" data-sec="quizzes" href="quiz.html"><span class="k">Quizzes</span><h2>Test yourself</h2>
       <p>Name the structure on a real slide. Practice one slide, one system, or everything you have studied.</p>
       <span class="meta"><span></span><span class="go">Open &rarr;</span></span></a>
-    <a class="door soon" data-sec="lectures" href="body.html"><span class="k">Body map</span><h2>Explore the body</h2>
-      <p>Click a region of the body, open it up, and land on the slide that shows that tissue.</p>
-      <span class="meta"><span>Coming later</span><span class="go">Preview &rarr;</span></span></a>
   </div>
 </main>
 <script>

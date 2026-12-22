@@ -1,21 +1,14 @@
 /* Guided slide sections and the review (#116): the slide fills the left, the section text sits in a column on the right,
    Back and Next at the bottom. Used by module.html (students and the builder preview) and the builder's editor slide.
    Script: guided-slide.js. Plan: docs/guided-slides.md. */
-.gs-wrap{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:calc(100vh - 230px);min-height:460px;gap:10px}   /* module-render.js fits it to the window */
-.gs-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.gs-head details{position:relative}
-.gs-head summary{cursor:pointer;list-style:none;border:1.5px solid #222;background:#fff;padding:5px 10px;font-size:14px}
-.gs-head summary::-webkit-details-marker{display:none}
-.gs-head summary::after{content:" \25BE"}
-.gs-head details[open] .steps{position:absolute;top:calc(100% + 4px);left:0;z-index:30;width:280px;max-height:60vh;overflow:auto;box-shadow:0 6px 20px rgba(0,0,0,.18)}
-.gs-head .prog{flex:1;min-width:120px;margin:0 0 14px}
-.gs-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,360px);gap:14px;min-height:0}
-.gs-slot{position:relative;min-height:0;border:2px solid #222;background:#1d1d1d;overflow:hidden}
+.gs-box{display:flex;flex-direction:column;flex:1;min-width:0;min-height:0}   /* the frame, step list and Back / Next: module.css */
+.gs-title{flex:none;margin-bottom:12px}.gs-title .kindtag{margin-bottom:2px}.gs-title h2,html.ui .gs-title h2{margin:0}
+.gs-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,32%);grid-template-rows:minmax(0,1fr);gap:20px;flex:1;min-height:0}
+.gs-slot{position:relative;min-height:0;border:2px solid #222;background:#EFEBEC;overflow:hidden}
 .gs-col{overflow:auto;min-height:0;padding:2px 4px 2px 0}
 .gs-col h2{margin:0 0 8px}
 .gs-hint{font-size:13px;color:#666;margin:10px 0 0}
-.gs-foot{display:flex;justify-content:space-between;align-items:center}
-.gs-foot .gs-where{font-size:13px;color:#666}
+.gs-where{font-size:13px;color:#666}
 
 /* the stage: the viewer, the drawing over it, two buttons and the drawer */
 .gs-stage{position:absolute;inset:0}
@@ -67,18 +60,16 @@
 .gs-testing .gs-chipterm:not(.revealed){color:#777;font-style:italic}
 
 /* the atlas look */
-html.ui .gs-head summary{border:1px solid var(--rule-strong);border-radius:var(--r);background:var(--paper-raised);font:500 14px var(--sans)}
 html.ui .gs-slot{border:1px solid var(--rule-strong);border-radius:var(--r-card)}
 html.ui .gs-col .rt{font:16.5px/1.6 var(--serif);color:var(--ink)}
-html.ui .gs-hint,html.ui .gs-foot .gs-where,html.ui .gs-gh span{color:var(--ink-muted);font-family:var(--sans)}
+html.ui .gs-hint,html.ui .gs-where,html.ui .gs-gh span{color:var(--ink-muted);font-family:var(--sans)}
 html.ui .gs-test{border:1px solid var(--rule-strong);border-radius:var(--r);background:var(--paper);font-family:var(--sans)}
 html.ui .gs-grp{border-color:var(--rule)}
 html.ui .gs-gh b{font:600 15.5px var(--serif);color:var(--ink)}
 html.ui .gs-tool[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
 
 /* a phone: the slide on top, the text under it */
-@media (max-width: 700px){
-  .gs-wrap{height:auto;min-height:0}
+@media (max-width: 900px){
   .gs-main{grid-template-columns:minmax(0,1fr);grid-template-rows:55vh auto}
   .gs-col{overflow:visible}
 }

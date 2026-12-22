@@ -27,15 +27,15 @@
 .rt aside.rt-callout,.rt blockquote,.rt ul,.rt ol,.rt .rt-cols{display:flow-root}
 .rt .rt-cols{display:grid}
 /* callout boxes: Note (indigo), Key point (amber), Clinical tie-in (terracotta), Look-alike (teal); the label comes from CSS */
-.rt aside.rt-callout{margin:1em 0;padding:.75em 1em .3em;border-radius:6px;border:1px solid;border-left-width:4px;font-size:.95em}
+.rt aside.rt-callout{margin:1em 0;padding:.75em 1em .3em;border-radius:6px;border:1px solid;font-size:.95em}
 .rt aside.rt-callout::before{display:block;margin-bottom:.35em;font:700 11.5px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.08em;text-transform:uppercase}
-.rt aside.rt-callout[data-kind="note"]{background:#F3F5FC;border-color:#C9D2F0;border-left-color:#3A54A0}
+.rt aside.rt-callout[data-kind="note"]{background:#F3F5FC;border-color:#C9D2F0}
 .rt aside.rt-callout[data-kind="note"]::before{content:"Note";color:#31488C}
-.rt aside.rt-callout[data-kind="key"]{background:#FCF6E9;border-color:#EBD6A6;border-left-color:#946000}
+.rt aside.rt-callout[data-kind="key"]{background:#FCF6E9;border-color:#EBD6A6}
 .rt aside.rt-callout[data-kind="key"]::before{content:"Key point";color:#7A4F00}
-.rt aside.rt-callout[data-kind="clinical"]{background:#FBF4EC;border-color:#EDCDB8;border-left-color:#A8462A}
+.rt aside.rt-callout[data-kind="clinical"]{background:#FBF4EC;border-color:#EDCDB8}
 .rt aside.rt-callout[data-kind="clinical"]::before{content:"Clinical tie-in";color:#923A20}
-.rt aside.rt-callout[data-kind="lookalike"]{background:#F0F7F6;border-color:#BFE0DB;border-left-color:#0D6B66}
+.rt aside.rt-callout[data-kind="lookalike"]{background:#F0F7F6;border-color:#BFE0DB}
 .rt aside.rt-callout[data-kind="lookalike"]::before{content:"Look-alike";color:#0B5C58}
 
 /* two columns, one column when narrow */

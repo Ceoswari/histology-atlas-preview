@@ -248,14 +248,26 @@ window.Admin = (() => {
   };
   function defaultShows(){ const x = SHOWS[FILE]; if (x) showsOn(x[0], x[1], x[2]); }
 
+  // the sidebar folds away to the left; the choice is remembered in this browser and set before the page draws
+  const SIDEKEY = 'atlas-side', root = document.documentElement;
+  try { if (localStorage.getItem(SIDEKEY) === 'closed') root.classList.add('side-closed'); } catch (e) { /* storage blocked: open */ }
+  function sideButton(b){
+    const closed = root.classList.contains('side-closed'), label = closed ? 'Show the sidebar' : 'Hide the sidebar';
+    b.setAttribute('aria-expanded', String(!closed)); b.setAttribute('aria-label', label); b.title = label;
+    b.innerHTML = `<i data-lucide="${closed ? 'panel-left-open' : 'panel-left-close'}"></i>`; icons();
+  }
   function frame(){
     const top = $('top'); if (!top || top.dataset.built) return;
     top.dataset.built = '1';
     top.innerHTML = `<a class="wordmark" href="index.html"><b>Histology Atlas</b><span>Faculty workspace</span></a>
+      <button type="button" class="sidebtn" id="sideBtn" aria-controls="side"></button>
       <form class="find" action="slides.html" role="search"><i data-lucide="search"></i>
         <input type="search" name="q" placeholder="Find a slide, structure or lecture" aria-label="Find a slide, structure or lecture"></form>
       <div class="right"><a class="btn quiet sm" href="../wireframe/home.html" target="_blank" rel="noopener"><i data-lucide="external-link"></i>View student site</a>
         <span class="who" id="who"></span></div>`;
+    const sb = $('sideBtn'); sideButton(sb);
+    sb.onclick = () => { const closed = root.classList.toggle('side-closed');
+      try { localStorage.setItem(SIDEKEY, closed ? 'closed' : 'open'); } catch (e) { /* fine */ } sideButton(sb); };
     const q = new URLSearchParams(location.search).get('q'); if (q && top.querySelector('input')) top.querySelector('input').value = q;
     icons();
   }

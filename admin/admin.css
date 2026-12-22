@@ -376,6 +376,21 @@ nav.pages a.on .nchip{background:var(--c);color:#fff}
 nav.pages hr{border-top-color:rgba(255,255,255,.14)}
 nav.pages .count{background:var(--sec-drafts);color:#fff}
 .side .foot{color:var(--side-muted);border-top-color:rgba(255,255,255,.14)}
+/* the sidebar still scrolls (wheel, trackpad, keyboard), without a scroll bar; the top bar button folds it away to the left */
+.side{scrollbar-width:none}.side::-webkit-scrollbar{display:none}
+.top .wordmark{width:158px}
+.sidebtn{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;margin:0 0 0 -16px;padding:0;border:none;border-radius:var(--r);
+  background:none;color:var(--side-ink);cursor:pointer;flex:none}
+.sidebtn:hover{background:rgba(255,255,255,.12);color:#fff}
+.sidebtn:focus-visible{outline:2px solid var(--side-ink);outline-offset:-2px}
+.sidebtn svg{width:19px;height:19px}
+@media (min-width:901px){
+  .frame{transition:grid-template-columns .18s ease}
+  .side{width:232px;justify-self:end}
+  .side-closed .frame{grid-template-columns:0 minmax(0,1fr)}
+  .side-closed .side{visibility:hidden}}
+@media (max-width:900px){.side-closed .side{display:none}}
+@media (prefers-reduced-motion:reduce){.frame{transition:none}}
 /* page title: an icon tile in the section color */
 .ptile{display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:10px;flex:none;margin-top:2px;
   background:var(--c-tint);color:var(--c-ink);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 18%,transparent)}

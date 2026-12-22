@@ -207,7 +207,7 @@
       if (me !== seq) return;
       const all = search(idx, q), few = top(all, 8);
       if (!few.length) return show(`<div class="as-empty" role="presentation"><b>Nothing matches "${esc(q)}"</b>`
-        + '<span>Try fewer words, or the name of a structure, a slide, a disease or a lecture.</span></div>');
+        + '<span>Try fewer words, or the name of a structure, a slide, a disease or a module.</span></div>');
       let html = '', n = 0;
       for (const [t, label] of TYPES) {
         const g = few.filter(e => e.t === t); if (!g.length) continue;

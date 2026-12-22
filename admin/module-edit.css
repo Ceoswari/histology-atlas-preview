@@ -8,6 +8,7 @@ main.me-main{max-width:1500px}
 .me-stage p{max-width:72ch}.me-stage .btn{margin:2px 4px 2px 0}
 .me-stage h2{font:600 22px/1.25 var(--serif)}
 /* the student's own step list is replaced by the outline on the left */
+.me-stage .gs-col .rt-tools{top:0}   /* this column scrolls on its own, so its toolbar sticks to the column, not under the page bar */
 .me-stage .layout{grid-template-columns:minmax(0,1fr)}.me-stage nav.steps,.me-stage .gs-steps{display:none}
 
 /* ---- the bar ---- */

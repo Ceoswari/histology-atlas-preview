@@ -7,24 +7,23 @@
 <link rel="stylesheet" href="shell.css">
 <script src="site-nav.js"></script>
 <script src="atlas-config.js"></script><script src="atlas-data.js"></script>
-<link rel="stylesheet" href="rich-content.css"><link rel="stylesheet" href="guided.css?v=198">
+<link rel="stylesheet" href="rich-content.css?v=203"><link rel="stylesheet" href="guided.css?v=203">
 <!-- DOMPurify 3.5.1 (Apache-2.0 / MPL-2.0) cleans rich module text; rich-html.js holds the allowlist (#105) -->
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.1/dist/purify.min.js" integrity="sha384-0wW2WsM7JTc/TTsxe+kNSzU+dvZH64ADzDeTAofsegjyZ0zHFqR13c2PNlRYidAV" crossorigin="anonymous"></script>
-<script src="rich-html.js"></script><script src="module-render.js?v=198"></script>
+<script src="rich-html.js"></script><script src="quiz-parts.js"></script><script src="module-render.js?v=203"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/openseadragon/4.1.0/openseadragon.min.js"></script>
 <script>OpenSeadragon.setImageFormatsSupported({ webp: true });</script>
 <!-- #116: guided slide sections and the review (docs/guided-slides.md) -->
-<script src="guided-slide.js?v=198"></script>
+<script src="guided-slide.js?v=203"></script>
 <script src="viewer-overlay.js"></script>
 <script src="find-quiz.js?v=198"></script>
 <script src="heme-lectures.js"></script>
-<link rel="stylesheet" href="module.css?v=198">
+<link rel="stylesheet" href="module.css?v=203"><link rel="stylesheet" href="quiz-parts.css">
 </head>
 <body>
 <script src="nav.js"></script>
-<main>
-  <p class="note" id="crumbs"></p>
-  <div class="pick" id="pick"></div>
+<main class="wide">
+  <div class="crumbrow"><p class="note" id="crumbs"></p><div id="pick"></div></div>
   <section id="mod"></section>
 </main>
 <script>
@@ -55,16 +54,19 @@ const kindOf = st => st.kind || 'slide', needsSlide = st => kindOf(st) === 'slid
   if (!SUPA && M && !isBasics()) PKEY = M.lecture;
   L = HEME_LECTURES.find(l => l[1] === (M ? M.lecture : LEC)) || L;
   if (M && (SUPA || isBasics())) PKEY = (isBasics() ? 'b:' : 'm:') + (isBasics() ? M.slug : M.id);
-  pick.innerHTML = !mods.length ? '' : isBasics() || BASICS
-    ? '<span class="note" style="align-self:center">Other basics:</span>' + mods.map(m => `<a class="btn" href="${modHref(m)}"${m === M ? ' style="background:#222;color:#fff"' : ''}>${E(m.title)}</a>`).join('')
-    : '<span class="note" style="align-self:center">Other modules:</span>' + mods.map(m => `<a class="btn" href="${modHref(m)}"${m === M ? ' style="background:#222;color:#fff"' : ''}>${Atlas.esc(m.title)}</a>`).join('');
+  // one menu instead of a wall of buttons: pictures and names, grouped as on the Basics page
+  const item = m => ({ href: modHref(m), title: m.title, on: m === M, img: m.collection === 'basics' ? `../images/modules/${encodeURIComponent(m.slug)}/cover.jpg` : '' });
+  const isNew = m => /^new-/.test(m.slug || ''), isWalk = m => /-basics$/.test(m.slug || '') && m.slug !== 'rbc-shapes-basics';
+  AtlasPicker.mount(pick, isBasics() || BASICS ? { label: 'All basics', groups: [{ title: 'New to histology', items: mods.filter(isNew).map(item) },
+    { title: 'Walk-throughs for each slide', items: mods.filter(isWalk).map(item) }, { title: 'More topics', items: mods.filter(m => !isNew(m) && !isWalk(m)).map(item) }] }
+    : { label: 'All modules', groups: [{ title: '', items: mods.map(item) }] });
   const head = M ? modName(M) : `${L[1]} ${L[2]}`;
   crumbs.innerHTML = isBasics() || BASICS ? `<a href="home.html">Home</a> / <a href="basics.html">Basics</a> / ${M ? E(M.title) : 'Topic'}`
     : `<a href="home.html">Home</a> / <a href="modules.html">Modules</a> / ${SUPA ? Atlas.esc(head) : head}`;
   if (SUPA && M) { crumbs.setAttribute('data-edit', (isBasics() ? 'basics:' : 'module:') + M.id); if (M.visible === false) crumbs.setAttribute('data-hidden', '1'); }
   if (!M && (SUPA || BASICS)) {
     mod.innerHTML = BASICS ? `<div class="box"><h2 style="margin-top:0">No such topic</h2><p>This basics topic is not here, or it is not published yet.</p><a class="btn" href="basics.html">Back to Basics</a></div>`
-      : `<div class="box"><h2 style="margin-top:0">No module here yet</h2><p>${mods.length ? 'This module is not published. Pick one of the published modules above.'
+      : `<div class="box"><h2 style="margin-top:0">No module here yet</h2><p>${mods.length ? 'This module is not published. Pick one from All modules above.'
       : 'No modules are published yet. They appear here once faculty make them visible.'}</p><a class="btn" href="modules.html">Back to modules</a></div>`;
     return;
   }

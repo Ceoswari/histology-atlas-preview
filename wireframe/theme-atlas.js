@@ -48,7 +48,7 @@
     const ed = true;
     h.insertAdjacentHTML('beforeend', `${ed ? '<details class="rec-fold"><summary>Slide info</summary>' : ''}<dl class="record"><dt>Stain</dt><dd>${D.stain || ''}</dd>
       <dt>Scan</dt><dd>${img.objective || ''}${img.microns_per_pixel ? ', ' + img.microns_per_pixel + ' µm per pixel' : ''}</dd>
-      <dt>Lectures</dt><dd>${(D.lectures || []).join(', ')}</dd><dt>Source</dt><dd>${src}</dd></dl>${ed ? '</details>' : ''}`);
+      <dt>Source</dt><dd>${src}</dd></dl>${ed ? '</details>' : ''}`);
     if (ed) { const t = h.querySelector('h2'); if (t) t.title = t.textContent; }
   }
   function strip() {

@@ -357,7 +357,7 @@ window.GuidedSlide = (() => {
     const box = document.createElement('div'); box.className = 'gs-review';
     box.innerHTML = `${tools.length ? `<div class="gs-tools">${tools.join('')}</div>` : ''}<div class="gs-test" aria-live="polite" hidden></div>
       ${groups.length ? groups.map((g, i) => `<section class="gs-grp" data-g="${i}"><button type="button" class="gs-gh" data-g="${i}" title="Show this section's slide">
-        <b>${esc(g.title || 'Section ' + (i + 1))}</b><span>${esc(g.slide.title || g.slide.id)}</span></button>
+        <b>${esc(g.title || 'Section ' + (i + 1))}</b><span>${esc(String(g.slide.title || g.slide.id).split(/[,:(]/)[0].trim())}</span></button>
         <p class="gs-terms">${g.items.map(x => `<span class="rt-term gs-chipterm" data-gkey="${esc(x.key)}" data-label="${esc(x.label)}">${esc(x.label)}</span>`).join(' ') || '<span class="gs-empty">No linked terms.</span>'}</p></section>`).join('')
         : '<p class="gs-empty">Linked terms from this module\'s guided sections show here.</p>'}`;
     col.append(box);

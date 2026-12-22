@@ -22,7 +22,7 @@ Admin.meTerms = (() => {
     if (!Array.isArray(d.terms)) d.terms = [];
     if (!col || !v) return;
     const K = Admin.meKinds, L = () => GuidedSlide.labels(d.html);
-    K.line(col.querySelector('h2'), d.title, `Section title (empty: ${s ? s.title : 'the slide title'})`, x => { d.title = x; }, ctx);
+    K.line(root.querySelector('.gs-title h2'), d.title, `Section title (empty: ${s ? s.title : 'the slide title'})`, x => { d.title = x; }, ctx);
     const hint = col.querySelector('.gs-hint'); if (hint) hint.textContent = ctx.ed ? 'Select words, press Link to structure, then click the structure on the slide. Click a linked term to change it.' : '';
     const old = col.querySelector('.gs-text'), host = document.createElement('div'); host.className = 'gs-text me-gtext'; old.replaceWith(host);
     const box = document.createElement('div'); box.className = 'me-gwarn'; host.after(box);

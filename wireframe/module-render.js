@@ -95,6 +95,7 @@ window.ModuleRender = (() => {
     const M = o.M, byId = o.byId || {}, L = o.L || [0, o.LEC, o.LEC], SUPA = !!o.SUPA, LEC = o.LEC, PKEY = o.pkey;
     const isBasics = () => !!(M && M.collection === 'basics');
     const store = () => { if (!o.persist) return store.mem || (store.mem = {}); try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return {}; } };
+    store.slim = () => { try { return !!o.persist && localStorage.getItem('atlas-steps') === 'slim'; } catch { return false; } };
     const save = s => { if (!o.persist) { store.mem = s; return; } try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {} };
     // a slide students may see: in files mode a slide marked "visible": false is skipped (the database already leaves it out)
     const shown = id => { const s = byId[id]; return s && (o.preview || SUPA || s.visible !== false) ? s : null; };
@@ -117,20 +118,24 @@ window.ModuleRender = (() => {
       dispatchEvent(new Event('atlas:context')); }
     const q = s => root.querySelector(s);
     // the name of a step in the list on the left
-    const stepName = st => st.kind === 'intro' ? (isBasics() ? 'Start' : 'What this covers') : st.kind === 'quiz' ? 'Quiz' : st.kind === 'slide' ? st.s.title
+    const stepName = st => st.kind === 'intro' ? (isBasics() ? 'Start' : 'What this covers') : st.kind === 'quiz' ? 'Quiz' : st.kind === 'slide' ? 'Find it: ' + E(shortTitle(st.s.title))
       : st.kind === 'missing' ? (st.was === 'guided' ? 'Guided slide (no slide yet)' : 'Slide (not picked yet)') : st.kind === 'reading' ? E(st.d.title || 'Reading') : st.kind === 'image' ? E(st.d.caption || 'Picture')
       : st.kind === 'guided' ? E(st.d.title || st.s.title) : st.kind === 'review' ? E(st.d.title || 'Review') : 'Quick check';
+    const shortTitle = t => String(t || '').split(/[,:(]/)[0].trim();
     // the Edit pencil for one step (database mode, staff only: staff-edit.js), opening the builder on that step
     const pencil = st => SUPA && M && M.id && !o.preview && st.st && st.st.sort ? ` data-edit="step:${E(M.id)}/${+st.st.sort}"` : '';
 
+    if (!create.fitting) { create.fitting = true; addEventListener('resize', () => fit()); }
     function render(){
       if (osd) { osd.destroy(); osd = null; }
       stamp();
       const done = store()[PKEY] || [];
       const pct = Math.round((step + 1) / steps.length * 100);
-      const nav = `<nav class="steps">${steps.map((st, i) => `<button class="${i === step ? 'on' : ''}" data-i="${i}"><span class="ck">${done.includes(i) ? '✓' : (i + 1) + '.'}</span>
-    ${stepName(st)}${unwritten(st) ? '<span class="todo" title="To be written by faculty"></span>' : ''}</button>`).join('')}<div class="prog" role="progressbar" aria-label="Progress" aria-valuemin="1" aria-valuemax="${steps.length}" aria-valuenow="${step + 1}"
-    aria-valuetext="Step ${step + 1} of ${steps.length}" data-label="Step ${step + 1} of ${steps.length}"><i style="width:${pct}%"></i></div></nav>`;
+      // Thirth, Dec 22, 2026: the same step list and the same frame for every kind of step, text or slide
+      const slim = store.slim(), nav = `<nav class="steps" aria-label="Steps"><button type="button" class="st-h" id="stToggle" aria-expanded="${!slim}" title="Show or hide the step names"><span class="st-n">Step ${step + 1} of ${steps.length}</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 4L6 8l4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <div class="prog" role="progressbar" aria-label="Progress" aria-valuemin="1" aria-valuemax="${steps.length}" aria-valuenow="${step + 1}" aria-valuetext="Step ${step + 1} of ${steps.length}"><i style="width:${pct}%"></i></div>
+    <div class="st-list">${steps.map((st, i) => `<button type="button" class="st${i === step ? ' on' : ''}${done.includes(i) ? ' did' : ''}" data-i="${i}"${i === step ? ' aria-current="step"' : ''} title="${stepName(st).replace(/<[^>]*>/g, '').replace(/"/g, '&quot;')}"><span class="ck">${done.includes(i) ? '✓' : i + 1}</span>
+    <span class="st-t">${stepName(st)}</span>${unwritten(st) ? '<span class="todo" title="To be written by faculty"></span>' : ''}</button>`).join('')}</div></nav>`;
       const st = steps[step]; let body = '';
       const title = M ? M.title : 'Module';
       if (st.kind === 'intro' && isBasics()) {
@@ -148,91 +153,85 @@ window.ModuleRender = (() => {
     ${reading(st.d, st)}</article>`;
       if (st.kind === 'image') body = `<div class="box"><span class="kindtag">Picture</span>${(placed(st.d) ? `<div class="rt">${figure(st.d)}</div>` : figure(st.d, 'big')) || '<p class="empty">The picture for this step is on the way.</p>'}</div>`;
       if (st.kind === 'missing') body = '<div class="box"><span class="kindtag">Slide</span><p class="empty">Pick a slide for this step. Students never see a step whose slide is missing or hidden.</p></div>';
-      if (st.kind === 'check') { const c = st.d, typed = !(c.choices || []).length;
-        body = `<div class="box"><span class="kindtag">Quick check</span><div class="check" style="margin-top:6px"><p class="qprompt">${E(c.prompt)}</p>
-      ${typed ? `<form id="typed" class="typed"><input id="typedIn" autocomplete="off" aria-label="Your answer" placeholder="Type your answer"><button class="btn" type="submit">Check</button></form>`
-        : (c.choices || []).map(x => `<button class="c" data-c="${E(x)}">${E(x)}</button>`).join('')}<div id="cAfter" aria-live="polite"></div></div></div>`; }
+      if (st.kind === 'check') body = `<div class="box"><span class="kindtag">Quick check</span><div class="check"><p class="qprompt">${E(st.d.prompt)}</p><div id="checkHost"></div></div></div>`;
       if (st.kind === 'slide') {
         // Caleb, Dec 21, 2026: the slide step is the walk-through's quiz: find each structure on the real slide; free exploring is on the slide's page
         const s = st.s, c = st.check;
-        body = `<div class="box"><span class="kindtag">Find it</span><h2 style="margin-top:0"${pencil(st)}>Find it on the slide: ${E(s.title)}</h2>${focus(st)}
+        body = `<div class="box"><span class="kindtag">Find it</span><h2 style="margin-top:0"${pencil(st)}>Find it on the slide: ${E(shortTitle(s.title))}</h2>${focus(st)}
         ${s.image && s.image.file ? '<div id="findq"></div>' : `<div class="ph">${s.stain || ''} image of ${s.title} (placeholder)</div>`}
-        ${c && !(s.image && s.image.file) ? `<div class="check"><b>Quick check</b><p>${c.prompt}</p>${c.choices.map(x => `<button class="c" data-c="${x.replace(/"/g, '&quot;')}">${x}</button>`).join('')}<div id="cAfter"></div></div>` : ''}
+        ${c && !(s.image && s.image.file) ? `<div class="check"><p class="qprompt">${E(c.prompt)}</p><div id="checkHost"></div></div>` : ''}
         <p class="note">Want to look around on your own? <a href="slide.html?slide=${s.id}">Explore the whole slide</a>.</p></div>`;
       }
       const last = step === steps.length - 1;
       const back = step ? '<button class="btn" id="prev">&larr; Back</button>' : '<span></span>';
       const next = !last ? '<button class="btn" id="nxt">Next &rarr;</button>' : isBasics() ? '<a class="btn" id="finish" href="basics.html">Done: back to Basics</a>' : '<span></span>';
-      if (isGuided(st)) root.innerHTML = guidedLayout(st, nav, back, next);
-      else root.innerHTML = `<div class="layout">${nav}<div>${body}<div class="navrow">${back}
-    ${next}</div></div></div>`;
-      root.querySelectorAll('.steps button').forEach(b => b.onclick = () => go(+b.dataset.i));
+      root.innerHTML = `<div class="layout${slim ? ' slim' : ''}">${nav}<div class="mb${isGuided(st) ? ' mb-slide' : ''}"><div class="mb-body">${isGuided(st) ? guidedLayout(st) : body}</div>
+    <div class="navrow">${back}<span class="gs-where">${st.kind === 'guided' ? E(shortTitle(st.s.title)) : ''}</span>${next}</div></div></div>`;
+      root.querySelectorAll('.steps .st').forEach(b => b.onclick = () => go(+b.dataset.i));
+      const list = q('.st-list'), on = q('.st.on'); if (list && on) list.scrollTop = on.offsetTop - list.offsetTop - list.clientHeight / 2 + on.offsetHeight / 2;
+      q('#stToggle').onclick = () => { const l = q('.layout');
+        if (matchMedia('(max-width: 900px)').matches) { const x = l.classList.toggle('list-open'); q('#stToggle').setAttribute('aria-expanded', String(x)); return; }
+        const x = l.classList.toggle('slim'); q('#stToggle').setAttribute('aria-expanded', String(!x)); try { localStorage.setItem('atlas-steps', x ? 'slim' : 'full'); } catch {} dispatchEvent(new Event('resize')); };
       if (q('#prev')) q('#prev').onclick = () => go(step - 1);
       if (q('#nxt')) q('#nxt').onclick = () => { markDone(step); go(step + 1); };
       if (q('#finish')) q('#finish').onclick = e => { markDone(step); if (o.preview) e.preventDefault(); };
       if (st.kind === 'check') wireCheck(st.d);
       if (st.kind === 'image') wireHotspots(root, st.d);
       if (st.kind === 'reading') wirePairs(root);
-      if (isGuided(st)) wireGuided(st);
+      fit(); if (isGuided(st)) wireGuided(st);
       if (o.onRendered) o.onRendered(st, step, root);   // #132: the in-place editor makes this step editable
       if (st.kind === 'slide') {
-        if (st.check && q('#cAfter')) { const c = st.check;
-          const paint = () => { const p = answers[step]; if (p == null) return;
-            root.querySelectorAll('.check button.c').forEach(b => { if (b.dataset.c === c.answer) b.classList.add('right'); else if (b.dataset.c === p) b.classList.add('wrong'); });
-            q('#cAfter').innerHTML = `<p><b>${p === c.answer ? 'Correct.' : 'Not quite. It is ' + c.answer + '.'}</b></p>${c.why ? `<div class="why">${c.why}</div>` : ''}`; markDone(step); };
-          root.querySelectorAll('.check button.c').forEach(b => b.onclick = () => { if (answers[step] == null) { answers[step] = b.dataset.c; paint(); } });
-          paint(); }
+        if (st.check && q('#checkHost')) wireCheck(st.check);
         if (st.s.image && st.s.image.file && window.OpenSeadragon && window.AtlasFind && q('#findq')) {
           const targets = steps.filter(x => isGuided(x) && x.s && x.s.id === st.s.id).flatMap(x => (x.d.terms || []).map(t => t.region)).filter(Boolean);
           osd = AtlasFind.mount(q('#findq'), st.s, { targets, max: 8, onDone: () => markDone(step) }).osd; }
       }
     }
     // ---- guided slide sections and the review (#116) ----
-    // the step list folds into a menu above the slide, so the slide and the text get the whole width
-    function guidedLayout(st, nav, back, next){
+    function guidedLayout(st){
       const g = st.kind === 'guided', d = st.d, title = g ? (d.title || st.s.title) : (d.title || 'Review');
       const text = d.html && window.AtlasRich && !AtlasRich.isEmpty(d.html) ? rich(d.html) : '';
-      return `<div class="gs-wrap"><header class="gs-head"><details class="gs-steps"><summary>Step ${step + 1} of ${steps.length}: ${stepName(st)}</summary>${nav.replace(/<div class="prog"[\s\S]*<\/div><\/nav>$/, '</nav>')}</details>
-        <div class="prog" role="progressbar" aria-label="Progress" aria-valuemin="1" aria-valuemax="${steps.length}" aria-valuenow="${step + 1}" aria-valuetext="Step ${step + 1} of ${steps.length}" data-label="Step ${step + 1} of ${steps.length}"><i style="width:${Math.round((step + 1) / steps.length * 100)}%"></i></div></header>
-        <div class="gs-main"><div class="gs-slot"></div><aside class="gs-col" aria-label="${g ? 'Section text' : 'Review'}"><span class="kindtag">${g ? 'Guided slide' : 'Review'}</span>
-          <h2${pencil(st)}>${E(title)}</h2>${g ? `<div class="gs-text">${text || '<p class="empty">The text for this section is on the way.</p>'}</div>
-          <p class="gs-hint">Hover over (or tab to) a highlighted term to see it on the slide; click it to keep it there. Drag and zoom the slide as you like.</p>` : `<div class="mr-rintro">${text}</div>`}</aside></div>
-        <footer class="gs-foot">${back}<span class="gs-where">${g ? E(st.s.title) : ''}</span>${next}</footer></div>`;
+      return `<div class="box gs-box"><header class="gs-title"><span class="kindtag">${g ? 'Guided slide' : 'Review'}</span><h2${pencil(st)}>${E(title)}</h2></header>
+        <div class="gs-main"><div class="gs-slot"></div><aside class="gs-col" aria-label="${g ? 'Section text' : 'Review'}">
+          ${g ? `<div class="gs-text">${text || '<p class="empty">The text for this section is on the way.</p>'}</div>
+          <p class="gs-hint">Hover over (or tab to) a highlighted term to see it on the slide; click it to keep it there. Drag and zoom the slide as you like.</p>` : `<div class="mr-rintro">${text}</div>`}</aside></div></div>`;
     }
-    // the guided layout fills the window below the page header, so the slide and Back/Next are always on screen
-    function fitGuided(){
-      const w = document.querySelector('.gs-wrap'); if (!w || matchMedia('(max-width: 700px)').matches) { if (w) w.style.height = ''; return; }
-      w.style.height = Math.max(460, innerHeight - (w.getBoundingClientRect().top + scrollY) - 14) + 'px';
+    // every step fills the window below the page header, so the step list and Back / Next stay in the same place;
+    // a slide step is exactly that tall, a text step grows with its text
+    function fit(){
+      const m = document.querySelector('.layout > .mb'); if (!m) return;
+      const h = Math.max(440, innerHeight - (m.getBoundingClientRect().top + scrollY)); m.parentElement.style.setProperty('--fit', h + 'px');
     }
     function wireGuided(st){
       if (!window.GuidedSlide) return;
       const v = root._gsv || (root._gsv = GuidedSlide.viewer({ canRetrace: () => staff,
         onRetrace: (sid, rid, ex) => AtlasOverlay.open(`slide.html?slide=${encodeURIComponent(sid)}&mode=edit&backend=supabase#s=${encodeURIComponent(rid)}&e=${ex + 1}&retrace=1`,
           { title: 'Retrace the outline, then close to come back', onClose: () => location.reload() }) }));
-      v.mount(q('.gs-slot')); fitGuided();
-      if (!create.fitting) { create.fitting = true; addEventListener('resize', () => fitGuided()); }
+      v.mount(q('.gs-slot'));
       // staff (and the builder preview) get a quiet note on terms students see as plain text, such as an unmarked structure
       const notes = () => { if (o.preview) GuidedSlide.staffNotes(root); else if (SUPA && Atlas.staff) Atlas.staff().then(p => { if (p) GuidedSlide.staffNotes(root); }).catch(() => {}); };
       if (st.kind === 'guided') { GuidedSlide.section(v, q('.gs-text'), st.s, st.d); notes(); return; }
       const groups = steps.filter(x => x.kind === 'guided').map(x => ({ title: x.d.title || x.s.title, slide: x.s, view: x.d.view, terms: x.d.terms, html: x.d.html }));
-      const quiz = isBasics() ? [...new Set(groups.map(x => x.slide))].map(x => ({ href: 'quiz.html?slide=' + encodeURIComponent(x.id), label: 'Quiz: ' + x.title }))
+      const quiz = isBasics() ? [...new Set(groups.map(x => x.slide))].map(x => ({ href: 'quiz.html?slide=' + encodeURIComponent(x.id), label: 'Quiz: ' + shortTitle(x.title) }))
         : [{ href: SUPA && M && M.id ? 'quiz.html?module=' + encodeURIComponent(M.id) : 'quiz.html?lecture=' + encodeURIComponent((M && M.lecture) || LEC), label: 'Take the quiz' }];
       GuidedSlide.review(v, q('.gs-col'), groups, st.d, quiz);
       if (o.preview) root.querySelectorAll('.gs-quiz').forEach(a => a.onclick = e => e.preventDefault());
       markDone(step);
     }
-    // a quick-check step: pick a choice (or type the answer when there are no choices), then right or wrong and the why
+    // a quick-check step: pick (or type) until right; the why opens under the right answer (quiz-parts.js, as on the quiz page)
     function wireCheck(c){
+      const host = q('#checkHost'); if (!host || !window.AtlasAnswers) return;   // the in-place editor puts its own form here
+      const S = answers[step] || (answers[step] = AtlasAnswers.fresh()), why = c.why || c.why_html ? whyHtml(c) : '';
+      if ((c.choices || []).length) return AtlasAnswers.choices(host, { choices: c.choices, answer: c.answer, why, state: S, onChange: () => { if (S.done) markDone(step); } });
       const norm = v => String(v || '').trim().toLowerCase().replace(/\s+/g, ' ');
-      const paint = () => { const p = answers[step]; if (p == null) return;
-        const right = norm(p) === norm(c.answer);
-        root.querySelectorAll('.check button.c').forEach(b => { b.disabled = true; if (b.dataset.c === c.answer) b.classList.add('right'); else if (b.dataset.c === p) b.classList.add('wrong'); });
-        const f = q('#typed'), ti = q('#typedIn'); if (f) { ti.value = p; ti.disabled = true; f.querySelector('button').disabled = true; ti.classList.add(right ? 'right' : 'wrong'); }
-        q('#cAfter').innerHTML = `<p class="verdict ${right ? 'ok' : 'no'}"><b>${right ? 'Correct.' : 'Not quite. It is ' + E(c.answer) + '.'}</b></p>${c.why || c.why_html ? `<div class="why">${whyHtml(c)}</div>` : ''}`;
-        markDone(step); };
-      root.querySelectorAll('.check button.c').forEach(b => b.onclick = () => { if (answers[step] == null) { answers[step] = b.dataset.c; paint(); } });
-      const f = q('#typed');
-      if (f) f.onsubmit = e => { e.preventDefault(); const ti = q('#typedIn'); if (answers[step] == null && ti.value.trim()) { answers[step] = ti.value.trim(); paint(); } };
+      const paint = () => {
+        const end = () => { S.done = true; markDone(step); paint(); };
+        if (S.done) { host.innerHTML = `<div class="an-say">${S.gave ? '' : '<span class="an-good"><b>Correct.</b></span>'}</div>`; host.append(AtlasAnswers.explain(c.answer, why)); return; }
+        host.innerHTML = `<form class="typed"><input autocomplete="off" aria-label="Your answer" placeholder="Type your answer"><button class="btn" type="submit">Check</button></form>
+          <div class="an-say" aria-live="polite">${S.tries.length ? '<span><b>Not quite.</b> Try again.</span><button type="button" class="btn quiet sm">Show answer</button>' : ''}</div>`;
+        const f = host.querySelector('form'), i = f.querySelector('input'), g = host.querySelector('.an-say button');
+        f.onsubmit = e => { e.preventDefault(); if (!i.value.trim()) return; if (norm(i.value) === norm(c.answer)) return end(); S.tries.push(i.value.trim()); paint(); host.querySelector('input').focus(); };
+        if (g) g.onclick = () => { S.gave = true; end(); }; };
       paint();
     }
     // what an editor added to this step (database modules only): a structure to start on and a note
@@ -242,8 +241,8 @@ window.ModuleRender = (() => {
         + (x.note ? `<div class="why">${Atlas.paragraphs(x.note)}</div>` : '');
     }
     function markDone(i){ const s = store(); s[PKEY] = [...new Set([...(s[PKEY] || []), i])]; save(s);
-      const b = root.querySelector(`.steps button[data-i="${i}"] .ck`); if (b) b.textContent = '✓'; }
-    function go(i){ step = Math.max(0, Math.min(steps.length - 1, i | 0)); render(); if (o.onStep) o.onStep(step, steps.length); }
+      const b = root.querySelector(`.steps .st[data-i="${i}"]`); if (b) { b.classList.add('did'); b.querySelector('.ck').textContent = '✓'; } }
+    function go(i){ step = Math.max(0, Math.min(steps.length - 1, i | 0)); render(); if (o.persist && scrollY > 0) scrollTo(0, 0); if (o.onStep) o.onStep(step, steps.length); }
     render();
     return { steps, slides, go, get step(){ return step; }, isBasics };
   }

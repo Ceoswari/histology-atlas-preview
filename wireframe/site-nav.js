@@ -28,8 +28,7 @@
   const basicsMod = /(^|[?&])basics=/.test(location.search) && /module\.html$/.test(location.pathname);
   if (basicsMod) document.documentElement.dataset.sec = 'content';
   const page = basicsMod ? 'basics' : (location.pathname.split('/').pop() || 'home.html').replace(/\.html$/, '');
-  const LINKS = [['systems', 'Systems', 'systems.html'], ['basics', 'Basics', 'basics.html'], ['modules', 'Modules', 'modules.html'], ['quiz', 'Quizzes', 'quiz.html'],
-    ['body', 'Body map', 'body.html']];
+  const LINKS = [['systems', 'Systems', 'systems.html'], ['basics', 'Basics', 'basics.html'], ['modules', 'Modules', 'modules.html'], ['quiz', 'Quizzes', 'quiz.html']];   // no Body map until it is ready for students (#181); body.html still opens by address
   // the admin's section colors (atlas-ui.css [data-sec]) on the student links and their pages
   const SEC = { systems: 'slides', system: 'slides', slide: 'slides', modules: 'modules', module: 'modules', quiz: 'quizzes', basics: 'content', body: 'lectures' };
   function bar() {
@@ -40,7 +39,7 @@
     if (search) { search.placeholder = 'Search structures, slides, diseases'; b.append(search); }
     // Caleb, Dec 20, 2026: signing in from here brings you back to this page; signed-in faculty get the Dashboard instead
     const back = encodeURIComponent('../wireframe/' + (location.pathname.split('/').pop() || 'home.html') + location.search + location.hash);
-    b.insertAdjacentHTML('beforeend', `<a class="quiet" href="sitemap.html">Site map</a><a class="quiet" id="facultyLink" href="../admin/login.html?next=${back}">Faculty</a>`);
+    b.insertAdjacentHTML('beforeend', `<a class="quiet" id="facultyLink" href="../admin/login.html?next=${back}">Faculty</a>`);
     b.classList.add('built');
     Promise.resolve(window.Atlas && Atlas.backend === 'supabase' && Atlas.staff && Atlas.staff()).then(p => { const a = document.getElementById('facultyLink');
       if (p && a) { a.href = '../admin/index.html'; a.textContent = 'Dashboard'; } }).catch(() => {});
