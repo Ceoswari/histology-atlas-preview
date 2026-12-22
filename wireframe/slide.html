@@ -427,6 +427,15 @@
   /* tree pill with its outline on: tinted in its color, ringed dot, bold (student view) */
   html.ui .tpane .nd.item.lit{background:color-mix(in srgb,var(--tc) 14%,#fff);border-color:var(--tc);font-weight:600}
   html.ui .tpane .nd.item.lit .chip{box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--tc)}
+  /* Thirth, Dec 22, 2026: the header stays on one row (a long slide title shortens with ...; hover shows it in full);
+     a narrow window still gets a second row rather than losing the title */
+  html.ui .slidehead .crumbs{flex:1 1 460px;min-width:0;display:flex;align-items:center;white-space:pre;overflow:hidden;padding:2px 0}
+  html.ui .slidehead .crumbs>*{flex:none}html.ui .slidehead .crumbs>b{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  html.ui .slidehead>.btn{flex:none}
+  /* staff pencils in the tree appear on the pill under the pointer and take no room, so names keep their full width */
+  html.ui .tpane .nd .lbl{overflow-wrap:break-word}
+  .tpane .nd .atlas-pencil{position:absolute!important;left:calc(100% - 4px);top:50%;transform:translateY(-50%);margin:0!important;width:22px!important;height:22px!important;opacity:0;pointer-events:none}
+  .tpane .nd:hover>.atlas-pencil,.tpane .nd .atlas-pencil:focus-visible{opacity:1;pointer-events:auto}
 </style>
 </head>
 <body>
@@ -621,7 +630,7 @@ function init(d){
   d.regions = d.regions || []; D = d; R = d.regions;
   setupEditUI(); if (CHECK.on) CHECK.start();
   document.title = `${d.title} (wireframe)`;
-  $('title').textContent = d.title; $('crumbTitle').textContent = d.title;
+  $('title').textContent = d.title; $('crumbTitle').textContent = $('crumbTitle').title = d.title;
   $('stain').textContent = d.stain || ''; if (STAFF_MARKS && !editMode) document.querySelector('.crumbs').setAttribute('data-edit', `slide:${SID}`);   // Thirth, Dec 17, 2026: one Slide settings button; the editor is the Edit outlines and labels switch
   // views: whole image, then each structure that has a box
   buildViews();
