@@ -17,7 +17,10 @@
   .stage{position:relative;height:440px;border:2px solid #222;background:#eee}
   .stage .ph{position:absolute;inset:0;min-height:0}
   #osd{position:absolute;left:0;top:0;width:100%;height:100%}
-  .marker{position:absolute;border:3px solid #000;box-shadow:0 0 0 2px #fff;pointer-events:none;z-index:5}
+  .qmark{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:5;overflow:visible}
+  .recenter{position:absolute;left:10px;top:10px;z-index:6}
+  .stage.clicking .openseadragon-canvas{cursor:crosshair!important}
+  .clickhint{margin:-4px 0 8px}
   .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px}
   .dots{display:flex;gap:3px;flex-wrap:wrap}.dots i{width:12px;height:12px;border:1.5px solid #222;display:inline-block}
   .dots i.ok{background:#222}.dots i.no{background:repeating-linear-gradient(45deg,#222 0 2px,#fff 2px 5px)}.dots i.cur{outline:2px solid #222;outline-offset:2px}
@@ -61,24 +64,42 @@ const Q = new URLSearchParams(location.search);
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 let items = [], k = 0, picks = [], osd = null, title = '';
 
+// Thirth, Dec 17, 2026: a question shows the structure's real outline (traced shape, ring, line, circle or arrow) on one
+// example: the one a written question names ("example": 1 = the first), else a random one. Identify questions are asked
+// two ways: name it (pick from five) or click on it ("ask": "click"; only a click inside that example counts). Automatic
+// questions pick one of the two at random; a click on any example or tagged cell of the structure counts. Wrong choices
+// come from the same tree section first.
+const exsOf = r => [{ box: r.box, outline: r.outline, marker: r.marker, angle: r.angle }, ...(r.examples || [])].filter(e => e && e.box);
+const effGroup = (s, r, seen = new Set()) => { if (!r || seen.has(r.id)) return ''; seen.add(r.id); if (r.group) return String(r.group).trim();
+  const p = s.regions.find(x => x.id === r.parent); return p ? effGroup(s, p, seen) : ''; };
 function build(slides){
   const out = [];
   for (const s of slides) {
     const labels = s.regions.map(r => r.label);
     const reg = id => s.regions.find(r => r.id === id) || {};
     const hasImg = !!(s.image && s.image.file);
-    const others = ans => shuffle(labels.filter(l => l !== ans)).slice(0, 4);
+    const others = (ans, r) => { const g = r ? effGroup(s, r) : '', pool = labels.filter(l => l && l !== ans);
+      const same = shuffle(s.regions.filter(x => x.label && x.label !== ans && g && effGroup(s, x) === g).map(x => x.label));
+      return [...new Set([...same, ...shuffle(pool)])].slice(0, 4); };
+    const pickEx = (r, want) => { const E = exsOf(r); if (!E.length) return -1; const n = +want; return n >= 1 && n <= E.length ? n - 1 : Math.floor(Math.random() * E.length); };
     const quizItems = (s.quiz || []).filter(q => q.visible !== false);   // an item an editor hid stays out
     // written items first
     for (const q of quizItems) {
-      const ans = q.answer, r = reg(q.region);
-      const choices = q.type === 'mcq' && q.choices ? q.choices : shuffle([r.label || ans, ...others(r.label || ans)]);
-      out.push({ slide: s, region: r, prompt: q.prompt, answer: r.label || ans, choices, why: q.why, showImg: q.type === 'identify' && hasImg && r.box, kind: q.type });
+      const r = reg(q.region), ans = r.label || q.answer, ident = q.type === 'identify', j = ident && hasImg ? pickEx(r, q.example) : -1;
+      const click = ident && q.ask === 'click' && j >= 0;
+      const choices = q.type === 'mcq' && q.choices ? q.choices : shuffle([ans, ...others(ans, r)]);
+      out.push({ slide: s, region: r, ex: j >= 0 ? exsOf(r)[j] : null, exNo: j + 1, prompt: q.prompt || (click ? `Click on the ${(ans || '').toLowerCase()}.` : ident ? 'Name the outlined structure.' : ''),
+        answer: ans, choices, why: q.why, showImg: ident && j >= 0, mode: click ? 'click' : 'name', kind: click ? 'click on it' : q.type });
     }
-    // automatic "name the structure in the box" items, only where there is an image and a position
-    if (hasImg) for (const r of s.regions) if (r.box && !quizItems.some(q => q.region === r.id && q.type === 'identify'))
-      out.push({ slide: s, region: r, prompt: 'Name the structure in the box.', answer: r.label, choices: shuffle([r.label, ...others(r.label)]),
-                 why: r.identify ? `How to recognize it: ${r.identify}` : 'Write-up goes here.', showImg: true, kind: 'identify (auto)' });
+    // automatic questions, only where there is an image and a drawn structure: name it, or click on it
+    // faculty can turn them off for the slide ("auto_quiz": false) or leave structures out ("auto_quiz_skip": [ids])
+    const skip = new Set(Array.isArray(s.auto_quiz_skip) ? s.auto_quiz_skip : []);
+    if (hasImg && s.auto_quiz !== false) for (const r of s.regions) if (exsOf(r).length && !skip.has(r.id) && !quizItems.some(q => q.region === r.id && q.type === 'identify')) {
+      const j = pickEx(r), click = Math.random() < 0.5;
+      out.push({ slide: s, region: r, ex: exsOf(r)[j], exNo: j + 1, answer: r.label, showImg: true, mode: click ? 'click' : 'name',
+        prompt: click ? `Click on the ${r.label.toLowerCase()}.` : 'Name the outlined structure.', choices: click ? [] : shuffle([r.label, ...others(r.label, r)]),
+        why: r.identify ? `How to recognize it: ${r.identify}` : 'Write-up goes here.', kind: click ? 'click on it (auto)' : 'identify (auto)' });
+    }
   }
   return out;
 }
@@ -104,19 +125,21 @@ Promise.all([loadHemeLectures(), loadHemeSlides()]).then(async ([HEME_LECTURES, 
   show();
 });
 
+let keepView = null;   // the view to keep when the same question redraws after an answer
 function show(){
-  if (osd) { osd.destroy(); osd = null; }
-  const it = items[k], answered = picks[k] != null;
+  if (osd) { if (keepView && keepView.k === k) keepView.b = osd.viewport.getBounds(); osd.destroy(); osd = null; }
+  const it = items[k], answered = picks[k] != null, click = it.mode === 'click';
   quiz.innerHTML = `
     <div class="top"><b>${title}</b><span>${k + 1} of ${items.length}</span>
       <span class="dots">${items.map((_, i) => `<i class="${picks[i] == null ? '' : picks[i] === items[i].answer ? 'ok' : 'no'}${i === k ? ' cur' : ''}"></i>`).join('')}</span></div>
     <div class="qwrap">
-      <div class="stage" id="stage">${it.showImg ? '<div id="osd"></div><div class="marker" id="mk"></div>'
+      <div class="stage${click && !answered ? ' clicking' : ''}" id="stage">${it.showImg ? '<div id="osd"></div><svg id="mk" class="qmark"></svg><button class="btn recenter" id="recenter" type="button" title="Back to where this question started">Recenter</button>'
         : `<div class="ph">${it.slide.stain || 'Slide'} image of ${it.slide.title}, ${it.region.label ? 'arrow on the structure' : 'no marker'} (placeholder)</div>`}</div>
       <div>
         <p class="note"${Atlas.backend === 'supabase' ? ` data-edit="quiz:${Atlas.esc(it.slide.id)}"` : ''}>${it.slide.title} · ${it.kind}</p>
         <p class="prompt">${it.prompt}</p>
-        <div class="choices">${it.choices.map(c => `<button data-c="${c.replace(/"/g, '&quot;')}">${c}</button>`).join('')}</div>
+        ${click ? `<p class="note clickhint">${answered ? '' : 'Click on it on the slide. Scroll to zoom and drag to move; Recenter brings you back.'}</p>`
+          : `<div class="choices">${it.choices.map(c => `<button data-c="${c.replace(/"/g, '&quot;')}">${c}</button>`).join('')}</div>`}
         <div id="after"></div>
         <p style="margin-top:12px">${k ? '<button class="btn" id="back">Back</button>' : ''}
           <button class="btn" id="next" ${answered ? '' : 'disabled'}>${k === items.length - 1 ? 'See score' : 'Next'}</button></p>
@@ -126,33 +149,83 @@ function show(){
   if (answered) {
     const ok = picks[k] === it.answer;
     quiz.querySelectorAll('.choices button').forEach(b => { if (b.dataset.c === it.answer) b.classList.add('right'); else if (b.dataset.c === picks[k]) b.classList.add('wrong', 'picked'); });
-    after.innerHTML = `<div class="verdict">${ok ? 'Correct.' : `Not quite. The answer is ${it.answer}.`}</div><div class="why">${it.why || 'Write-up goes here.'}</div>
-      <div class="src"><a href="slide.html?slide=${it.slide.id}#s=${it.region.id || ''}">See it on the slide</a></div>`;
+    after.innerHTML = `<div class="verdict">${ok ? 'Correct.' : click ? `Not quite: that was ${picks[k] === MISSED ? 'not on a labeled structure' : 'the ' + picks[k].toLowerCase()}. The ${it.answer.toLowerCase()} is outlined.` : `Not quite. The answer is ${it.answer}.`}</div>
+      <div class="why">${it.why || 'Write-up goes here.'}</div>
+      <div class="src"><a href="slide.html?slide=${it.slide.id}#s=${it.region.id || ''}${it.exNo > 1 ? '&e=' + it.exNo : ''}">See it on the slide</a></div>`;
   }
-  if (document.getElementById('back')) back.onclick = () => { k--; show(); };
-  next.onclick = () => { if (k < items.length - 1) { k++; show(); } else end(); };
-  if (it.showImg) mountImage(it);
+  if (document.getElementById('back')) back.onclick = () => { k--; keepView = null; show(); };
+  next.onclick = () => { keepView = null; if (k < items.length - 1) { k++; show(); } else end(); };
+  if (it.showImg) mountImage(it, answered);
 }
-function mountImage(it){
-  const s = it.slide, [x, y, w, h] = it.region.box;
+const MISSED = 'somewhere else';
+let lastClick = null;
+// is image point (fx, fy) (fractions) inside example ex? outlines even-odd (a ring's hole is outside), circles as ellipses,
+// lines and arrows within a few screen pixels
+function inEx(ex, fx, fy, W, H, k){
+  const [x, y, w, h] = ex.box, m = ex.marker || (ex.outline ? 'outline' : 'circle'), tol = 8 / k;   // 8 screen px, in image px
+  if (m === 'arrow') return Math.hypot((fx - (x + w / 2)) * W, (fy - (y + h / 2)) * H) <= Math.max(w * W, h * H, 24 / k);
+  if (m === 'line' && ex.outline) return ex.outline.some(P => P.some((p, i) => { if (!i) return false; const a = P[i - 1];
+    const ax = a[0] * W, ay = a[1] * H, bx = p[0] * W, by = p[1] * H, px = fx * W, py = fy * H, L = (bx - ax) ** 2 + (by - ay) ** 2 || 1;
+    const t = Math.max(0, Math.min(1, ((px - ax) * (bx - ax) + (py - ay) * (by - ay)) / L)); return Math.hypot(px - ax - t * (bx - ax), py - ay - t * (by - ay)) <= tol; }));
+  if (m === 'outline' && ex.outline && ex.outline.length) { let c = false;
+    ex.outline.forEach(P => { for (let a = 0, b = P.length - 1; a < P.length; b = a++) { const [xa, ya] = P[a], [xb, yb] = P[b];
+      if ((ya > fy) !== (yb > fy) && fx < (xb - xa) * (fy - ya) / (yb - ya) + xa) c = !c; } }); return c; }
+  if (m === 'rect') return fx >= x && fx <= x + w && fy >= y && fy <= y + h;
+  const dx = (fx - x - w / 2) / (w / 2), dy = (fy - y - h / 2) / (h / 2); return dx * dx + dy * dy <= 1;
+}
+// the outline drawn on the quiz slide: a white halo under the color, the same shapes as the slide viewer
+function shapeSVG(ex, P, color){
+  const [x, y, w, h] = ex.box, m = ex.marker || (ex.outline ? 'outline' : 'circle'), K = 'rgba(255,255,255,.9)';
+  const two = (el, sw) => `<${el} stroke="${K}" stroke-width="${sw + 3}" fill="none"/><${el} stroke="${color}" stroke-width="${sw}" fill="none"/>`;
+  if (m === 'arrow') { const t = P(x + w / 2, y + h / 2), a = (ex.angle == null ? 225 : ex.angle) * Math.PI / 180, L = 70, tx = t.x + Math.cos(a) * L, ty = t.y + Math.sin(a) * L,
+      hx = t.x + Math.cos(a) * 16, hy = t.y + Math.sin(a) * 16, px = -Math.sin(a) * 8, py = Math.cos(a) * 8;
+    return two(`line x1="${tx}" y1="${ty}" x2="${hx}" y2="${hy}" stroke-linecap="round"`, 3.5) + `<polygon points="${t.x},${t.y} ${hx + px},${hy + py} ${hx - px},${hy - py}" fill="${color}" stroke="${K}" stroke-width="1.5"/>`; }
+  if ((m === 'outline' || m === 'line') && ex.outline && ex.outline.length) {
+    const d = ex.outline.map(Q => 'M' + Q.map(([a, b]) => { const p = P(a, b); return p.x.toFixed(1) + ' ' + p.y.toFixed(1); }).join('L') + (m === 'line' ? '' : 'Z')).join(' ');
+    return two(`path d="${d}" fill-rule="evenodd" stroke-linejoin="round"`, 3); }
+  const a = P(x, y), b = P(x + w, y + h);
+  if (m === 'rect') return two(`rect x="${a.x}" y="${a.y}" width="${b.x - a.x}" height="${b.y - a.y}"`, 3);
+  return two(`ellipse cx="${(a.x + b.x) / 2}" cy="${(a.y + b.y) / 2}" rx="${Math.max((b.x - a.x) / 2, 6)}" ry="${Math.max((b.y - a.y) / 2, 6)}"`, 3);
+}
+function mountImage(it, answered){
+  const s = it.slide, ex = it.ex || exsOf(it.region)[0], [x, y, w, h] = ex.box, click = it.mode === 'click';
   osd = OpenSeadragon({ element: document.getElementById('osd'), tileSources: `../images/${s.image.file}`, showNavigationControl: false,
-    maxZoomPixelRatio: 2.2, gestureSettingsMouse: { clickToZoom: false } });
+    maxZoomPixelRatio: 2.2, gestureSettingsMouse: { clickToZoom: false, dblClickToZoom: false } });
+  // where the question starts: around the example, with its neighbors in view; a click question is not always dead centre
+  if (!it.start) { const pad = 1.2, sx = click ? (Math.random() - .5) * w * 1.4 : 0, sy = click ? (Math.random() - .5) * h * 1.4 : 0;
+    it.start = [x - w * pad + sx, y - h * pad + sy, w * (1 + 2 * pad), h * (1 + 2 * pad)]; }
   osd.addHandler('open', () => {
-    const sz = osd.world.getItemAt(0).getContentSize(), pad = 1.2;
-    osd.viewport.fitBounds(osd.viewport.imageToViewportRectangle((x - w*pad)*sz.x, (y - h*pad)*sz.y, w*(1+2*pad)*sz.x, h*(1+2*pad)*sz.y), true);
-    const place = () => { const mk = document.getElementById('mk'); if (!mk) return; const a = osd.viewport.imageToViewerElementCoordinates(new OpenSeadragon.Point(x*sz.x, y*sz.y)),
-      b = osd.viewport.imageToViewerElementCoordinates(new OpenSeadragon.Point((x+w)*sz.x, (y+h)*sz.y));
-      Object.assign(mk.style, { left: a.x + 'px', top: a.y + 'px', width: (b.x - a.x) + 'px', height: (b.y - a.y) + 'px' }); };
-    osd.addHandler('animation', place); osd.addHandler('update-viewport', place); place();
+    const sz = osd.world.getItemAt(0).getContentSize(), W = sz.x, H = sz.y;
+    const home = () => osd.viewport.fitBounds(osd.viewport.imageToViewportRectangle(it.start[0] * W, it.start[1] * H, it.start[2] * W, it.start[3] * H), true);
+    if (keepView && keepView.k === k && keepView.b) osd.viewport.fitBounds(keepView.b, true); else home();
+    keepView = { k, b: null };
+    const P = (a, b) => osd.viewport.imageToViewerElementCoordinates(new OpenSeadragon.Point(a * W, b * H));
+    const draw = () => { const mk = document.getElementById('mk'); if (!mk) return;
+      let h2 = '';
+      if (!click || answered) h2 += shapeSVG(click && it.hitEx ? it.hitEx : ex, P, click ? (picks[k] === it.answer ? '#2e9e4f' : '#e8711a') : '#0fb2d0');
+      if (click && answered && lastClick && lastClick.k === k) { const c = P(lastClick.fx, lastClick.fy), ok = picks[k] === it.answer;
+        h2 += `<circle cx="${c.x}" cy="${c.y}" r="7" fill="${ok ? '#2e9e4f' : '#a23b2a'}" stroke="#fff" stroke-width="2.5"/>`; }
+      mk.innerHTML = h2; };
+    osd.addHandler('animation', draw); osd.addHandler('update-viewport', draw); draw();
+    const rc = document.getElementById('recenter'); if (rc) rc.onclick = home;
+    if (click && !answered) osd.addHandler('canvas-click', e => {
+      if (!e.quick || picks[k] != null) return; e.preventDefaultAction = true;
+      const q = osd.viewport.viewerElementToImageCoordinates(e.position), fx = q.x / W, fy = q.y / H, zk = osd.viewport.viewportToImageZoom(osd.viewport.getZoom(true));
+      // any example of the structure counts, and any tagged cell of it (Thirth, Dec 17, 2026: count any in view)
+      const mine = [ex, ...exsOf(it.region), ...(it.region.instances || []).map(e => Array.isArray(e) ? { box: e } : e).filter(e => e && e.box)];
+      const hitEx = mine.find(e => inEx(e, fx, fy, W, H, zk));
+      let pick = hitEx ? it.answer : null; it.hitEx = hitEx || null;
+      if (!pick) { const other = s.regions.find(r => r.id !== it.region.id && exsOf(r).some(e2 => inEx(e2, fx, fy, W, H, zk))); pick = other ? other.label : MISSED; }
+      lastClick = { k, fx, fy }; picks[k] = pick; setTimeout(show, 0); });   // after the viewer finishes this click: show() replaces the viewer
   });
 }
 function end(){
-  if (osd) { osd.destroy(); osd = null; }
+  if (osd) { osd.destroy(); osd = null; } keepView = null;
   const right = items.filter((it, i) => picks[i] === it.answer).length, miss = items.map((it, i) => [it, picks[i]]).filter(([it, p]) => p !== it.answer);
   try { const h = JSON.parse(localStorage.getItem('histo-quiz') || '{}'); h[title] = { right, total: items.length, at: Date.now() }; localStorage.setItem('histo-quiz', JSON.stringify(h)); } catch {}
   quiz.innerHTML = `<div class="box end"><b>${title}</b><div class="score">${right} of ${items.length}</div>
     ${miss.length ? `<h3>Review your misses</h3><table><tr><th>Question</th><th>You picked</th><th>Answer</th><th></th></tr>${miss.map(([it, p]) =>
-      `<tr><td>${it.prompt}<div class="note">${it.slide.title}</div></td><td>${p}</td><td>${it.answer}</td><td><a href="slide.html?slide=${it.slide.id}#s=${it.region.id || ''}">See it on the slide</a></td></tr>`).join('')}</table>` : '<p>No misses.</p>'}
+      `<tr><td>${it.prompt}<div class="note">${it.slide.title}</div></td><td>${p}</td><td>${it.answer}</td><td><a href="slide.html?slide=${it.slide.id}#s=${it.region.id || ''}${it.exNo > 1 ? '&e=' + it.exNo : ''}">See it on the slide</a></td></tr>`).join('')}</table>` : '<p>No misses.</p>'}
     <p><button class="btn" onclick="location.reload()">Try again (new order)</button><a class="btn" href="system.html">Back to Heme/Onc</a></p></div>`;
 }
 </script>

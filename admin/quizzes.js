@@ -3,14 +3,26 @@
 // already had (and their order); a hidden item carries "visible": false in the slide document.
 Admin.quizzes = (() => {
   const { $, esc, icons, ok, say, inline } = Admin;
-  const TYPES = [['identify', 'Identify (name the structure)'], ['mcq', 'Multiple choice'], ['function', 'Function']];
+  // 'click' is not a stored type: it is an Identify item with "ask": "click" (students click on the structure on the slide;
+  // Thirth, Dec 17, 2026). "example" (1 = the first) picks which drawn example an Identify item shows; none = a random one.
+  const TYPES = [['identify', 'Identify: name the outlined structure'], ['click', 'Identify: click on the structure'], ['mcq', 'Multiple choice'], ['function', 'Function']];
+  const NAME_IT = 'Name the outlined structure.';
+  const uiType = q => q.type === 'identify' && q.ask === 'click' ? 'click' : q.type;
+  const exCount = id => { const r = doc && (doc.regions || []).find(x => x.id === id); return r ? [r.box, ...(r.examples || []).map(e => e && e.box)].filter(Boolean).length : 0; };
+  const exampleOpts = (id, cur) => { const n = exCount(id); return `<option value="">A random example</option>`
+    + Array.from({ length: n }, (_, i) => `<option value="${i + 1}"${+cur === i + 1 ? ' selected' : ''}>Example ${i + 1} of ${n}</option>`).join(''); };
   let G = null, ED = false, kit = null, slideId = '', doc = null, sortItems = null;
-  // Thirth, Dec 17, 2026: students also get an automatic "Name the structure in the box" question for every structure
+  // Thirth, Dec 17, 2026: students also get an automatic "name it" or "click on it" question for every structure
   // drawn on a slide that has an image, unless a shown written Identify question already covers it (wireframe/quiz.html,
   // build). The editor counts and lists those too, so its numbers match what students get.
-  const autoRegions = (d, quiz) => { if (!d || !d.image || !d.image.file) return [];
+  // Faculty control (Thirth, Dec 17, 2026): the slide's "auto_quiz": false turns automatic questions off; "auto_quiz_skip"
+  // lists structures left out. Both live on the slide (extra keys, no schema change) and wireframe/quiz.html honors them.
+  const autoCandidates = (d, quiz) => { if (!d || !d.image || !d.image.file) return [];
     const covered = new Set((quiz || []).filter(q => q && q.visible !== false && q.type === 'identify' && q.region).map(q => q.region));
     return (d.regions || []).filter(r => r && r.box && !covered.has(r.id)); };
+  const autoOn = d => !d || d.auto_quiz !== false;
+  const skipped = d => new Set((d && Array.isArray(d.auto_quiz_skip) ? d.auto_quiz_skip : []));
+  const autoRegions = (d, quiz) => autoOn(d) ? autoCandidates(d, quiz).filter(r => !skipped(d).has(r.id)) : [];
   const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
   function summary(){
     if (!doc) return;
@@ -18,13 +30,34 @@ Admin.quizzes = (() => {
     if (!$('quizSum')) $('items').insertAdjacentHTML('beforebegin', '<div id="quizSum" class="quizsum"></div>');
     if (!$('autoList')) $('addItem').insertAdjacentHTML('afterend', '<details id="autoList" class="autolist"></details>');
     $('quizSum').innerHTML = `<b>Students get ${plural(shown + auto.length, 'question')}</b> on this slide: ${shown} written${hid ? ` (${hid} hidden, not counted)` : ''} + ${auto.length} automatic.`;
-    const img = !!(doc.image && doc.image.file), a = $('autoList'), keep = a.open;
+    const img = !!(doc.image && doc.image.file), a = $('autoList'), keep = a.open, on = autoOn(doc), skip = skipped(doc), cands = autoCandidates(doc, quiz);
     a.hidden = !img;
-    a.innerHTML = `<summary>Automatic questions (${auto.length}): "Name the structure in the box"</summary>
-      <p class="note">The quiz makes one for every structure drawn on this slide that no shown Identify question above covers.
-      Write an Identify question for a structure to replace its automatic one; draw or remove a structure's outline in the slide editor to add or drop one.</p>
-      ${auto.length ? `<ul>${auto.map(r => `<li>${esc(r.label || r.id)}</li>`).join('')}</ul>` : '<p class="note">None: every drawn structure has a written Identify question.</p>'}`;
+    a.innerHTML = `<summary>Automatic questions (${auto.length}${on ? '' : ', turned off'}): name the outlined structure, or click on it</summary>
+      <label class="vis autosw" title="Students get automatic questions on this slide only when it is on"><input type="checkbox" role="switch" data-auto="all"${on ? ' checked' : ''}${ED ? '' : ' disabled'}>
+        <span>Automatic questions on this slide</span><span class="onoff" aria-hidden="true"></span></label>
+      <p class="note">One for every drawn structure no shown Identify question above covers, on a random example, asked as "name it" or "click on it" at random.
+      Untick a structure to leave it out. <b>Edit</b> turns it into a written question you can change; that replaces the automatic one.</p>
+      ${cands.length ? `<ul class="autoitems${on ? '' : ' off'}">${cands.map(r => `<li><label><input type="checkbox" data-auto-r="${esc(r.id)}"${skip.has(r.id) ? '' : ' checked'}${on && ED ? '' : ' disabled'}>
+        <span>${esc(r.label || r.id)}</span></label>${ED ? `<button class="btn sm" type="button" data-auto-edit="${esc(r.id)}" title="Make this a written question you can edit"><i data-lucide="pencil"></i>Edit</button>` : ''}</li>`).join('')}</ul>`
+        : '<p class="note">None: every drawn structure has a written Identify question.</p>'}`;
     a.open = keep;
+    const sw = a.querySelector('[data-auto="all"]');
+    if (sw) sw.onchange = () => { if (sw.checked) delete doc.auto_quiz; else doc.auto_quiz = false; kit.set(true); summary(); };
+    a.querySelectorAll('[data-auto-r]').forEach(cb => cb.onchange = () => { const S = skipped(doc); cb.checked ? S.delete(cb.dataset.autoR) : S.add(cb.dataset.autoR);
+      if (S.size) doc.auto_quiz_skip = [...S]; else delete doc.auto_quiz_skip; kit.set(true); summary(); });
+    a.querySelectorAll('[data-auto-edit]').forEach(b => b.onclick = () => editAuto(b.dataset.autoEdit));
+    icons();
+  }
+  // an automatic question becomes a written one, filled in with what students get now; it then replaces the automatic one
+  function editAuto(id){
+    const r = (doc.regions || []).find(x => x.id === id); if (!r) return;
+    const n = $('noItems'); if (n) n.remove();
+    const q = { type: 'identify', region: r.id, prompt: NAME_IT, answer: r.label || r.id, why: r.identify ? `How to recognize it: ${r.identify}` : '' };
+    $('items').insertAdjacentHTML('beforeend', itemCard(q, $('items').querySelectorAll('.qitem').length).replace(/data-i="\d+"/, 'data-i="new"'));
+    const card = $('items').lastElementChild;
+    card.querySelector('[data-act="rm"]').onclick = () => { card.remove(); kit.set(true); summary(); };
+    wireCard(card); $('focusBtn').disabled = false; icons(); kit.set(true); summary();
+    card.classList.add('flash'); card.scrollIntoView({ block: 'center', behavior: 'smooth' }); card.querySelector('[data-k="prompt"]').focus();
   }
   const strip = d => { (d.regions || []).forEach(r => { if (r && typeof r === 'object') delete r.ai_drafts; }); return d; };
 
@@ -34,20 +67,29 @@ Admin.quizzes = (() => {
     return '<option value="">(no structure)</option>' + missing + rs.map(r => `<option value="${esc(r.id)}"${r.id === sel ? ' selected' : ''}>${esc(r.label || r.id)}</option>`).join('');
   };
   function itemCard(q, i){
-    const hidden = q.visible === false, mcq = q.type === 'mcq';
+    const hidden = q.visible === false, mcq = q.type === 'mcq', ut = uiType(q), ident = ut === 'identify' || ut === 'click';
     return `<div class="qitem${hidden ? ' off' : ''}" data-i="${i}">
       <header><span class="handle" title="Drag to reorder"${ED ? '' : ' hidden'}><i data-lucide="grip-vertical"></i></span><b class="grow">Question ${i + 1}</b>
         <label class="vis" title="Students see this item only when it is on"><input type="checkbox" role="switch" data-k="visible" aria-label="Shown to students"${hidden ? '' : ' checked'}><span>Shown to students</span><span class="onoff" aria-hidden="true"></span></label>
         <button class="btn sm danger" data-act="rm" data-edit><i data-lucide="trash-2"></i>Delete</button></header>
       <div class="three">
-        <label class="f"><span>Type</span><select data-k="type">${TYPES.map(([v, l]) => `<option value="${v}"${v === q.type ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
+        <label class="f"><span>Type</span><select data-k="type">${TYPES.map(([v, l]) => `<option value="${v}"${v === ut ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
         <label class="f"><span>Structure</span><select data-k="region">${regionOpts(q.region)}</select></label>
         <label class="f"><span>Answer</span><input type="text" data-k="answer" value="${esc(q.answer)}"></label>
       </div>
+      <label class="f${ident ? '' : ' hidden'}" data-exrow><span>Which example on the slide</span><select data-k="example">${exampleOpts(q.region, q.example)}</select></label>
       <label class="f"><span>Prompt</span><textarea data-k="prompt" rows="2">${esc(q.prompt)}</textarea></label>
       <label class="f${mcq ? '' : ' hidden'}" data-mcq><span>Choices (one per line; the answer must be one of them)</span>
         <textarea data-k="choices" rows="4">${esc(Array.isArray(q.choices) ? q.choices.join('\n') : '')}</textarea></label>
       <label class="f"><span>Why (shown after the answer)</span><textarea data-k="why" rows="2">${esc(q.why)}</textarea></label></div>`;
+  }
+  function wireCard(card){
+    const ty = card.querySelector('[data-k="type"]'), rg = card.querySelector('[data-k="region"]'), exr = card.querySelector('[data-exrow]');
+    ty.addEventListener('change', () => { card.querySelector('[data-mcq]').classList.toggle('hidden', ty.value !== 'mcq'); exr.classList.toggle('hidden', !['identify', 'click'].includes(ty.value));
+      // a ready-made prompt follows the type, so a click question never says "name the outlined structure"; written ones stay
+      const pr = card.querySelector('[data-k="prompt"]'), r = (doc.regions || []).find(x => x.id === rg.value), click = `Click on the ${((r && r.label) || 'structure').toLowerCase()}.`;
+      if (ty.value === 'click' && pr.value.trim() === NAME_IT) pr.value = click; else if (ty.value === 'identify' && pr.value.trim() === click) pr.value = NAME_IT; });
+    rg.addEventListener('change', () => { exr.querySelector('select').innerHTML = exampleOpts(rg.value, ''); });
   }
   function render(){
     const quiz = doc.quiz || [];
@@ -55,7 +97,7 @@ Admin.quizzes = (() => {
     $('focusBtn').disabled = !quiz.length;
     $('items').querySelectorAll('.qitem').forEach(card => {
       card.querySelector('[data-act="rm"]').onclick = () => { card.remove(); kit.set(true); summary(); };
-      card.querySelector('[data-k="type"]').addEventListener('change', e => card.querySelector('[data-mcq]').classList.toggle('hidden', e.target.value !== 'mcq'));
+      wireCard(card);
       card.querySelector('[data-k="visible"]').addEventListener('change', e => card.classList.toggle('off', !e.target.checked));
     });
     if (sortItems) sortItems.destroy();
@@ -70,7 +112,9 @@ Admin.quizzes = (() => {
       const i = card.dataset.i, q = i === 'new' ? {} : JSON.parse(JSON.stringify(orig[+i]));
       const v = k => card.querySelector(`[data-k="${k}"]`);
       const put = (k, val) => { if (val === '' || val == null) { if (k in q) q[k] = k === 'region' ? null : ''; } else q[k] = val; };
-      q.type = v('type').value;
+      const ut = v('type').value; q.type = ut === 'click' ? 'identify' : ut;
+      if (ut === 'click') q.ask = 'click'; else delete q.ask;
+      const exv = v('example') && v('example').value; if (q.type === 'identify' && exv) q.example = +exv; else delete q.example;
       put('region', v('region').value); put('prompt', v('prompt').value.trim()); put('answer', v('answer').value.trim());
       if (q.type === 'mcq') q.choices = v('choices').value.split('\n').map(x => x.trim()).filter(Boolean); else delete q.choices;
       put('why', v('why').value.trim());
@@ -115,8 +159,8 @@ Admin.quizzes = (() => {
       $('fHead').textContent = `Question ${at + 1}`; $('fPos').textContent = `${at + 1} of ${L.length}${q.visible === false ? ', hidden from students' : ''}`;
       const choices = q.type === 'mcq' ? q.choices || [] : [];
       $('fBody').innerHTML = `<span class="eyebrow">${esc(T[q.type] || q.type)}${q.region ? ' · ' + esc(label(q.region)) : ''}</span>
-        <p class="stem">${esc(q.prompt || 'No prompt written yet.')}</p>
-        ${choices.length ? choices.map(c => `<div class="choice" data-c="${esc(c)}">${esc(c)}</div>`).join('') : '<p class="note">Students type or pick the structure name.</p>'}
+        <p class="stem">${esc(q.prompt || (uiType(q) === 'click' ? `Click on the ${(label(q.region) || 'structure').toLowerCase()}.` : q.type === 'identify' ? NAME_IT : 'No prompt written yet.'))}</p>
+        ${choices.length ? choices.map(c => `<div class="choice" data-c="${esc(c)}">${esc(c)}</div>`).join('') : `<p class="note">${uiType(q) === 'click' ? 'Students click on it on the slide.' : 'Students pick the structure name.'}</p>`}
         <div id="fAns" hidden><p><b>Answer:</b> ${esc(q.answer || 'not set')}</p>${q.why ? `<div class="why">${esc(q.why)}</div>` : ''}</div>`;
       $('fPrev').disabled = at === 0; $('fNext').disabled = at === L.length - 1; $('fReveal').textContent = 'Show the answer';
     }
@@ -143,19 +187,20 @@ Admin.quizzes = (() => {
       const n = $('noItems'); if (n) n.remove();
       $('items').insertAdjacentHTML('beforeend', itemCard({ type: 'identify' }, $('items').querySelectorAll('.qitem').length).replace(/data-i="\d+"/, 'data-i="new"'));
       const card = $('items').lastElementChild;
-      card.querySelector('[data-act="rm"]').onclick = () => { card.remove(); kit.set(true); };
-      card.querySelector('[data-k="type"]').addEventListener('change', e => card.querySelector('[data-mcq]').classList.toggle('hidden', e.target.value !== 'mcq'));
+      card.querySelector('[data-act="rm"]').onclick = () => { card.remove(); kit.set(true); summary(); };
+      wireCard(card);
       $('focusBtn').disabled = false; icons(); kit.set(true); summary();
     };
     focusMode();
     if (!ED) Admin.readOnly($('fields'));
     try {
       const [systems, slides] = await Promise.all([G.c.from('atlas_systems').select('id, title, sort').order('sort').then(ok),
-        G.c.from('atlas_slides').select('id, system_id, title, visible, image_id, quiz:atlas_quiz_items(type, region_key, visible), regions:atlas_regions(key, extra, shapes:atlas_shapes(sort, status))').order('id').then(ok)]);
+        G.c.from('atlas_slides').select('id, system_id, title, visible, image_id, extra, quiz:atlas_quiz_items(type, region_key, visible), regions:atlas_regions(key, extra, shapes:atlas_shapes(sort, status))').order('id').then(ok)]);
       // what students get on each slide: shown written items + automatic ones (a drawn structure no shown Identify item covers)
       const counts = s => { const W = (s.quiz || []).filter(q => q.visible !== false), cov = new Set(W.filter(q => q.type === 'identify' && q.region_key).map(q => q.region_key));
         const drawn = g => (g.shapes || []).some(x => x.sort === 0 && x.status === 'accepted') || !!(g.extra && g.extra.box);   // a box in the slide's own shape, or kept in extra
-        const A = s.image_id ? (s.regions || []).filter(g => drawn(g) && !cov.has(g.key)).length : 0;
+        const ex = s.extra || {}, skip = new Set(Array.isArray(ex.auto_quiz_skip) ? ex.auto_quiz_skip : []);
+        const A = s.image_id && ex.auto_quiz !== false ? (s.regions || []).filter(g => drawn(g) && !cov.has(g.key) && !skip.has(g.key)).length : 0;
         return `${plural(W.length + A, 'question')}: ${W.length} written + ${A} automatic`; };
       const only = new URLSearchParams(location.search).get('system');   // quizzes.html?system=<id>: that system's slides (from the nav)
       if (only) Admin.showsOn([['Quiz page', `quiz.html?system=${only}`]], `quiz.html?system=${only}`);

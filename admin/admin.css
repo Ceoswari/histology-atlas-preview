@@ -582,3 +582,9 @@ dialog.taskdlg{width:600px;max-width:94vw;background:var(--paper-raised)}
 .autolist summary{cursor:pointer;font-weight:600}
 .autolist ul{margin:6px 0 2px;padding-left:20px;columns:2;column-gap:24px}
 .autolist li{margin:2px 0}
+
+.autolist .autosw{margin:8px 0 4px}
+.autolist .autoitems{columns:1;list-style:none;padding:0;margin:6px 0 2px}
+.autolist .autoitems li{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:3px 0;border-bottom:1px solid var(--rule)}
+.autolist .autoitems li label{display:flex;align-items:center;gap:8px;cursor:pointer}
+.autolist .autoitems.off{opacity:.5}
