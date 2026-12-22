@@ -37,12 +37,14 @@ window.AtlasSpecimen = (() => {
     const { c, k } = await part(s.image.file, [x, y, w, h], w * scale * dpr), o = document.createElement('canvas'), g = o.getContext('2d'); o.width = Math.round(w * scale * dpr); o.height = Math.round(h * scale * dpr);
     const z = o.width / w; g.imageSmoothingQuality = 'high'; trace(g, ex, m, x, y, z); g.lineJoin = 'round'; g.save(); g.clip('evenodd'); g.drawImage(c, 0, 0, w * z, h * z); g.restore(); put(el, o, w * scale);
   }
-  async function crop(el, s, ex, css){
-    const m = await meta(s.image.file), w = Math.max(ex.box[2] * m.W, ex.box[3] * m.H, 34) * 2.6, cx = (ex.box[0] + ex.box[2] / 2) * m.W, cy = (ex.box[1] + ex.box[3] / 2) * m.H;
+  async function crop(el, s, ex, css, pad = 2.6){
+    const m = await meta(s.image.file); let w = Math.max(ex.box[2] * m.W, ex.box[3] * m.H, 34) * pad, cx = (ex.box[0] + ex.box[2] / 2) * m.W, cy = (ex.box[1] + ex.box[3] / 2) * m.H;
     const f = (await AtlasMarks.fields(s.image.file)).find(f => cx >= f.x && cx <= f.x + f.w && cy >= f.y && cy <= f.y + f.h) || { x: 0, y: 0, w: m.W, h: m.H };   // stays inside one field of a smear
+    // spread over most of the slide (a capsule, the red pulp): one stretch of its edge
+    const room = Math.min(f.w, f.h); if (w > room) { const P = (ex.outline || []).flat(), mid = P.reduce((a, p) => { const d = Math.hypot(p[0] - .3, p[1] - .5); return !a || d < a.d ? { d, p } : a; }, null); if (mid && w / pad > room * .6) { cx = mid.p[0] * m.W; cy = mid.p[1] * m.H; w = room * .5; } else w = room; }
     const x = Math.max(f.x, Math.min(f.x + f.w - w, cx - w / 2)), y = Math.max(f.y, Math.min(f.y + f.h - w, cy - w / 2));
     const { c } = await part(s.image.file, [x, y, w, w], css * dpr), o = document.createElement('canvas'), g = o.getContext('2d'), z = css * dpr / w; o.width = o.height = css * dpr; g.imageSmoothingQuality = 'high'; g.drawImage(c, 0, 0, o.width, o.height);
-    trace(g, ex, m, x, y, z); g.lineJoin = 'round'; g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 5 * dpr; g.stroke(); g.strokeStyle = '#0fb2d0'; g.lineWidth = 2.5 * dpr; g.stroke(); put(el, o, css); o.style.maxWidth = '100%';
+    const thin = css < 100 ? .6 : 1; trace(g, ex, m, x, y, z); g.lineJoin = 'round'; g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 5 * thin * dpr; g.stroke(); g.strokeStyle = '#0fb2d0'; g.lineWidth = 2.5 * thin * dpr; g.stroke(); put(el, o, css); o.style.maxWidth = '100%';
   }
   // a spot with its box taken from its outline (the stored box is sometimes tighter, which cut cells off flat)
   const fitBox = e => { const p = (e.outline || []).flat(); if (!p.length) return e; const X = p.map(q => q[0]), Y = p.map(q => q[1]), x = Math.min(...X), y = Math.min(...Y); return { ...e, box: [x, y, Math.max(...X) - x, Math.max(...Y) - y] }; };

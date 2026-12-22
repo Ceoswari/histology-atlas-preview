@@ -22,7 +22,7 @@
   document.documentElement.classList.add('ui');
   if (!document.documentElement.dataset.sec) document.documentElement.dataset.sec = { home: 'home', systems: 'home', system: 'home', slide: 'slides', slides: 'slides', module: 'modules', modules: 'modules',
     quiz: 'quizzes', basics: 'content', body: 'lectures' }[(location.pathname.split('/').pop() || 'home.html').replace(/\.html$/, '')] || 'home';
-  ['atlas-ui.css', 'atlas-student.css'].forEach(h => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = h + '?v=220'; document.head.append(l); });
+  ['atlas-ui.css', 'atlas-student.css'].forEach(h => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = h + '?v=240'; document.head.append(l); });
 
   // a Basics topic opens in module.html?basics=<id>: it belongs to Basics (its color and its top link)
   const basicsMod = /(^|[?&])basics=/.test(location.search) && /module\.html$/.test(location.pathname);

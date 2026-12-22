@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Slide viewer (wireframe)</title>
 <link rel="stylesheet" href="shell.css">
-<script src="site-nav.js?v=220"></script>
+<script src="site-nav.js?v=240"></script>
 <script src="atlas-config.js"></script><script src="atlas-data.js"></script><script src="slide-db.js"></script><script src="slide-check.js?v=177"></script>
-<script src="slide-nested.js"></script><script src="slide-arrange.js"></script>
+<script src="slide-nested.js?v=240"></script><script src="slide-arrange.js"></script><script src="slide-side.js?v=240"></script><link rel="stylesheet" href="slide-side.css?v=240">
 <script src="slide-photo.js"></script><link rel="stylesheet" href="slide-photo.css">
 <script src="slide-style.js"></script><script src="outline-fix.js?v=169"></script><script src="paint-tool.js?v=179"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/openseadragon/4.1.0/openseadragon.min.js"></script><script src="marks.js?v=220"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/openseadragon/4.1.0/openseadragon.min.js"></script><script src="marks.js?v=240"></script>
 <script>OpenSeadragon.setImageFormatsSupported({ webp: true });</script>
 <!-- Faculty edit mode draws with Annotorious for OpenSeadragon 3.10.0 + plugin-tools 1.6.0 (BSD-3; #58 local trial). &engine=classic keeps the home-made editor. -->
 <script>window.annoReady = Promise.resolve(false); (q => { if (q.get('mode') !== 'edit' || q.get('engine') === 'classic') return;
@@ -367,17 +367,12 @@
   html.ui #inview li button.on .chip{box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--tc)}
   html.ui #inview li button .chip{transition:box-shadow .12s}
   html.ui #inview .none{font:italic 12.5px var(--serif);color:var(--ink-muted);padding:6px 10px 8px}
-  /* scale bar: drawn straight on the slide like a microscope's, white with a soft dark halo so it reads on glass and on tissue */
-  html.ui .scalebar{background:none;border:none!important;box-shadow:none;border-radius:0;padding:0;left:18px;bottom:16px;pointer-events:none;
-    display:flex;flex-direction:column;align-items:flex-start;gap:4px;color:#fff;font:600 12.5px/1 var(--sans);letter-spacing:.02em;
-    text-shadow:0 0 2px rgba(0,0,0,.9),0 1px 3px rgba(0,0,0,.7)}
-  html.ui .scalebar #sbText{order:1}
-  html.ui .scalebar .line{order:2;position:relative;height:3px;margin:0;background:#fff;border-radius:0;transition:width .18s ease;
-    box-shadow:0 0 0 1px rgba(0,0,0,.45),0 1px 4px rgba(0,0,0,.5)}
-  html.ui .scalebar .line::before,html.ui .scalebar .line::after{content:'';position:absolute;bottom:0;width:3px;height:10px;background:#fff;
-    box-shadow:0 0 0 1px rgba(0,0,0,.45)}
-  html.ui .scalebar .line::before{left:0}html.ui .scalebar .line::after{right:0}
-  html.ui .scalebar .field{order:3;margin:2px 0 0;font-weight:500;font-size:10.5px;opacity:.85;color:#fff}
+  /* the scale: a ruler on a small plate, readable over glass, tissue or black (Thirth, Dec 22, 2026) */
+  html.ui .scalebar{left:12px;bottom:12px;display:flex;flex-direction:column;align-items:center;gap:5px;padding:6px 12px 9px;pointer-events:none;
+    background:#fff;border:none!important;border-radius:4px;box-shadow:0 1px 4px rgba(0,0,0,.28);color:#1f1d1a;font:600 13px/1 var(--sans,system-ui);letter-spacing:0;text-shadow:none;filter:none}
+  html.ui .scalebar #sbText{order:1;font-variant-numeric:tabular-nums}
+  html.ui .scalebar .line{order:2;position:relative;height:6px;margin:0;background:none;border:solid #1f1d1a;border-width:0 1.5px 1.5px;border-radius:0;box-shadow:none;box-sizing:border-box}
+  html.ui .scalebar #field{display:none}
   /* the edit form's collapsible sections */
   .esec{border:1px solid var(--rule,#ddd);border-radius:var(--r-card,6px);background:var(--paper-raised,#fff);margin:0 0 8px}
   .esec>summary{list-style:none;display:flex;align-items:center;gap:8px;cursor:pointer;padding:8px 10px;font:600 11px var(--sans,system-ui);
@@ -517,9 +512,9 @@
     <div class="panel-body" id="pageBody"></div>
     <div class="pager" id="pager"></div>
     <div class="panel-foot">
-      <a class="btn" id="basicsLink" href="basics.html" hidden title="The schema of this slide, before you explore it">Basics for this slide</a>
-      <a class="btn" id="quizLink" href="quiz.html">Quiz this slide</a>
-      <button class="btn" id="markDone">Mark slide done</button>
+      <a class="btn" id="basicsLink" href="basics.html" hidden title="A guided walk through this slide, one step at a time">Walk-through</a>
+      <a class="btn" id="quizLink" href="quiz.html">Quiz</a>
+      <button class="btn" id="markDone">Mark done</button>
       <span class="note" id="done"></span>
     </div>
   </aside>
@@ -763,6 +758,7 @@ function drawOutline(){
   if (sel != null && R[sel] && markersOn.has(R[sel].id)) { const ex = exs(R[sel])[selEx]; if (ex && own(ex)) h += Style.mk(sel, ex, false); }
   if (pin && R[pin.i] && !(pin.i === sel && markersOn.has(R[pin.i].id) && pin.j === selEx)) h += Style.mk(pin.i, pin.ex, false);   // what was clicked
   if (hov && !hov.quiet && R[hov.i] && !(pin && pin.i === hov.i && pin.j === hov.j)) h += Style.mk(hov.i, hov.ex, true);           // what the pointer is on
+  if (window.Nested) h += Nested.peekSVG();                          // a linked name in the write-up is pointed at
   if (SDB.active()) h += SDB.svg();                                   // AI drafts, dashed (edit mode, database only)
   g.innerHTML = h;
 }
@@ -787,23 +783,14 @@ function treeHTML(parent){
 }
 function detailHTML(r){
   const up = R.find(p => p.id === r.parent), n = exs(r).length;
-  const nav = n > 1 ? `<div class="exnav"><button data-ex="-1" title="Previous example on this slide (Shift+V)">&lsaquo;</button><span>Example ${selEx+1} of ${n}</span><button data-ex="1" title="Next example on this slide (V)">&rsaquo;</button></div>` : '';
+  const nav = n > 1 ? `<div class="exnav"><button data-ex="-1" title="Previous example on this slide (Shift+V)">&lsaquo;</button><span>Example ${(window.Nested ? Nested.place(R.indexOf(r), selEx) : selEx) + 1} of ${n}</span><button data-ex="1" title="Next example on this slide (V)">&rsaquo;</button></div>` : '';
   if (editMode) return nav + editFormHTML(r);
-  return nav + (window.Nested ? Nested.upHTML(r) : '') + pathHTML(r) + subHTML(r) + `<dl class="detail"><dt>Part of</dt><dd>${text(r.part_of, up ? up.label + ' (from the nesting). Write-up goes here.' : 'Write-up goes here.')}</dd>
+  return nav + (window.Nested ? Nested.upHTML(r) : '') + (window.Nested ? Nested.downHTML(r) : '') + pathHTML(r) + `<dl class="detail"><dt>Part of</dt><dd>${text(r.part_of, up ? up.label + ' (from the nesting). Write-up goes here.' : 'Write-up goes here.')}</dd>
     <dt>How to recognize it</dt><dd>${text(r.identify, 'Write-up goes here.')}</dd>
     <dt>What it does</dt><dd>${text(r.function, 'Write-up goes here.')}</dd>
     ${osd && spotSize(exs(r)[selEx]) ? `<dt>Size on this slide</dt><dd>${spotSize(exs(r)[selEx])}</dd>` : ''}
     ${r.lookalikes && r.lookalikes.length ? `<dt>Looks like</dt><dd>${r.lookalikes.join(', ')}</dd>` : ''}</dl>` + moreHTML(r);
 }
-// Dr. Maykovich, Dec 17, 2026: structures as sub-options. An open structure lists what sits inside it (its children in
-// the nesting) as buttons; each opens that part, the copy inside the one you are on (Nested.spotFor).
-function subHTML(r){
-  const K = R.map((x, k) => k).filter(k => R[k].parent === r.id && exs(R[k]).length);
-  return K.length ? `<div class="subopts"><span>Inside it:</span>${K.map(k => `<button class="btn" data-subopt="${k}">${esc(R[k].label)}</button>`).join('')}</div>` : '';
-}
-document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-subopt]'); if (!b) return;
-  e.stopPropagation(); const k = +b.dataset.subopt; pick(k, window.Nested ? Nested.spotFor(k) : 0); });
-document.head.insertAdjacentHTML('beforeend', '<style>.subopts{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 4px;font-size:13px}.subopts>span{color:#555;font-weight:600}.subopts .btn{font-size:12.5px;padding:3px 10px;margin:0;min-height:28px}</style>');
 // Dr. Maykovich, Dec 8, 2026: a longer textbook-style description behind a click, and pathology pointed out with its reason
 const isPath = r => r && r.kind === 'pathology';
 function pathHTML(r){ return isPath(r) ? `<div class="pathbox"><b class="pt">PATHOLOGY</b>This is pathology because ${r.pathology_because ? esc(r.pathology_because).replace(/^this is pathology because\s*/i, '') : '<span class="empty">reason goes here</span>'}</div>` : ''; }
@@ -834,7 +821,7 @@ const OPT_KEYS = new Set(['description', 'kind', 'pathology_because', 'group']);
 function renderPage(){
   if (!(window.CHECK && CHECK.on)) return renderSplit();
   splitting = false;
-  $('pageBody').classList.remove('split');
+  $('pageBody').classList.remove('split', 'side');
   const b = $('pageBody'), P = D.pathology || [];
   const pages = [`${D.title.split(',')[0]} (${(D.stain||'').split(' ')[0]})`, `Pathology (${P.length})`, `Other stains (${(D.stains||[]).length})`];
   const warn = D.positions_note ? `<div class="warn">${D.positions_note}</div>` : '';
@@ -879,10 +866,10 @@ function studentTree(){
   const item = (i, depth) => { if (depth > 12) return ''; TORDER.push(i); const r = R[i], K = kidsOf(i), off = !exs(r).length, cid = r.id, open = !collapsed.has(cid);
     const pickable = !off || editMode, ed = editMode && edited.has(r.id) ? `<span class="edm" title="Edited in this browser">&#10003;</span>` : '';
     const lit = !off && markersOn.has(r.id);
-    return `<li><div class="nd item${i === sel ? ' sel' : ''}${off ? ' off' : ''}${lit ? ' lit' : ''}" style="--tc:${scol(i)}" data-row="${i}" ${pickable ? `data-i="${i}"` : ''} aria-pressed="${lit}" title="${off ? 'Not marked on this slide yet' : esc(r.label) + (editMode ? '' : lit ? ': outline on (click to hide)' : ': click to outline it and read about it')}"${STAFF_MARKS && !editMode ? ` data-edit="structure:${esc(SID)}/${esc(r.id)}"` : ''}>`
+    return `<li><div class="nd item${K.length ? depth ? ' par' : ' par top' : ''}${i === sel ? ' sel' : ''}${off ? ' off' : ''}${lit ? ' lit' : ''}" style="--tc:${scol(i)}" data-row="${i}" ${pickable ? `data-i="${i}"` : ''} aria-pressed="${lit}" title="${off ? 'Not marked on this slide yet' : esc(r.label) + (editMode ? '' : lit ? ': outline on (click to hide)' : ': click to outline it and read about it')}"${STAFF_MARKS && !editMode ? ` data-edit="structure:${esc(SID)}/${esc(r.id)}"` : ''}>`
       + `<span class="chip" style="--tc:${scol(i)}"></span><span class="lbl">${isPath(r) ? 'Pathology: ' : ''}${esc(r.label)}</span>${ed}`
       + (K.length ? `<button class="chev" data-tog="${esc(cid)}" title="${open ? 'Fold' : 'Unfold'}" aria-expanded="${open}"><i data-lucide="${open ? 'chevron-up' : 'chevron-down'}"></i></button>` : '')
-      + `</div>${K.length ? `<ul class="stack"${open ? '' : ' hidden'}>${K.map(k => item(k, depth + 1)).join('')}</ul>` : ''}</li>`; };
+      + `</div>${K.length ? `<ul class="stack" style="--pc:${scol(i)}"${open ? '' : ' hidden'}>${K.map(k => item(k, depth + 1)).join('')}</ul>` : ''}</li>`; };
   const tops = R.map((r, k) => k).filter(k => { const p = R.findIndex(x => x.id === R[k].parent); return p < 0 || p === k || (useGroups && gk(p) !== gk(k)); });
   let body;
   if (useGroups) body = keys.map(key => { const T = tops.filter(k => gk(k) === key); if (!T.length) return ''; const gid = 'grp:' + key, open = !collapsed.has(gid);
@@ -903,7 +890,7 @@ function infoHTML(){
   if (sel == null || !R[sel]) return (editMode && D.positions_note ? `<div class="warn">${D.positions_note}</div>` : '')
     + `<p class="kicker">About this slide</p><p>${text(D.summary, 'Summary goes here: what this tissue is for and the first thing to find on low power.')}</p>`
     + (editMode ? `<p class="hint">Click a structure in the tree to edit it here. Use Arrange to drag structures into each other, add or delete them.</p><button class="btn addstruct" id="addStruct"><i data-lucide="plus"></i>Add a structure</button>`
-      : `<p class="hint">Point at a name in the tree to find it on the slide. Click it to read about it here.</p>`);
+      : `<p><button type="button" class="btn" data-tree>See every structure on this slide</button></p>`);
   const r = R[sel], tg = exs(r).length ? `<span class="tgs"><button class="tg${labelsOn.has(r.id) ? ' on' : ''}" data-lab="${esc(r.id)}" title="${labelsOn.has(r.id) ? 'Hide' : 'Show'} its label on the slide"><i data-lucide="tag"></i></button>`
     + `<button class="tg${markersOn.has(r.id) ? ' on' : ''}" data-mkr="${esc(r.id)}" title="${markersOn.has(r.id) ? 'Hide' : 'Show'} its marker on the slide"><i data-lucide="circle-dashed"></i></button></span>` : '';
   return `<div class="ihead"><span class="chip" style="--tc:${scol(sel)}"></span><h3>${esc(r.label)}</h3>${tg}<button class="x" data-close title="${editMode ? 'Close this structure (edits are kept)' : 'Back to the slide summary'}"><i data-lucide="x"></i></button></div>` + detailHTML(r);
@@ -915,7 +902,9 @@ let tz = localStorage.getItem('histo-tz-' + SID); tz = tz ? +tz : 0;   // tree z
 // or pinch to zoom at the pointer, − / Fit / + buttons, double-click Fit for 100%. Zoom only changes when you ask.
 const treeK = () => { const t = $('vt'); return t ? +(t.style.zoom || 1) : 1; };
 function fitK(){ const w = document.querySelector('.vtwrap'), t = $('vt'); if (!w || !t) return 1;
-  const z0 = t.style.zoom; t.style.zoom = 1; const nat = t.offsetWidth; t.style.zoom = z0; return Math.max(.45, Math.min(1, (w.clientWidth - 24) / nat)); }
+  const z0 = t.style.zoom; t.style.zoom = 1; const nat = t.offsetWidth, high = t.offsetHeight; t.style.zoom = z0;
+  if (w.closest(".tf")) return Math.max(.6, Math.min(2.2, (w.clientWidth - 48) / nat, (w.clientHeight - 60) / high));   // full screen: as large as fits
+  return Math.max(.45, Math.min(1, (w.clientWidth - 24) / nat)); }
 function applyTreeZoom(){ const t = $('vt'); if (!t) return; const k = tz || fitK(); t.style.zoom = k;
   t.style.setProperty('--lw', Math.max(1.5, 1.15 / k).toFixed(2) + 'px');   // lines stay about one screen pixel when zoomed out
   const zr = document.querySelector('[data-zv]'); if (zr) zr.textContent = tz ? Math.round(k * 100) + '%' : 'Fit';
@@ -945,7 +934,8 @@ function wireTreeCanvas(w){
 }
 let fitRO = null;
 function renderSplit(){
-  splitting = true;
+  if (!editMode && window.Side) return Side.render();   // students: one thing at a time, each with the whole panel (slide-side.js)
+  splitting = true; $('pageBody').classList.remove('side');
   const b = $('pageBody'), tp = b.querySelector('.tpane'), wr = b.querySelector('.vtwrap'), keepT = tp ? tp.scrollTop : 0, keepL = wr ? wr.scrollLeft : 0, keepWT = wr ? wr.scrollTop : 0;
   const ip = b.querySelector('.ipane'), keepI = ip && lastSel === sel ? ip.scrollTop : 0;
   b.classList.add('split'); if (thPx) b.style.setProperty('--th', thPx + 'px'); b.classList.toggle('tree-min', treeMin);
@@ -1073,10 +1063,10 @@ function drawInView(){
 }
 $('ivTog').onclick = () => { ivMin = !ivMin; try { localStorage.setItem('histo-inview-min', ivMin ? '1' : '0'); } catch {} ivKey = ''; drawInView(); };
 // open a structure's write-up without moving the slide (it is already on screen)
-function openInfo(i, j = 0, label = true){ pin = null; sel = i; selEx = j; detailOpen = true; page = 0; if (label) labelsOn.add(R[i].id); markersOn.add(R[i].id); saveVis();
+function openInfo(i, j = 0, label = true){ pin = null; sel = i; selEx = j; detailOpen = true; page = 0; if (label) labelsOn.add(R[i].id); markersOn.add(R[i].id); saveVis(); if (!editMode && window.Side) Side.show('read');
   $('viewSel').value = i; renderPage(); update();
   const row = document.querySelector(`#pageBody .tpane [data-row="${i}"]`); if (row) row.scrollIntoView({ block: 'nearest' }); }
-function openCompare(i){ const p = D.pathology[i]; $('compare').hidden = false; $('wrap').classList.add('comparing');
+function openCompare(i){ if (!editMode && window.Side) return Side.openDisease(i); const p = D.pathology[i]; $('compare').hidden = false; $('wrap').classList.add('comparing');
   $('cmpTitle').textContent = p.title; $('cmpNote').innerHTML = 'Key features: ' + text(p.key_features, 'write-up goes here.');
   // Caleb, Dec 20, 2026: open-license pathology pictures (Wikimedia, CDC PHIL), credit and license under each one
   const im = p.image, box = $('cmpBox');
@@ -1785,7 +1775,7 @@ function mergeShapes(i, a, b){
 let slideClickT = 0;
 // double-click a structure on the slide (students): open its write-up without moving the slide; the outline stays as it was
 // (Thirth, Dec 17, 2026: double-click must not turn the outline on; a single click does that)
-function openFromSlide(h){ clearTimeout(slideClickT); sel = h.i; selEx = h.j >= 0 ? h.j : 0; detailOpen = true; page = 0;
+function openFromSlide(h){ clearTimeout(slideClickT); sel = h.i; selEx = h.j >= 0 ? h.j : 0; detailOpen = true; page = 0; if (!editMode && window.Side) Side.show('read');
   $('viewSel').value = h.i; renderPage(); update(); hlTree(h.i); }
 function closeRchip(){ const c = document.getElementById('rchip'); if (c) c.remove(); }
 function retraceClick(e){
@@ -1834,14 +1824,14 @@ function nearestSpot(i){
     if (s < bestS) { bestS = s; best = j; } });
   return best;
 }
-function stepEx(d){ if (sel == null) return; const n = exs(R[sel]).length; if (n > 1) pick(sel, selEx + d); }
+function stepEx(d){ if (sel == null) return; const n = exs(R[sel]).length; if (n > 1) pick(sel, window.Nested && !editMode ? Nested.step(sel, selEx, d) : selEx + d); }
 
 if (window.Coloris) Coloris({ el: '.coloris', swatches: PAL, alpha: false, format: 'hex', themeMode: 'light', wrap: false });
 icons();
 
 const KEY = 'histo-done';
 const getDone = () => { try { return new Set(JSON.parse(localStorage.getItem(KEY) || '[]')); } catch { return new Set(); } };
-function showDone(){ const d = getDone().has(SID); $('done').textContent = d ? 'Done' : ''; $('markDone').textContent = d ? 'Done (undo)' : 'Mark slide done'; }
+function showDone(){ const d = getDone().has(SID); $('markDone').textContent = d ? 'Done (undo)' : "Mark done"; }
 $('markDone').onclick = () => { const d = getDone(); d.has(SID) ? d.delete(SID) : d.add(SID); try { localStorage.setItem(KEY, JSON.stringify([...d])); } catch {} showDone(); };
 </script>
 </body>

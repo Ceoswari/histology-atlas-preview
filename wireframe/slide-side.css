@@ -1,0 +1,65 @@
+/* The student's side panel and the large diagram on the slide page (slide-side.js) */
+#pageBody.side{display:block;overflow:hidden auto;padding:14px 18px 24px}
+body:not(.editing):not(.checking) .panel > .panel-head{order:-2}
+body:not(.editing):not(.checking) .panel > .pager{order:-1;justify-content:flex-start;gap:0;padding:0 12px;border-top:none;border-bottom:1px solid var(--rule,#ccc);flex-wrap:nowrap}
+body:not(.editing):not(.checking) .panel > .pager button,html.ui body:not(.editing):not(.checking) .panel > .pager button{flex:none;min-height:42px;padding:0 9px;border:none;border-radius:0;background:none;color:var(--ink-muted,#555);font:600 14.5px var(--sans,system-ui);letter-spacing:0;text-transform:none}
+html.ui body:not(.editing):not(.checking) .panel > .pager button:hover{background:none;color:var(--ink,#111)}
+body:not(.editing):not(.checking) .panel > .pager button.on,html.ui body:not(.editing):not(.checking) .panel > .pager button.on{background:none;color:var(--ink,#111);box-shadow:inset 0 -3px 0 var(--accent,#1f4e5f)}
+.sb-back{display:flex;align-items:center;gap:7px;max-width:100%;margin:-4px 0 12px -6px;padding:5px 8px 5px 5px;border:none;background:none;cursor:pointer;font:600 14px var(--sans,system-ui);color:var(--accent,#1f4e5f);text-align:left}
+.sb-back:hover{text-decoration:underline}.sb-back svg{width:17px;height:17px;flex:none}
+
+/* Structures: the tree with the whole panel, or the whole screen */
+#pageBody.side.side-tree{display:flex;flex-direction:column;overflow:hidden;padding:0}
+.side-tree > .tpane,.tf-body > .tpane{flex:1 1 0;min-height:0;padding:10px 0 0}
+.side-tree .tvbar,.tf .tvbar,html.ui .side-tree .tvbar,html.ui .tf .tvbar{padding:0 16px;margin:0 0 4px;gap:6px}
+.side-tree .tvbar .btn,.tf .tvbar .btn,html.ui .side-tree .tvbar .btn,html.ui .tf .tvbar .btn{min-height:32px;margin:0;font-size:13.5px}
+.side-tree .tvbar .zm{margin-left:auto}
+.tpane .nd.item:focus-visible{outline:2px solid var(--accent,#1f4e5f);outline-offset:2px}
+.tf{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;background:var(--paper,#fff)}
+.tf-body{flex:1;min-height:0;display:flex;flex-direction:column}
+.tf .tvbar,html.ui .tf .tvbar{padding:4px 190px 4px 20px}
+.tf .vtwrap{padding:18px 24px 40px}
+.tf-x,html.ui .tf .tf-x{position:absolute;right:20px;top:14px;min-height:32px;margin:0;font-size:13.5px}
+
+/* Pathology */
+.pa{list-style:none;margin:0 -8px;padding:0}
+.pa button{display:flex;align-items:center;gap:14px;width:100%;padding:7px 8px;border:none;background:none;cursor:pointer;text-align:left;font:600 16px/1.3 var(--serif,Georgia);color:var(--ink,#111)}
+.pa button:hover{background:var(--paper-sunk,#eee)}
+.pa img,.pa-none{display:block;width:76px;height:54px;flex:none;object-fit:cover;background:var(--paper-sunk,#eee)}
+.pa-h,html.ui .pa-h{margin:0 0 12px;font:600 23px/1.2 var(--serif,Georgia);color:var(--ink,#111)}
+.pa-pic img{display:block;width:100%;height:auto}
+.pa-credit{margin:6px 0 0;font:12.5px/1.4 var(--sans,system-ui);color:var(--ink-muted,#666)}
+#pageBody.side h4{margin:18px 0 2px;font:600 15px var(--sans,system-ui);color:var(--ink,#111)}#pageBody.side h4 + p{margin-top:0}
+
+/* on a phone the panel sits under the slide instead of squeezing it to a sliver */
+@media (max-width:760px) and (orientation:portrait){
+  body:not(.editing) .app,body:not(.editing) .app.panel-hidden{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,46fr) minmax(0,54fr)}
+  body:not(.editing) .divider{display:none}
+  body:not(.editing) .slidehead .crumbs,html.ui body:not(.editing) .slidehead .crumbs{display:none}
+  body:not(.editing) .panel{border-top:1px solid var(--rule,#ccc)}
+  body:not(.editing) .panel .panel-head{padding:8px 16px 4px}
+  html.ui body:not(.editing) .panel .panel-head h2{font-size:19px;margin:0}
+  body:not(.editing) #inview{display:none}
+}
+/* full screen has the room: names stay on one line */
+.tf .vt .nd,html.ui .tf .nd,html.ui .tf .nd *{max-width:none;white-space:nowrap}
+.tf .vt{width:max-content}
+
+/* the student tree, by level (Thirth, Dec 22, 2026): the slide and its sections are solid, a structure that holds others is filled with
+   its own slide color and its branch lines carry it, a single structure stays white. A thick ring means its outline is on. */
+#pageBody.side-tree,.tf{background:var(--paper-sunk,#f1eee6)}
+html.ui :is(.side-tree,.tf) .vt{--ln:#6f685d}
+:is(.side-tree,.tf) .vt ul.stack[style]{--ln:color-mix(in srgb,var(--pc) 70%,#1f1d1a)}
+html.ui :is(.side-tree,.tf) .nd{border-radius:4px}
+html.ui :is(.side-tree,.tf) .nd.root{background:#1f1d1a;border-color:#1f1d1a;color:#fff;font-size:17px;padding:6px 16px}
+html.ui :is(.side-tree,.tf) .nd.grp{background:var(--accent,#1f4e5f);border-color:var(--accent,#1f4e5f);color:#fff;border-radius:4px;font:600 12.5px/1.2 var(--sans);letter-spacing:0;text-transform:none;padding:4px 10px}
+html.ui :is(.side-tree,.tf) .nd.grp:hover{background:var(--accent-hover,#173c49);color:#fff}
+html.ui :is(.side-tree,.tf) .nd.grp .n{display:none}
+html.ui :is(.side-tree,.tf) .nd .chev{color:inherit;background:none;border:none}
+html.ui :is(.side-tree,.tf) .nd.item{background:#fff;border-color:color-mix(in srgb,var(--tc) 60%,#fff);color:#1f1d1a}
+html.ui :is(.side-tree,.tf) .nd.item.par{background:color-mix(in srgb,var(--tc) 24%,#fff);border-color:color-mix(in srgb,var(--tc) 80%,#1f1d1a);font-weight:600}
+html.ui :is(.side-tree,.tf) .nd.item.par.top{background:color-mix(in srgb,var(--tc) 62%,#1f1d1a);border-color:transparent;color:#fff}
+html.ui :is(.side-tree,.tf) .nd.item.par.top .chip{background:#fff;box-shadow:none}
+html.ui :is(.side-tree,.tf) .nd.item.off{background:none;border:1px dashed #8a8377;color:#5e584f;font-weight:500}
+html.ui :is(.side-tree,.tf) .nd.item.off .chip{opacity:.45}
+html.ui :is(.side-tree,.tf) .nd.item:is(.lit,.hl,.sel):not(.off){box-shadow:0 0 0 2px var(--paper-sunk,#f1eee6),0 0 0 4.5px var(--tc)}
