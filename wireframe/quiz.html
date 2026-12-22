@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quiz (wireframe)</title>
 <link rel="stylesheet" href="shell.css">
-<script src="site-nav.js"></script>
+<script src="site-nav.js?v=220"></script>
 <script src="atlas-config.js"></script><script src="atlas-data.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/openseadragon/4.1.0/openseadragon.min.js"></script>
 <script>OpenSeadragon.setImageFormatsSupported({ webp: true });</script>
 <script src="heme-lectures.js"></script>
-<link rel="stylesheet" href="quiz-parts.css"><script src="quiz-parts.js"></script>
+<link rel="stylesheet" href="quiz-parts.css?v=220"><script src="quiz-parts.js?v=220"></script><script src="marks.js?v=220"></script><script src="catalog.js?v=220"></script>
 <style>
   /* Thirth, Dec 22, 2026: quiz.html on its own is the start page (pick a quiz from pictures). A quiz is one question at a
      time: the slide on the left, the question on the right, Back and Next in one place under both. A miss says try again;
@@ -36,14 +36,6 @@
   .qmeta{margin:2px 0 6px}
   .prompt,html.ui .prompt{font:600 23px/1.3 var(--serif,Georgia);margin:0 0 16px}
   .navrow{display:flex;justify-content:space-between;align-items:center;margin:18px 0 24px}
-  .qz-lead{max-width:60ch;margin:0 0 22px}
-  .qz-h,html.ui .qz-h{font-size:22px;margin:34px 0 14px}
-  .qz-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
-  .qz-big{display:flex;align-items:center;gap:16px;padding:20px 22px;border-radius:12px;text-decoration:none;background:var(--c-tint,#eee);transition:background .15s}
-  .qz-big:hover{background:color-mix(in srgb,var(--c,#946000) 24%,#fff)}
-  .qz-big b{display:block;font:600 20px/1.25 var(--serif,Georgia);color:var(--ink,#222)}
-  .qz-big .d{display:block;font:14.5px/1.45 var(--sans,system-ui);color:var(--ink-muted,#555);margin-top:2px}
-  .qz-big .go{margin-left:auto;font:600 14px var(--sans,system-ui);color:var(--c-ink,#7a4f00);white-space:nowrap}
   .end{max-width:760px;padding-bottom:32px}
   .score,html.ui .score{font:600 44px/1.1 var(--serif,Georgia);margin:4px 0}
   .miss{list-style:none;margin:0;padding:0}
@@ -70,10 +62,10 @@ const lc = l => { l = String(l || ''); return EPONYM.test(l) ? l : l.charAt(0).t
 
 // Thirth, Dec 17, 2026: a question shows the structure's real outline (traced shape, ring, line, circle or arrow) on one
 // example: the one a written question names ("example": 1 = the first), else a random one. Identify questions are asked
-// two ways: name it (pick from five) or click on it ("ask": "click"; only a click inside that example counts). Automatic
+// two ways: name it (pick from five) or click on it ("ask": "click"). Automatic
 // questions pick one of the two at random; a click on any example or tagged cell of the structure counts. Wrong choices
 // come from the same tree section first.
-const exsOf = r => [{ box: r.box, outline: r.outline, marker: r.marker, angle: r.angle }, ...(r.examples || [])].filter(e => e && e.box);
+const exsOf = AtlasMarks.spots;
 const effGroup = (s, r, seen = new Set()) => { if (!r || seen.has(r.id)) return ''; seen.add(r.id); if (r.group) return String(r.group).trim();
   const p = s.regions.find(x => x.id === r.parent); return p ? effGroup(s, p, seen) : ''; };
 function build(slides){
@@ -82,8 +74,8 @@ function build(slides){
     const labels = s.regions.map(r => r.label);
     const reg = id => s.regions.find(r => r.id === id) || {};
     const hasImg = !!(s.image && s.image.file);
-    const others = (ans, r) => { const g = r ? effGroup(s, r) : '', pool = labels.filter(l => l && l !== ans);
-      const same = shuffle(s.regions.filter(x => x.label && x.label !== ans && g && effGroup(s, x) === g).map(x => x.label));
+    const others = (ans, r) => { const g = r ? effGroup(s, r) : '', both = new Set(r && r.id ? s.regions.filter(x => AtlasMarks.kin(s, r, x)).map(x => x.label) : []), pool = labels.filter(l => l && l !== ans && !both.has(l));
+      const same = shuffle(s.regions.filter(x => x.label && x.label !== ans && !both.has(x.label) && g && effGroup(s, x) === g).map(x => x.label));
       return [...new Set([...same, ...shuffle(pool)])].slice(0, 4); };
     const pickEx = (r, want) => { const E = exsOf(r); if (!E.length) return -1; const n = +want; return n >= 1 && n <= E.length ? n - 1 : Math.floor(Math.random() * E.length); };
     const quizItems = (s.quiz || []).filter(q => q.visible !== false);   // an item an editor hid stays out
@@ -110,33 +102,29 @@ function build(slides){
 
 // ---- which quiz: the start page, or one quiz with a small menu to change it ----
 const last = () => { try { return JSON.parse(localStorage.getItem('histo-quiz') || '{}'); } catch { return {}; } };
-Promise.all([loadHemeLectures().catch(() => []), loadHemeSlides(), Atlas.listBasics().catch(() => [])]).then(async ([HEME_LECTURES, all, basics]) => {
-  all = all.filter(s => s.status !== 'stub');
-  let slides = all; const lec = Q.get('lecture'), sid = Q.get('slide'), mid = Q.get('module'), sys = Q.get('system'), quick = Q.get('quick');
-  // a slide's picture: the cover of its walk-through, else the whole slide small
-  const cover = s => { const m = basics.find(m => /-basics$/.test(m.slug || '') && m.slug !== 'rbc-shapes-basics' && m.steps.some(st => st.slide_id === s.id)),
-      whole = s.image && /\.dzi$/.test(s.image.file || '') ? `../images/${encodeURI(s.image.file.replace(/\.dzi$/, ''))}_files/9/0_0.webp` : '';
-    return m ? { img: `../images/modules/${encodeURIComponent(m.slug)}/cover.jpg`, alt: whole } : { img: whole }; };
-  const L = last(), slideItems = all.map(s => { const n = build([s]).length, was = L[nameOf(s.title)];
-    return { n, href: `quiz.html?slide=${encodeURIComponent(s.id)}`, title: nameOf(s.title), sub: `${n} questions${was ? ` · last time ${was.right} of ${was.total}` : ''}`, on: s.id === sid, ...cover(s) }; }).filter(x => x.n);
-  const total = slideItems.reduce((t, x) => t + x.n, 0);
-  if (!lec && !sid && !mid && !sys && !quick) {
+const lec = Q.get('lecture'), sid = Q.get('slide'), mid = Q.get('module'), sys = Q.get('system'), quick = Q.get('quick');
+Promise.all([lec ? loadHemeLectures().catch(() => []) : [], AtlasCatalog.load()]).then(async ([HEME_LECTURES, { systems }]) => {
+  const all = systems.flatMap(s => s.slides), quizzes = s => s.slides.map(AtlasCatalog.item.quiz).filter(x => x.n), sum = s => quizzes(s).reduce((t, x) => t + x.n, 0);
+  let slides = all; const block = systems.find(s => s.id === sys);
+  const tile = (href, h, d) => `<a class="qz-big" href="${href}"><span><b>${E(h)}</b><span class="d">${E(d)}</span></span><span class="go">Start &rarr;</span></a>`;
+  if (!lec && !sid && !mid && !sys && !quick) {   // the start page, grouped by system like the Slides page
     document.title = 'Quizzes';
     quiz.innerHTML = `<h1 style="margin:0 0 4px">Quizzes</h1><p class="note qz-lead">Name the structure, or find it on a real slide. A miss gives you another try, and every answer comes with how to recognize it.</p>
-      <div class="qz-two"><a class="qz-big" href="quiz.html?quick=1"><span><b>Quick quiz</b><span class="d">Ten questions from every slide, mixed</span></span><span class="go">Start &rarr;</span></a>
-      <a class="qz-big" href="quiz.html?system=heme-onc"><span><b>All of Heme/Onc</b><span class="d">${total} questions, every slide</span></span><span class="go">Start &rarr;</span></a></div>
-      <h2 class="qz-h">One slide at a time</h2>${AtlasPicker.cards(slideItems)}`;
+      ${tile('quiz.html?quick=1', 'Quick quiz', 'Ten questions from every slide, mixed')}<div id="list" style="margin-top:22px"></div>`;
+    AtlasCatalog.browse(list, { systems, cols: ['Quiz', 'Questions', 'Your score', ''], items: quizzes, find: 'Find a quiz', none: 'No quizzes are published yet.',
+      top: s => `<div class="br-tile">${tile(`quiz.html?system=${encodeURIComponent(s.id)}`, `All of ${s.title}`, `${sum(s)} questions, every slide`)}</div>` });
     return;
   }
-  AtlasPicker.mount(pick, { label: 'Change quiz', groups: [{ title: 'Mixed', items: [{ href: 'quiz.html?quick=1', title: 'Quick quiz', sub: 'Ten questions, mixed', on: !!quick, ...cover(all[0] || {}) },
-    { href: 'quiz.html?system=heme-onc', title: 'All of Heme/Onc', sub: `${total} questions`, on: !!sys, ...cover(all[1] || all[0] || {}) }] }, { title: 'One slide', items: slideItems }] });
+  AtlasPicker.mount(pick, { label: 'Change quiz', groups: [{ title: 'Mixed', items: [{ href: 'quiz.html?quick=1', title: 'Quick quiz', sub: 'Ten questions, mixed', on: !!quick, ...(all[0] ? AtlasCatalog.pic(all[0]) : {}) }] },
+    ...systems.map(s => ({ title: s.title, items: [{ href: `quiz.html?system=${encodeURIComponent(s.id)}`, title: `All of ${s.title}`, sub: `${sum(s)} questions`, on: s.id === sys, ...AtlasCatalog.pic(s.slides[1] || s.slides[0] || {}) }, ...quizzes(s).map((x, i) => ({ ...x, on: x.href === `quiz.html?slide=${encodeURIComponent(sid)}` }))] }))] });
   if (mid) {   // a module's slides (?module=<id>, linked from module.html in database mode)
     const m = await Atlas.getModule(mid).catch(() => null), ids = new Set(m ? m.steps.map(st => st.slide_id) : []);
     slides = all.filter(s => ids.has(s.id)); title = m ? m.title : 'Module quiz';
   }
   else if (sid) { slides = all.filter(s => s.id === sid); title = slides[0] ? nameOf(slides[0].title) : sid; }
   else if (lec) { slides = all.filter(s => (s.lectures || []).includes(lec)); const l = HEME_LECTURES.find(l => l[1] === lec); title = l ? l[2] : 'Quiz'; }
-  else title = sys ? 'All of Heme/Onc' : 'Quick quiz';
+  else if (sys) { slides = block ? block.slides : []; title = block ? `All of ${block.title}` : 'Quiz'; }
+  else title = 'Quick quiz';
   items = build(slides);
   if (quick) items = shuffle(items).slice(0, 10); else if (!sid) items = shuffle(items);
   items.forEach(it => { it.s = AtlasAnswers.fresh(); });
@@ -181,48 +169,19 @@ function show(){
 }
 // the words beside a click question: the hint, try again (naming what was clicked), or the explanation
 function paintClick(it, state){
-  const S = it.s, missed = S.tries[S.tries.length - 1];
-  if (S.done) { answers.innerHTML = `<div class="an-say" style="margin-top:0">${S.gave ? '<span>It is outlined on the slide.</span>' : `<span class="an-good"><b>Correct${S.tries.length ? ', you got there' : ''}.</b></span>`}</div>`;
+  const S = it.s, more = it.inView > 1 ? ` ${it.inView} are marked in this view.` : '';
+  if (S.done) { answers.innerHTML = `<div class="an-say" style="margin-top:0">${S.gave ? `<span>${it.inView > 1 ? 'They are' : 'It is'} outlined on the slide.${more}</span>` : `<span class="an-good"><b>Correct${S.tries.length ? ', you got there' : ''}.</b>${more}</span>`}</div>`;
     answers.append(AtlasAnswers.explain(it.answer, whyHtml(it))); return; }
-  answers.innerHTML = missed == null ? '<p class="note">Click it on the slide. Scroll to zoom, drag to move.</p>'
-    : `<div class="an-say" style="margin-top:0"><span><b>Not quite.</b> ${missed === MISSED ? 'Nothing is labeled there.' : `That is the ${E(lc(missed))}.`} Try again.</span><button type="button" class="btn quiet sm" id="giveUp">Show answer</button></div>`;
-  if (missed != null) giveUp.onclick = () => { S.gave = S.done = true; it.hitEx = null; paintClick(it, state); state(); it.home && it.home(); redraw(); };
+  // Thirth, Dec 22, 2026: say what was clicked. A spot nobody has marked is not a wrong answer, so it does not cost the first try
+  answers.innerHTML = !S.at ? '<p class="note">Click it on the slide. Scroll to zoom, drag to move.</p>'
+    : `<div class="an-say" style="margin-top:0"><span>${S.at === MISSED ? '<b>Nothing is marked there</b>, so it does not count against you.' : `<b>Not quite.</b> That is marked as <b>${E(S.at)}</b>.`} Try again.</span><button type="button" class="btn quiet sm" id="giveUp">Show answer</button></div>`;
+  if (S.at) giveUp.onclick = () => { S.gave = S.done = true; it.hitEx = null; it.home(); it.inView = it.startCount(); paintClick(it, state); state(); redraw(); };
 }
 const MISSED = 'somewhere else';
-// is image point (fx, fy) (fractions) inside example ex? outlines even-odd (a ring's hole is outside), circles as ellipses,
-// lines and arrows within a few screen pixels
-function inEx(ex, fx, fy, W, H, k){
-  const [x, y, w, h] = ex.box, m = ex.marker || (ex.outline ? 'outline' : 'circle'), tol = 8 / k;   // 8 screen px, in image px
-  if (m === 'arrow') return Math.hypot((fx - (x + w / 2)) * W, (fy - (y + h / 2)) * H) <= Math.max(w * W, h * H, 24 / k);
-  if (m === 'line' && ex.outline) return ex.outline.some(P => P.some((p, i) => { if (!i) return false; const a = P[i - 1];
-    const ax = a[0] * W, ay = a[1] * H, bx = p[0] * W, by = p[1] * H, px = fx * W, py = fy * H, L = (bx - ax) ** 2 + (by - ay) ** 2 || 1;
-    const t = Math.max(0, Math.min(1, ((px - ax) * (bx - ax) + (py - ay) * (by - ay)) / L)); return Math.hypot(px - ax - t * (bx - ax), py - ay - t * (by - ay)) <= tol; }));
-  if (m === 'outline' && ex.outline && ex.outline.length) { let c = false;
-    ex.outline.forEach(P => { for (let a = 0, b = P.length - 1; a < P.length; b = a++) { const [xa, ya] = P[a], [xb, yb] = P[b];
-      if ((ya > fy) !== (yb > fy) && fx < (xb - xa) * (fy - ya) / (yb - ya) + xa) c = !c; } }); return c; }
-  if (m === 'rect') return fx >= x && fx <= x + w && fy >= y && fy <= y + h;
-  const dx = (fx - x - w / 2) / (w / 2), dy = (fy - y - h / 2) / (h / 2); return dx * dx + dy * dy <= 1;
-}
-// the outline drawn on the quiz slide: a white halo under the color, the same shapes as the slide viewer
-function shapeSVG(ex, P, color){
-  const [x, y, w, h] = ex.box, m = ex.marker || (ex.outline ? 'outline' : 'circle'), K = 'rgba(255,255,255,.9)';
-  const two = (el, sw) => `<${el} stroke="${K}" stroke-width="${sw + 3}" fill="none"/><${el} stroke="${color}" stroke-width="${sw}" fill="none"/>`;
-  if (m === 'arrow') { const t = P(x + w / 2, y + h / 2), a = (ex.angle == null ? 225 : ex.angle) * Math.PI / 180, L = 70, tx = t.x + Math.cos(a) * L, ty = t.y + Math.sin(a) * L,
-      hx = t.x + Math.cos(a) * 16, hy = t.y + Math.sin(a) * 16, px = -Math.sin(a) * 8, py = Math.cos(a) * 8;
-    return two(`line x1="${tx}" y1="${ty}" x2="${hx}" y2="${hy}" stroke-linecap="round"`, 3.5) + `<polygon points="${t.x},${t.y} ${hx + px},${hy + py} ${hx - px},${hy - py}" fill="${color}" stroke="${K}" stroke-width="1.5"/>`; }
-  if ((m === 'outline' || m === 'line') && ex.outline && ex.outline.length) {
-    const d = ex.outline.map(Q => 'M' + Q.map(([a, b]) => { const p = P(a, b); return p.x.toFixed(1) + ' ' + p.y.toFixed(1); }).join('L') + (m === 'line' ? '' : 'Z')).join(' ');
-    return two(`path d="${d}" fill-rule="evenodd" stroke-linejoin="round"`, 3); }
-  const a = P(x, y), b = P(x + w, y + h);
-  if (m === 'rect') return two(`rect x="${a.x}" y="${a.y}" width="${b.x - a.x}" height="${b.y - a.y}"`, 3);
-  return two(`ellipse cx="${(a.x + b.x) / 2}" cy="${(a.y + b.y) / 2}" rx="${Math.max((b.x - a.x) / 2, 6)}" ry="${Math.max((b.y - a.y) / 2, 6)}"`, 3);
-}
 // ---- where a question starts ----
 // The view always has the same shape as the stage and stays inside the picture (inside one field, on slides put together from
 // several fields), so no blank edge shows. Small structures share one zoom, so a Barr body opens like the cells around it.
 // On a click question the structure lands off center, in the view that holds the most other labeled structures.
-const layouts = {};
-const fieldsOf = file => layouts[file] || (layouts[file] = fetch(`../images/${file.replace(/\.dzi$/, '')}.layout.json`).then(r => r.ok ? r.json() : null).then(d => (d && d.fields) || []).catch(() => []));
 // some scans have solid black or white blocks where nothing was scanned: read them off the small copy of the slide
 const blanks = {};
 const blankOf = file => blanks[file] || (blanks[file] = new Promise(done => {
@@ -261,38 +220,36 @@ function startView(it, ex, fields, W, H, A, blank = () => 0){   // A: stage widt
 function mountImage(it, state){
   const s = it.slide, S = it.s, ex = it.ex || exsOf(it.region)[0], click = it.mode === 'click', me = k;
   osd = OpenSeadragon({ element: document.getElementById('osd'), tileSources: `../images/${s.image.file}`, showNavigationControl: false,
-    maxZoomPixelRatio: 2.2, minZoomImageRatio: 1, visibilityRatio: 1, constrainDuringPan: true, gestureSettingsMouse: { clickToZoom: false, dblClickToZoom: false } });
+    ...AtlasMarks.CLICK, maxZoomPixelRatio: 2.2, minZoomImageRatio: 1, visibilityRatio: 1, constrainDuringPan: true, gestureSettingsMouse: { clickToZoom: false, dblClickToZoom: false } });
   const v = osd;
   v.addHandler('open', async () => {
-    const sz = v.world.getItemAt(0).getContentSize(), W = sz.x, H = sz.y, [fields, blank] = it.start ? [[]] : await Promise.all([fieldsOf(s.image.file), blankOf(s.image.file)]);
+    const sz = v.world.getItemAt(0).getContentSize(), W = sz.x, H = sz.y, [fields, blank] = it.start ? [[]] : await Promise.all([AtlasMarks.fields(s.image.file), blankOf(s.image.file)]);
     if (osd !== v || k !== me) return;
     if (!it.start) { const c = v.viewport.getContainerSize(); it.start = startView(it, ex, fields, W, H, c.x / c.y, blank); }
     const home = now => v.viewport.fitBounds(v.viewport.imageToViewportRectangle(...it.start), now === true);
     it.home = () => home(); home(true);
+    // how many right answers the starting view holds, for Show answer (which goes back to that view)
+    it.startCount = () => AtlasMarks.seen(AtlasMarks.all(s, it.region), (a, b) => ({ x: a * W - it.start[0], y: b * H - it.start[1] }), { x: it.start[2], y: it.start[3] });
     const P = (a, b) => v.viewport.imageToViewerElementCoordinates(new OpenSeadragon.Point(a * W, b * H));
+    // every right answer in view is outlined once the question is over; before that, only what was clicked by mistake
+    const right = AtlasMarks.all(s, it.region), size = () => v.viewport.getContainerSize();
     redraw = () => { const mk = document.getElementById('mk'); if (!mk) return;
       let h = '';
-      if (!click || S.done) { const on = click && it.hitEx ? it.hitEx : ex, col = !click ? '#0fb2d0' : S.gave ? '#e8711a' : '#2e9e4f', [x, y, w, h2] = on.box, a = P(x, y), b = P(x + w, y + h2);
-        if (Math.max(b.x - a.x, b.y - a.y) < 30) h += ['#fff" stroke-width="6', col + '" stroke-width="3'].map(c => `<circle cx="${(a.x + b.x) / 2}" cy="${(a.y + b.y) / 2}" r="22" fill="none" stroke="${c}"/>`).join('');   // too small to outline: ring it
-        else h += shapeSVG(on, P, col); }
-      if (click && it.at && !S.done) { const c = P(it.at[0], it.at[1]);
-        h += `<circle cx="${c.x}" cy="${c.y}" r="7" fill="#a23b2a" stroke="#fff" stroke-width="2.5"/>`; }
+      if (!click) h = AtlasMarks.svg([ex], P, size(), '#0fb2d0', ex);
+      else if (S.done) { const main = it.hitEx || right.find(e => e.box.join() === ex.box.join()), col = S.gave ? '#e8711a' : '#2e9e4f'; h = AtlasMarks.svg(right, P, size(), col, main); }
+      else if (it.at) { const c = P(it.at[0], it.at[1]);
+        if (it.wrongEx) h = AtlasMarks.svg([it.wrongEx], P, size(), '#a23b2a');
+        h += `<circle cx="${c.x}" cy="${c.y}" r="6" fill="#a23b2a" stroke="#fff" stroke-width="2.5"/>`; }
       mk.innerHTML = h; };
     ['animation', 'update-viewport', 'resize'].forEach(e => v.addHandler(e, () => redraw())); redraw();
     recenter.onclick = () => home();
     if (click) v.addHandler('canvas-click', e => {
       if (!e.quick || S.done) return; e.preventDefaultAction = true;
       const q = v.viewport.viewerElementToImageCoordinates(e.position), fx = q.x / W, fy = q.y / H, zk = v.viewport.viewportToImageZoom(v.viewport.getZoom(true));
-      // any example of the structure counts, and any tagged cell of it (Thirth, Dec 17, 2026: count any in view);
-      // something drawn smaller than about 28 px on screen forgives a near miss
-      const near = e2 => { const [x, y, w, h] = e2.box; return Math.max(w * W, h * H) * zk < 28 && Math.hypot((fx - x - w / 2) * W, (fy - y - h / 2) * H) * zk <= 14; };
-      const mine = [ex, ...exsOf(it.region), ...(it.region.instances || []).map(e => Array.isArray(e) ? { box: e } : e).filter(e => e && e.box)];
-      const hit = mine.find(e2 => inEx(e2, fx, fy, W, H, zk) || near(e2));
-      it.at = [fx, fy];
-      if (hit) { it.hitEx = hit; S.done = true; }
-      else {   // name the smallest labeled thing under the click: a cell, not the tissue around it
-        const under = s.regions.filter(r => r.id !== it.region.id).flatMap(r => [...exsOf(r), ...(r.instances || []).map(e => Array.isArray(e) ? { box: e } : e)].filter(e2 => e2 && e2.box && inEx(e2, fx, fy, W, H, zk)).map(e2 => [e2.box[2] * e2.box[3], r.label]));
-        S.tries.push(under.length ? under.sort((a, b) => a[0] - b[0])[0][1] : MISSED); }
+      const at = { W, H, zoom: zk }, { hit, under: u } = AtlasMarks.answer(s, it.region, fx, fy, at); it.at = [fx, fy]; it.wrongEx = null;
+      if (hit) { it.hitEx = hit; S.done = true; it.inView = AtlasMarks.seen(right, P, size()); }
+      else { S.at = u ? u.r.label || u.r.id : MISSED;
+        if (u) { it.wrongEx = u.ex; S.tries.push(S.at); } }
       paintClick(it, state); state(); redraw(); });
   });
 }
@@ -302,7 +259,7 @@ function end(){
   try { const h = last(); h[title] = { right, total: items.length, at: Date.now() }; localStorage.setItem('histo-quiz', JSON.stringify(h)); } catch {}
   quiz.innerHTML = `<div class="end"><p class="note" style="margin:0">${E(title)}</p><div class="score">${right} of ${items.length}</div><p>right on the first try</p>
     <div class="end-acts"><button class="btn primary" onclick="location.reload()">Go again</button><a class="btn" href="quiz.html">Pick another quiz</a></div>
-    ${miss.length ? `<h2 class="qz-h">Worth another look</h2><ul class="miss">${miss.map(it => `<li><div><b>${E(it.answer)}</b><div class="note">${E(nameOf(it.slide.title))}${it.s.tries.length ? ` · you first ${it.mode === 'click' ? 'clicked' : 'picked'} ${E(it.s.tries[0] === MISSED ? 'an unlabeled spot' : lc(it.s.tries[0]))}` : ''}</div></div><a href="${seeIt(it)}">See it on the slide</a></li>`).join('')}</ul>` : ''}</div>`;
+    ${miss.length ? `<h2 class="qz-h">Worth another look</h2><ul class="miss">${miss.map(it => `<li><div><b>${E(it.answer)}</b><div class="note">${E(nameOf(it.slide.title))}${it.s.tries.length ? ` · you first ${it.mode === 'click' ? 'clicked' : 'picked'} ${E(lc(it.s.tries[0]))}` : ''}</div></div><a href="${seeIt(it)}">See it on the slide</a></li>`).join('')}</ul>` : ''}</div>`;
 }
 </script>
 </body>

@@ -164,7 +164,7 @@ window.ModuleRender = (() => {
       }
       const last = step === steps.length - 1;
       const back = step ? '<button class="btn" id="prev">&larr; Back</button>' : '<span></span>';
-      const next = !last ? '<button class="btn" id="nxt">Next &rarr;</button>' : isBasics() ? '<a class="btn" id="finish" href="basics.html">Done: back to Basics</a>' : '<span></span>';
+      const next = !last ? '<button class="btn" id="nxt">Next &rarr;</button>' : isBasics() ? `<a class="btn" id="finish" href="${E(o.back || 'basics.html')}">Done</a>` : '<span></span>';
       root.innerHTML = `<div class="layout${slim ? ' slim' : ''}">${nav}<div class="mb${isGuided(st) ? ' mb-slide' : ''}"><div class="mb-body">${isGuided(st) ? guidedLayout(st) : body}</div>
     <div class="navrow">${back}<span class="gs-where">${st.kind === 'guided' ? E(shortTitle(st.s.title)) : ''}</span>${next}</div></div></div>`;
       root.querySelectorAll('.steps .st').forEach(b => b.onclick = () => go(+b.dataset.i));

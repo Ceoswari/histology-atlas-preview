@@ -1,7 +1,8 @@
 // Parts shared by the quiz page and the modules (Thirth, Dec 22, 2026):
 //   AtlasPicker.mount(el, { label, groups: [{ title, items: [{ href, title, sub, img, alt, on }] }] })
 //     one quiet button that opens a panel of pictures and names, instead of a wall of boxes
-//   AtlasPicker.cards(items)  the same items as a grid of cards (the quiz start page)
+//   AtlasPicker.cards(items), .rows(items), .table(items, columns)  the same items as a grid of picture cards or as compact rows (the start pages);
+//     edit: a data-edit attribute for the staff pencil
 //   AtlasAnswers.choices(el, { choices, answer, why, notes, state, onChange })
 //     pick until right: a wrong pick says try again and never gives the answer away; the explanation opens under the right
 //     answer and folds away. state = { tries: [], done, gave } lives with the caller, so going back redraws the same thing.
@@ -16,8 +17,12 @@
   const pic = x => `<span class="pk-img">${x.img ? `<img src="${E(x.img)}" alt="" loading="lazy"${x.alt ? ` data-alt="${E(x.alt)}"` : ''}>` : ''}</span>`;
   document.addEventListener('error', e => { const i = e.target; if (!i.matches || !i.matches('.pk-img img')) return;
     const next = i.dataset.alt; i.dataset.alt = ''; if (next) i.src = next; else i.remove(); }, true);
-  const link = (x, cls) => `<a class="${cls}${x.on ? ' on' : ''}" href="${E(x.href)}"${x.on ? ' aria-current="page"' : ''}>${pic(x)}<span class="pk-t"><b>${E(x.title)}</b>${x.sub ? `<span>${E(x.sub)}</span>` : ''}</span></a>`;
+  const link = (x, cls) => `<a class="${cls}${x.on ? ' on' : ''}" href="${E(x.href)}"${x.edit || ''}${x.on ? ' aria-current="page"' : ''}>${pic(x)}<span class="pk-t"><b>${E(x.title)}</b>${x.sub ? `<span>${E(x.sub)}</span>` : ''}${x.text ? `<span class="pk-d">${E(x.text)}</span>` : ''}</span></a>`;
   const cards = items => `<div class="pk-cards">${items.map(x => link(x, 'pk-card')).join('')}</div>`;
+  const rows = items => `<div class="pk-list">${items.map(x => link(x, 'pk-i')).join('')}</div>`;
+  // a list with one line per entry: picture and name, a column per cell, small links at the end
+  const table = (items, cols) => `<div class="pk-table" role="table" style="--n:${cols.length - 2}"><div class="pk-tr pk-th" role="row">${cols.map(c => `<span role="columnheader">${E(c)}</span>`).join('')}</div>${items.map(x =>
+    `<div class="pk-tr" role="row"><span role="cell"><a class="pk-main" href="${E(x.href)}">${pic(x)}<b>${E(x.title)}</b></a></span>${x.cells.map(c => `<span role="cell" class="pk-td">${E(c)}</span>`).join('')}<span role="cell" class="pk-links"${x.edit || ''}>${(x.links || []).map(([h, t]) => `<a href="${E(h)}">${E(t)}</a>`).join('')}</span></div>`).join('')}</div>`;
   function mount(el, o){
     const groups = o.groups.filter(g => g.items.length);
     if (groups.reduce((n, g) => n + g.items.length, 0) < 2) { el.innerHTML = ''; return; }
@@ -30,7 +35,7 @@
     document.addEventListener('click', e => { if (!el.contains(e.target)) set(false); });
     el.addEventListener('keydown', e => { if (e.key === 'Escape' && !p.hidden) { set(false); b.focus(); } });
   }
-  window.AtlasPicker = { mount, cards };
+  window.AtlasPicker = { mount, cards, rows, table };
 
   // ---- answers ----
   let uid = 0;

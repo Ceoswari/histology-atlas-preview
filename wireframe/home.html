@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Home (wireframe)</title>
 <link rel="stylesheet" href="shell.css">
-<script src="site-nav.js"></script>
+<script src="site-nav.js?v=220"></script>
 <script src="atlas-config.js"></script><script src="atlas-data.js"></script>
 <style>
-  /* Caleb, Dec 21, 2026: home is large doors (systems, basics, modules, quizzes), each with a short blurb. The body map
+  /* Caleb, Dec 21, 2026: home is large doors (systems, quizzes, slides), each with a short blurb. The body map
      comes back as a door when it is ready for students (#181).
      Nothing on home opens a particular system, and nothing names a school's lectures or calendar. */
   .intro h1{margin:0 0 6px;font-size:28px}
-  .doors{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:16px;margin-top:18px}
+  .doors{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px;margin-top:18px}
   .door{display:flex;flex-direction:column;gap:8px;min-height:190px;border:2px solid #222;background:#fff;padding:20px;color:#222;text-decoration:none}
   .door .k{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#555}
   .door h2{margin:0;font-size:24px}
@@ -39,18 +39,15 @@
     <p>Real slides you can zoom, every structure outlined and explained, with walk-throughs, modules and quizzes to practice on. Pick where to start.</p>
   </section>
   <div class="doors">
-    <a class="door" data-sec="slides" href="systems.html"><span class="k">Systems</span><h2>Slides by system</h2>
-      <p>Every slide grouped by organ system. Zoom in, point at a structure to see its name, click it for what it is and what it does.</p>
+    <a class="door" id="sysDoor" data-sec="home" href="system.html?system=heme-onc"><span class="k">Systems</span><h2>One organ system at a time</h2>
+      <p>Guided lessons, quizzes and slides for one system, all on one page.</p>
       <span class="meta"><span id="nSys"></span><span class="go">Open &rarr;</span></span></a>
-    <a class="door" data-sec="content" href="basics.html"><span class="k">Basics</span><h2>Learn to read a slide</h2>
-      <p>Short guided walk-throughs: how to look at a slide, what each cell and tissue looks like, and where to find it on a real slide.</p>
-      <span class="meta"><span id="nBas"></span><span class="go">Open &rarr;</span></span></a>
-    <a class="door" data-sec="modules" href="modules.html"><span class="k">Modules</span><h2>Topic modules</h2>
-      <p>Longer lessons built around one topic, walking several slides side by side with checks along the way.</p>
-      <span class="meta"><span id="nMod"></span><span class="go">Open &rarr;</span></span></a>
     <a class="door" data-sec="quizzes" href="quiz.html"><span class="k">Quizzes</span><h2>Test yourself</h2>
       <p>Name the structure on a real slide. Practice one slide, one system, or everything you have studied.</p>
       <span class="meta"><span></span><span class="go">Open &rarr;</span></span></a>
+    <a class="door" data-sec="slides" href="slides.html"><span class="k">Slides</span><h2>Every slide in the atlas</h2>
+      <p>Browse them all. Zoom in, point at a structure to see its name, click it for what it is and what it does.</p>
+      <span class="meta"><span id="nSli"></span><span class="go">Open &rarr;</span></span></a>
   </div>
 </main>
 <script>
@@ -58,11 +55,10 @@
   const SUPA = Atlas.backend === 'supabase', n = (k, one, many) => k ? `${k} ${k === 1 ? one : many}` : '';
   Atlas.listSystems().then(async systems => {
     const live = systems.filter(s => s.visible !== false && s.live);
-    nSys.textContent = live.length ? n(live.length, 'system', 'systems') + ' with slides' : 'Slides on the way';
-    const mods = (await Promise.all(live.map(s => Atlas.listModules(s.id).catch(() => [])))).flat().filter(m => m.visible !== false && (!SUPA || m.steps.length));
-    nMod.textContent = mods.length ? n(mods.length, 'module', 'modules') : 'First topics on the way';
+    if (live.length) sysDoor.href = live.length === 1 ? `system.html?system=${encodeURIComponent(live[0].id)}` : 'systems.html';   // one system: straight to it
+    nSys.textContent = live.map(s => s.title).slice(0, 4).join(', ') || 'Slides on the way';
+    nSli.textContent = n((await Promise.all(live.map(s => Atlas.listSlides(s.id).catch(() => [])))).flat().length, 'slide', 'slides');
   }).catch(() => {});
-  Atlas.listBasics().then(b => { b = b.filter(m => m.visible !== false); nBas.textContent = b.length ? n(b.length, 'walk-through', 'walk-throughs') : ''; }).catch(() => {});
 </script>
 </body>
 </html>

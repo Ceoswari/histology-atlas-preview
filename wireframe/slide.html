@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Slide viewer (wireframe)</title>
 <link rel="stylesheet" href="shell.css">
-<script src="site-nav.js"></script>
+<script src="site-nav.js?v=220"></script>
 <script src="atlas-config.js"></script><script src="atlas-data.js"></script><script src="slide-db.js"></script><script src="slide-check.js?v=177"></script>
 <script src="slide-nested.js"></script><script src="slide-arrange.js"></script>
 <script src="slide-photo.js"></script><link rel="stylesheet" href="slide-photo.css">
 <script src="slide-style.js"></script><script src="outline-fix.js?v=169"></script><script src="paint-tool.js?v=179"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/openseadragon/4.1.0/openseadragon.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/openseadragon/4.1.0/openseadragon.min.js"></script><script src="marks.js?v=220"></script>
 <script>OpenSeadragon.setImageFormatsSupported({ webp: true });</script>
 <!-- Faculty edit mode draws with Annotorious for OpenSeadragon 3.10.0 + plugin-tools 1.6.0 (BSD-3; #58 local trial). &engine=classic keeps the home-made editor. -->
 <script>window.annoReady = Promise.resolve(false); (q => { if (q.get('mode') !== 'edit' || q.get('engine') === 'classic') return;
@@ -449,7 +449,7 @@
   <section class="stage">
     <button id="chromeTab" title="Show the top bars"><i data-lucide="chevrons-down"></i></button>
     <div class="slidehead">
-      <span class="crumbs"><a href="home.html">Home</a> / <a href="systems.html">Systems</a> / <a href="system.html?system=heme-onc">Heme/Onc</a> / <b id="crumbTitle"></b></span>
+      <span class="crumbs"><a href="home.html">Home</a> / <a href="slides.html">Slides</a> / <a href="system.html?system=heme-onc">Heme/Onc</a> / <b id="crumbTitle"></b></span>
       <a class="btn" id="prevSlide" href="#" hidden>&larr; Prev slide</a><a class="btn" id="nextSlide" href="#" hidden>Next slide &rarr;</a>
       <button class="btn" id="modeBtn" title="Draw outlines, label and arrange structures on this slide">Edit outlines and labels</button>
       <button class="btn" id="qOpen" title="Open questions about this page"><i data-lucide="circle-help"></i></button>
@@ -645,7 +645,7 @@ function init(d){
   $('credit').textContent = `${img.license}. ${img.source.split(',').slice(0,2).join(',')}`;
   osd = OpenSeadragon({ element: $('osd'), tileSources: `../images/${img.file}`, prefixUrl: 'https://cdnjs.cloudflare.com/ajax/libs/openseadragon/4.1.0/images/',
     showNavigationControl: false, showNavigator: true, navigatorPosition: 'BOTTOM_RIGHT', navigatorSizeRatio: 0.16,
-    maxZoomPixelRatio: 2.2, visibilityRatio: 0.5, crossOriginPolicy: 'Anonymous', gestureSettingsMouse: { clickToZoom: false } });
+    maxZoomPixelRatio: 2.2, visibilityRatio: 0.5, crossOriginPolicy: 'Anonymous', clickTimeThreshold: 1000, gestureSettingsMouse: { clickToZoom: false } });
   osd.addHandler('canvas-click', retraceClick); osd.addHandler('pan', closeRchip); osd.addHandler('zoom', closeRchip);
   $('osd').addEventListener('pointermove', hoverMove); $('osd').addEventListener('pointerleave', () => { hoverOff(); $('osd').style.cursor = ''; });   // Caleb, Dec 17, 2026: click any outline to retrace it
   // overlay layer sits above the canvas
@@ -709,7 +709,7 @@ function fitCapped(x, y, w, h, pad){
   const minW = 1 / cap, minH = minW / ar;
   const s = Math.max(1, Math.min(minW / r.width, minH / r.height));
   if (s > 1) { const cx = r.x + r.width/2, cy = r.y + r.height/2; r = new OpenSeadragon.Rect(cx - r.width*s/2, cy - r.height*s/2, r.width*s, r.height*s); }
-  osd.viewport.fitBounds(r); }
+  osd.viewport.fitBounds(AtlasMarks.fit(osd, r)); }   // never past the slide's edge or wider than the whole slide
 function zoomToMag(mag){ const iz = mag * mpp / 10; osd.viewport.zoomTo(osd.viewport.imageToViewportZoom(iz)); }
 function pick(i, j = 0, label = true){
   pin = null;

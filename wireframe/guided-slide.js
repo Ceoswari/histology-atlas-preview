@@ -117,7 +117,7 @@ window.GuidedSlide = (() => {
     }
     // open a slide at a view: the same slide glides there, another slide fades out, opens at the view, fades in
     function show(s, v){
-      slide = s || null; view = Array.isArray(v) && v.length === 4 ? v.map(Number) : null; picked.clear(); auto.clear(); drawerList();
+      slide = s || null; view = Array.isArray(v) && v.length === 4 ? v.map(Number) : null; picked.clear(); auto.clear(); tips.clear(); drawerList();
       const file = s && s.image && s.image.file;
       q('.gs-ph').hidden = !!file; q('.gs-osd').hidden = !file; q('.gs-home').hidden = !file; q('.gs-structs').hidden = !file || !regions(s).some(r => exs(r).length);
       if (!file) { q('.gs-ph').textContent = s ? `${s.stain || ''} image of ${s.title} (placeholder)` : 'Pick a slide for this section.'; openFile = null; svg.innerHTML = ''; return (opening = Promise.resolve()); }
@@ -141,7 +141,7 @@ window.GuidedSlide = (() => {
     }
     // terms: [{ key, term, slide, view?, label? }]; a term for another slide (the review) swaps to it when used
     function setTerms(list){
-      terms = new Map(); pinned.clear(); hover = null; revealed.clear(); chosen = null; auto.clear();
+      terms = new Map(); pinned.clear(); hover = null; revealed.clear(); chosen = null; auto.clear(); tips.clear();
       (list || []).forEach(x => terms.set(x.key, resolve(x.slide, x.term, x.key, { view: x.view, label: x.label, group: x.group })));
       draw(); paintText();
     }
@@ -152,31 +152,55 @@ window.GuidedSlide = (() => {
       if (t.point) return [t.point[0], t.point[1], 0, 0];
       const [x, y, w, h] = t.ex.box; return [x + w / 2, y + h / 2, 0, 0];
     }
-    // glide so the term is on screen (keeps the zoom when it fits, zooms out when it does not, zooms in on a tiny cell)
+    // Thirth, Dec 22, 2026: hovering a term never zooms out past the view its section starts on, and the view never leaves the
+    // slide. A structure as big as the slide (a capsule, a medulla) used to be framed at three times its size.
+    const aspect = r => { const cs = osd.viewport.getContainerSize(), ar = cs.x / cs.y, w = Math.max(r.width, r.height * ar), c = r.getCenter();
+      return new OpenSeadragon.Rect(c.x - w / 2, c.y - w / ar / 2, w, w / ar); };
+    const homeRect = () => AtlasMarks.fit(osd, aspect(view ? vpRect(view) : osd.viewport.getHomeBounds()));
+    // the points a shape is drawn through, and the one nearest the middle of a view (null when none is inside it)
+    const edge = ex => ex.outline && ex.outline.length ? ex.outline.flat() : [0, 1, 2, 3, 4, 5, 6, 7].map(n => { const [x, y, w, h] = ex.box, a = n * Math.PI / 4;
+      return [x + w / 2 + Math.cos(a) * w / 2, y + h / 2 + Math.sin(a) * h / 2]; });
+    function edgeIn(ex, v, inset = 0.05){
+      const c = v.getCenter(), dx = v.width * inset, dy = v.height * inset; let best = null;
+      edge(ex).forEach(([fx, fy]) => { const p = osd.viewport.imageToViewportCoordinates(fx * W, fy * H), d = Math.hypot(p.x - c.x, p.y - c.y);
+        if (p.x > v.x + dx && p.x < v.x + v.width - dx && p.y > v.y + dy && p.y < v.y + v.height - dy && (!best || d < best.d)) best = { d, at: [fx, fy], p }; });
+      return best;
+    }
+    const spread = (ex, v) => { const b = vpRect(ex.box); return b.width > v.width * 0.6 || b.height > v.height * 0.6; };   // most of the view or more
+    // glide so the term is on screen: stays put when it already is, keeps the zoom when it fits, zooms in on a tiny cell
     function glide(t){
       if (!ready() || !t || !t.ok || t.slide !== slide) return;
-      const vp = osd.viewport, vb = vp.getBounds(true), cs = vp.getContainerSize(), px = vb.width / cs.x;
+      const vp = osd.viewport, vb = vp.getBounds(true), cs = vp.getContainerSize(), px = vb.width / cs.x, ar = cs.x / cs.y;
       const r = vpRect(bounds(t)), arrow = t.show !== 'outline', pad = (arrow ? LEN + 24 : 28) * px;
-      const big = t.ex ? vpRect(t.ex.box) : r;
+      const big = t.ex ? vpRect(t.ex.box) : r, home = homeRect(), most = Math.max(vb.width, home.width);
+      const holds = (v, b, m) => b.x >= v.x + m && b.y >= v.y + m && b.x + b.width <= v.x + v.width - m && b.y + b.height <= v.y + v.height - m;
+      const at = (c, w) => AtlasMarks.fit(osd, new OpenSeadragon.Rect(c.x - w / 2, c.y - w / ar / 2, w, w / ar));
       let dest = null;
-      if (big.width / px < 12 && big.height / px < 12) {   // a cell that is a dot at this zoom: bring it up to about 60 px
+      if (t.ex && spread(t.ex, vb)) {   // large on this screen: enough of its edge showing is enough
+        if (holds(vb, big, 0) || edgeIn(t.ex, vb)) return point(t, vb);
+        if (holds(home, big, 0) || edgeIn(t.ex, home)) dest = home;
+        else { const c = vb.getCenter(), n = edge(t.ex).map(([fx, fy]) => vp.imageToViewportCoordinates(fx * W, fy * H)).reduce((a, p) => (!a || p.distanceTo(c) < a.distanceTo(c) ? p : a), null); dest = at(n, vb.width); }
+      } else if (big.width / px < 12 && big.height / px < 12) {   // a cell that is a dot at this zoom: bring it up to about 60 px
         // about 90 px, but never past 2.5 times the scan (Caleb, Dec 21, 2026: a Barr body zoomed in far too close)
-        const s = Math.max(Math.max(big.width, big.height, 1e-6) * cs.x / 90, cs.x / (2.5 * W)), c = big.getCenter();
-        dest = new OpenSeadragon.Rect(c.x - s / 2, c.y - s * cs.y / cs.x / 2, s, s * cs.y / cs.x);
+        dest = at(big.getCenter(), Math.min(most, Math.max(Math.max(big.width, big.height, 1e-6) * cs.x / 90, cs.x / (2.5 * W))));
       } else {
         // Caleb, Dec 21, 2026: zoom out one more step, so a cell sits in its surroundings instead of filling the screen
-        const g = Math.max(0, Math.max(big.width * 3, big.height * 3 * cs.x / cs.y) - (big.width + 2 * pad)) / 2;
-        const R = new OpenSeadragon.Rect(r.x - pad - g, r.y - pad - g * cs.y / cs.x, r.width + 2 * (pad + g), r.height + 2 * (pad + g * cs.y / cs.x));
-        const minW = cs.x / (2.5 * W);   // never past 2.5 times the scan
-        if (R.width < minW) { const c = R.getCenter(), h = minW * cs.y / cs.x; R.x = c.x - minW / 2; R.y = c.y - h / 2; R.width = minW; R.height = h; }
-        if (R.x >= vb.x && R.y >= vb.y && R.x + R.width <= vb.x + vb.width && R.y + R.height <= vb.y + vb.height) return;
-        dest = R.width <= vb.width && R.height <= vb.height ? new OpenSeadragon.Rect(R.getCenter().x - vb.width / 2, R.getCenter().y - vb.height / 2, vb.width, vb.height)
-          : new OpenSeadragon.Rect(R.x - R.width * 0.1, R.y - R.height * 0.1, R.width * 1.2, R.height * 1.2);
+        const need = Math.max(r.width + 2 * pad, (r.height + 2 * pad) * ar), want = Math.max(need, big.width * 3, big.height * 3 * ar, cs.x / (2.5 * W));
+        const w = Math.min(want, most), R = at(big.getCenter(), w);
+        if (holds(vb, R, -1e-6 - vb.width * 0.001) || (w >= vb.width * 0.99 && holds(vb, big, Math.min(pad, vb.width * 0.02)))) return point(t, vb);
+        dest = w <= vb.width ? at(big.getCenter(), vb.width) : at(big.getCenter(), Math.min(w * 1.2, most));
       }
-      // the arrow's automatic direction is worked out for where the view will land, so it does not swing while gliding
-      if (t.angle == null && arrow) { const tip = vpRect(bounds(t)).getCenter(), mid = dest.getCenter(), k = cs.x / dest.width;
-        auto.set(t.key, autoAngle({ x: tip.x * k, y: tip.y * k }, { x: mid.x * k, y: mid.y * k })); }
+      point(t, dest);
       el.classList.add('gs-gliding'); vp.fitBounds(dest);
+    }
+    // where a term's arrow touches and which way it leans, worked out for the view it will be seen in, so it does not swing while gliding
+    const tips = new Map();
+    function point(t, v){
+      if (t.show === 'outline') return;
+      if (t.ex && !t.point && spread(t.ex, v)) { const e = edgeIn(t.ex, v, 0.12) || edgeIn(t.ex, v); if (e) tips.set(t.key, e.at); } else tips.delete(t.key);
+      if (t.angle == null) { const a = tips.get(t.key), tip = a ? osd.viewport.imageToViewportCoordinates(a[0] * W, a[1] * H) : vpRect(bounds(t)).getCenter(), mid = v.getCenter(), k = osd.viewport.getContainerSize().x / v.width;
+        auto.set(t.key, autoAngle({ x: tip.x * k, y: tip.y * k }, { x: mid.x * k, y: mid.y * k })); }
+      draw();
     }
     // use a term: another slide (review) swaps first; then draw and glide
     function use(t, now){
@@ -198,11 +222,11 @@ window.GuidedSlide = (() => {
       const outline = !!t.ex && t.show !== 'arrow', arrow = t.show !== 'outline' || !t.ex;
       let g = outline ? spotSVG(P, t.ex, t.color, t.style) : '', tail = null;
       if (arrow) {
-        let tip, a = t.angle;
-        if (t.point) tip = P(t.point[0], t.point[1]); else { const [x, y, w, h] = t.ex.box; tip = P(x + w / 2, y + h / 2); }
+        let tip, a = t.angle; const onEdge = tips.get(t.key);   // a structure larger than the view: the arrow touches its edge
+        if (onEdge) tip = P(onEdge[0], onEdge[1]); else if (t.point) tip = P(t.point[0], t.point[1]); else { const [x, y, w, h] = t.ex.box; tip = P(x + w / 2, y + h / 2); }
         if (a == null) { if (!auto.has(t.key)) { const cs = osd.viewport.getContainerSize(); auto.set(t.key, autoAngle(tip, { x: cs.x / 2, y: cs.y / 2 })); } a = auto.get(t.key); }
         const r = a * Math.PI / 180;
-        if (!t.point && outline) { const [x, y, w, h] = t.ex.box, p = P(x, y), q2 = P(x + w, y + h);   // both: the head sits on the outline's edge
+        if (!t.point && !onEdge && outline) { const [x, y, w, h] = t.ex.box, p = P(x, y), q2 = P(x + w, y + h);   // both: the head sits on the outline's edge
           tip = { x: tip.x + Math.cos(r) * Math.max((q2.x - p.x) / 2, 6), y: tip.y + Math.sin(r) * Math.max((q2.y - p.y) / 2, 6) }; }
         g += arrowSVG(tip, a, t.color); tail = { x: tip.x + Math.cos(r) * LEN, y: tip.y + Math.sin(r) * LEN, r };
       }

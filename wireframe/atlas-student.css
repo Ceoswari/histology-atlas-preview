@@ -9,10 +9,10 @@ html.ui .topbar .brand{display:flex;align-items:baseline;gap:8px;margin-right:18
 html.ui .topbar .brand b{font:600 20px/1 var(--serif);margin:0}
 html.ui .topbar .brand span{font:600 11px var(--sans);letter-spacing:.08em;color:var(--ink-muted)}
 html.ui .topbar .links{display:flex;gap:2px}
-html.ui .topbar .links a,html.ui .topbar a.quiet{display:inline-flex;align-items:center;height:36px;padding:0 12px;border-radius:var(--r);
+html.ui .topbar .links > a,html.ui .sysmenu > button,html.ui .topbar a.quiet{display:inline-flex;align-items:center;height:36px;padding:0 12px;border-radius:var(--r);
   color:var(--ink);text-decoration:none;font:500 14.5px var(--sans)}
-html.ui .topbar .links a:hover,html.ui .topbar a.quiet:hover{background:var(--paper-sunk);color:var(--ink)}
-html.ui .topbar .links a[aria-current]{box-shadow:inset 0 -2px 0 var(--accent);border-radius:0;font-weight:600}
+html.ui .topbar .links > a:hover,html.ui .sysmenu > button:hover,html.ui .sysmenu > button[aria-expanded=true],html.ui .topbar a.quiet:hover{background:var(--paper-sunk);color:var(--ink)}
+html.ui .topbar .links > a[aria-current],html.ui .sysmenu > button[aria-current]{box-shadow:inset 0 -2px 0 var(--accent);border-radius:0;font-weight:600}
 html.ui .topbar a.quiet{color:var(--ink-muted);font-size:13.5px;padding:0 8px}
 html.ui .topbar .search{margin-left:auto;flex:0 1 300px;max-width:300px;min-height:36px;border:1px solid var(--field);border-radius:var(--r);background:var(--paper);padding:6px 12px}
 
@@ -219,18 +219,28 @@ html.ui .node:hover rect{fill:var(--accent-tint)}
 html.ui .edge{stroke:var(--ink-muted);stroke-width:1.5}
 html.ui .lbl{font:12px var(--sans);fill:var(--ink-muted)}
 /* narrow screens: the bar wraps, links scroll sideways, search gets its own full-width row (#68) */
-@media (max-width:900px){html.ui .topbar{flex-wrap:wrap;height:auto;min-height:56px;padding:8px 18px;row-gap:6px}html.ui .topbar .links{flex:1 1 auto;min-width:0;overflow-x:auto}html.ui .topbar .search{order:10;flex:1 1 100%;max-width:none;margin-left:0}html.ui main{padding:18px}}
+@media (max-width:900px){html.ui .topbar{flex-wrap:wrap;height:auto;min-height:56px;padding:8px 18px;row-gap:6px}html.ui .topbar .links{flex:1 1 auto;min-width:0;flex-wrap:wrap}html.ui .topbar .search{order:10;flex:1 1 100%;max-width:none;margin-left:0}html.ui main{padding:18px}}
 html.ui .sys.soon .ph img{filter:grayscale(1);opacity:.45}
 html.ui .sys.soon .ph:empty{background:var(--paper)}
 html.ui .term{text-align:left}
 
 /* ---- color pass (#82): the admin's section colors on links, cards and chips; the slide viewer stays neutral ---- */
-html.ui .topbar .links a::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c,var(--accent));margin-right:8px;opacity:.75}
-html.ui .topbar .links a[aria-current]{box-shadow:inset 0 -3px 0 var(--c,var(--accent));color:var(--c-ink,var(--ink))}
-html.ui .topbar .links a[aria-current]::before{opacity:1}
+html.ui .topbar .links > a::before,html.ui .sysmenu > button::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c,var(--accent));margin-right:8px;opacity:.75}
+html.ui .topbar .links > a[aria-current],html.ui .sysmenu > button[aria-current]{box-shadow:inset 0 -3px 0 var(--c,var(--accent));color:var(--c-ink,var(--ink))}
+html.ui .topbar .links > a[aria-current]::before,html.ui .sysmenu > button[aria-current]::before{opacity:1}
+html.ui .sysmenu{position:relative;display:inline-flex}
+html.ui .sysmenu > button{border:none;background:none;cursor:pointer}
+html.ui .sysmenu .chev{width:15px;height:15px;margin-left:5px;transition:transform .2s ease}html.ui .sysmenu > button[aria-expanded=true] .chev{transform:rotate(180deg)}
+html.ui .syslist{position:absolute;left:0;top:calc(100% + 8px);z-index:60;min-width:220px;padding:6px;border-radius:12px;background:var(--paper-raised);
+  box-shadow:0 14px 44px rgba(31,29,26,.18),0 0 0 1px rgba(31,29,26,.07)}html.ui .syslist[hidden]{display:none}
+html.ui .syslist a{display:block;padding:10px 12px;border-radius:8px;font:600 16px/1.25 var(--serif);color:var(--ink);text-decoration:none}
+html.ui .syslist a:hover{background:var(--paper-sunk)}html.ui .syslist a[aria-current]{background:var(--sec-home-tint)}
+html.ui .syslist .note{display:block;padding:8px 12px}
 html.ui .tabs button.on{border-bottom-color:var(--c,var(--accent))}
 html.ui a.sys:not(.soon){border-top:4px solid var(--sec-slides)}
 html.ui a.sys:not(.soon) .ph{background:var(--sec-slides-wash)}
 html.ui .mods a{border-top:4px solid var(--sec-modules)}
 html.ui .mods a .k{color:var(--sec-modules-ink)}
 html.ui .basics a{box-shadow:inset 3px 0 0 var(--sec-content)}
+@media (max-width:520px){html.ui .topbar .brand{flex:1 1 auto;order:1}html.ui .topbar a.quiet{order:2}html.ui .topbar .links{order:3;flex:1 1 100%;gap:0;justify-content:space-between;margin:0 -7px}
+html.ui .topbar .links > a,html.ui .sysmenu > button{padding:0 7px;font-size:14px}html.ui .topbar .links > a::before,html.ui .sysmenu > button::before{display:none}}

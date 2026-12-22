@@ -5,120 +5,93 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Heme/Onc (wireframe)</title>
 <link rel="stylesheet" href="shell.css">
-<script src="site-nav.js"></script>
+<script src="site-nav.js?v=220"></script>
 <script src="atlas-config.js"></script><script src="atlas-data.js"></script>
+<link rel="stylesheet" href="quiz-parts.css?v=220"><script src="quiz-parts.js?v=220"></script><script src="marks.js?v=220"></script><script src="catalog.js?v=220"></script><script src="specimen.js?v=220"></script>
 <style>
-  /* #21. Slides and Basics walk-throughs for one system (Caleb, Dec 21, 2026). */
-  .head{display:grid;grid-template-columns:1fr 260px;gap:16px;align-items:start}
-  .head h1{margin:0 0 4px}
-  .prog .bar{height:10px;border:1.5px solid #222;margin:6px 0}.prog .bar i{display:block;height:100%;background:#222}
-  .tabs{display:flex;gap:4px;margin:14px 0 10px;flex-wrap:wrap}
-  .tabs button{border:2px solid #222;background:#fff;font:inherit;padding:5px 12px;cursor:pointer}
-  .tabs button.on{background:#222;color:#fff}
-  .slides{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
-  .card{border:2px solid #222;background:#fff;padding:8px;display:flex;flex-direction:column;text-decoration:none;color:#222}
-  .card .ph{min-height:120px;font-size:12px}
-  .card b{margin-top:6px}
-  .card .meta{font-size:12px;color:#555}
-  .card .st{display:inline-block;border:1.5px solid #222;font-size:11px;padding:0 5px;margin-right:4px}
-  .card.done{outline:4px solid #222;outline-offset:-6px}
-  .lec{border:2px solid #222;background:#fff;margin-bottom:10px}
-  .lec>header{display:flex;gap:10px;align-items:center;padding:8px 10px;border-bottom:1.5px solid #222;flex-wrap:wrap}
-  .lec>header b{margin-right:auto}
-  .lec .body{padding:10px;display:flex;gap:8px;flex-wrap:wrap}
-  .lec.target{outline:3px solid #222;outline-offset:2px}
-  html.ui .lec.target{outline-color:var(--sec-lectures-glow)}
-  .lec .body a.s{border:1.5px solid #222;padding:4px 8px;text-decoration:none;color:#222;font-size:14px}
-  .wk{font-size:13px;text-transform:uppercase;letter-spacing:.08em;margin:16px 0 6px;color:#555}
-  .path{columns:2 280px;column-gap:24px}
-  .path div{break-inside:avoid;margin-bottom:10px}
-  .path a{color:#222}
-  .empty{color:#888;font-style:italic}
-  .card .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
-  .card .acts .btn{font-size:13px;padding:4px 10px}
-  .card .thumb{display:flex;align-items:center;justify-content:center;overflow:hidden;background:#f4f1ec;padding:6px}
-  .card .thumb img{max-width:100%;max-height:150px;object-fit:contain}
-  .card a.ttl{text-decoration:none;color:inherit}
-  h3.grp{margin:18px 0 8px;font-size:15px}
+  /* #21. One system's page (Thirth, Dec 22, 2026): where to start if this system is new, then one short row per slide: the slide
+     inside its own edge, close-ups with a box marking where each was taken, and its walk-through and quiz. The specimens are the
+     design: no panels, shadows, gradients or tinted boxes here. */
+  .sp h1,html.ui .sp h1{font-size:46px;line-height:1.05;margin:22px 0 26px}
+  .sp h2,html.ui .sp h2{font-size:26px;line-height:1.15;margin:0 0 16px}
+  .sp-new{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px 28px}
+  .sp-new a{display:grid;grid-template-columns:118px minmax(0,1fr);gap:16px;text-decoration:none;align-items:start}
+  .sp-new img{display:block;width:118px;height:84px;object-fit:cover}
+  .sp-new b,html.ui .sp-new b{display:block;font:600 17.5px/1.25 var(--serif,Georgia);color:var(--ink,#222)}.sp-new a:hover b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+  .sp-new span{display:block;margin-top:5px;font:14.5px/1.4 var(--sans,system-ui);color:var(--ink-muted,#666)}
+  .sp-slides{margin-top:54px}
+  .sp-row{display:grid;grid-template-columns:262px auto minmax(0,1fr);gap:0 32px;align-items:start;padding:24px 0;scroll-margin-top:70px;--on:#0b7f96}
+  .sp-row + .sp-row{border-top:1px solid var(--rule,#ccc)}
+  .sp-row h3,html.ui .sp-row h3{font:600 21px/1.18 var(--serif,Georgia);margin:0 0 6px;color:var(--ink,#222)}
+  .sp-row h3 a,html.ui .sp-row h3 a{color:inherit;text-decoration:none}.sp-row h3 a:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+  .sp-line{font:15.5px/1.42 var(--serif,Georgia);margin:0 0 12px;color:var(--ink,#222)}
+  .sp-acts{display:flex;flex-wrap:wrap;align-items:center;gap:6px 9px;margin:0;font:14.5px var(--sans,system-ui)}
+  .sp-frame{position:relative;display:block;min-width:120px;height:var(--high,172px);box-shadow:0 0 0 1px #6F6A61;background:#F3F2F3}
+  .sp-frame canvas{display:block;width:100%;height:100%}
+  .sp-frame i{position:absolute;box-shadow:0 0 0 1.5px var(--on),0 0 0 3px rgba(255,255,255,.85);pointer-events:none}
+  .sp-frame i.on{box-shadow:0 0 0 3px var(--on),0 0 0 5px #fff;z-index:2}
+  .sp-close{display:flex;align-items:flex-start;justify-content:flex-start;gap:16px var(--gap,18px);margin:0;padding:0;list-style:none;min-width:0}
+  .sp-close a{display:flex;flex-direction:column;gap:8px;text-decoration:none}
+  .sp-close .c{display:flex;align-items:center;justify-content:center;height:var(--h,132px)}.sp-close canvas{display:block}
+  .sp-close b,html.ui .sp-close b{font:500 13.5px/1.25 var(--sans,system-ui);color:var(--ink,#222);width:var(--w,132px)}
+  .sp-close.cells a{align-items:center}.sp-close.cells b{text-align:center}
+  .sp-close a:hover b,.sp-close a:focus-visible b{text-decoration:underline}
+  .sp-rest{border-top:1px solid var(--rule,#ccc);padding:22px 0 70px}
+  .sp-rest p{font:16.5px/1.5 var(--serif,Georgia);margin:0 0 8px;max-width:70ch}
+  @media (max-width:1240px){.sp-row{grid-template-columns:auto minmax(0,1fr);gap:18px 28px}.sp-frame{grid-row:1;grid-column:1}.sp-about{grid-row:1;grid-column:2}.sp-close{grid-column:1 / -1}}
+  @media (max-width:640px){.sp-row{grid-template-columns:minmax(0,1fr)}.sp-about{grid-row:auto;grid-column:1}.sp-frame{grid-row:auto;max-width:100%;height:auto}.sp-close{overflow-x:auto;margin-right:-18px;padding-bottom:6px}.sp-close li{flex:none}.sp h1,html.ui .sp h1{font-size:38px}}
 </style>
 </head>
 <body>
 <script src="nav.js"></script>
-<main>
-  <p class="note"><a href="home.html">Home</a> / <a href="systems.html">Systems</a> / <span id="crumbSys">Heme/Onc</span></p>
-  <section class="head">
-    <div>
-      <h1>Heme/Onc</h1>
-      <p>Blood smears, bone marrow, lymph node and spleen.</p>
-      <a class="btn" id="startBtn" href="#">Start with the first slide</a>
-    </div>
-    <div class="box prog">
-      <b>Your progress</b>
-      <div class="bar"><i id="pBar" style="width:0"></i></div>
-      <div class="note" id="pText">Loading</div>
-      <div class="note">A slide counts once you finish its walk-through in Basics. Saved in this browser.</div>
-    </div>
-  </section>
-  <div class="tabs" role="tablist">
-    <button class="on" data-t="slides">Slides</button>
-    <button data-t="basics">Basics</button>
-  </div>
-  <section id="view"></section>
-</main>
+<main class="wide"><div class="sp" id="view"><p class="note">Loading...</p></div></main>
 <script>
-// Caleb, Dec 21, 2026: a system page is its slides and its Basics walk-throughs. No lecture list (the atlas is not tied
-// to one school's lectures) and no separate pathology list (pathology opens inside the slide, beside the normal structure).
+// Caleb, Dec 21, 2026: no lecture list (the atlas is not tied to one school's lectures) and no separate pathology list
+// (pathology opens inside the slide, beside the normal structure).
 const QS = new URLSearchParams(location.search), SYSTEM = QS.get('system') || 'heme-onc';
-let S = [], B = [], tab = QS.get('tab') === 'basics' ? 'basics' : 'slides';
-const SUPA = Atlas.backend === 'supabase', E = Atlas.esc;
-const link = id => `slide.html?slide=${id}`;
-const ed = (kind, ref, vis) => SUPA ? ` data-edit="${kind}:${E(ref)}"${vis === false ? ' data-hidden="1"' : ''}` : '';
-const edRow = kind => SUPA ? `<div class="edrow" style="text-align:right"${ed(kind, SYSTEM)}></div>` : '';
-// a slide's walk-through is the Basics module whose slug ends in -basics and whose steps use that slide (as on slide.html)
-const walkFor = id => B.find(m => /-basics$/.test(m.slug || '') && (m.steps || []).some(st => st.slide_id === id));
-const finished = m => { if (!m) return false; try { const d = JSON.parse(localStorage.getItem('histo-modules') || '{}')['b:' + m.slug] || [];
-  return d.length >= m.steps.length + 1; } catch { return false; } };
+const SUPA = Atlas.backend === 'supabase', E = Atlas.esc, C = AtlasCatalog, X = AtlasSpecimen, { ed, many, finished, doneSteps, isWalk, isNew, has, walkFor, nameOf } = C;
+const small = matchMedia('(max-width: 640px)').matches, HIGH = small ? 150 : 172;   // how tall a slide is drawn, px
 
-(SUPA ? Atlas.getSystem(SYSTEM) : Promise.resolve(true)).then(sys => {
-  if (!sys) { document.querySelector('main').innerHTML = `<p class="note"><a href="home.html">Home</a></p><div class="box"><h1>Not published yet</h1>
-    <p>This system is not open to students yet. <a href="systems.html">Back to systems</a></p></div>`; return; }
-  if (SUPA) { document.querySelector('.head h1').outerHTML = `<h1${ed('system', sys.id, sys.visible)}>${E(sys.title)}</h1>`; crumbSys.textContent = sys.title; document.title = sys.title + ' (wireframe)'; }
-  return Promise.all([Atlas.listSlides(SYSTEM), Atlas.listBasics().catch(() => [])])
-    .then(([slides, basics]) => { B = basics; return Promise.all(slides.map(s => Atlas.getSlide(s.id, SYSTEM).catch(() => null))); })
-    .then(list => { S = list.filter(Boolean); if (S.length) startBtn.href = link(S[0].id); else startBtn.hidden = true; progress(); render(); });
-}).catch(() => view.innerHTML = SUPA ? '<p>Could not reach the database. Try again in a minute.</p>' : '<p>Could not load the slide files. Serve the repo root, not wireframe/.</p>');
-
-function progress(){
-  const n = S.filter(s => finished(walkFor(s.id))).length;
-  pBar.style.width = (S.length ? Math.round(n / S.length * 100) : 0) + '%';
-  pText.textContent = `${n} of ${S.length} slides walked through`;
-}
-// the whole slide as one small picture: level 9 of its deep-zoom tiles is a single tile at most 512 px across
-const thumb = s => s.image && /\.dzi$/.test(s.image.file || '') ? `<img src="../images/${encodeURI(s.image.file.replace(/\.dzi$/, ''))}_files/9/0_0.webp" alt="" loading="lazy">` : E(s.stain || 'Slide');
-function card(s){
-  const w = walkFor(s.id), d = finished(w), nr = (s.regions || []).length, np = (s.pathology || []).length;
-  return `<div class="card${d ? ' done' : ''}"${ed('slide', s.id)}>
-    <a class="ph thumb" href="${link(s.id)}">${thumb(s)}</a>
-    <a class="ttl" href="${link(s.id)}"><b>${E(s.title)}</b></a>
-    <span class="meta">${nr} structures${np ? ` · ${np} diseases to compare` : ''}${d ? ' · walked through' : ''}</span>
-    <span class="acts"><a class="btn" href="${link(s.id)}">Open slide</a>${w ? `<a class="btn" href="module.html?basics=${encodeURIComponent(w.slug)}">${d ? 'Walk-through again' : 'Walk-through'}</a>` : ''}</span></div>`;
-}
-function render(){
-  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === tab));
-  if (tab === 'slides') view.innerHTML = edRow('slides') + (S.length ? `<div class="slides">${S.map(card).join('')}</div>` : '<p class="empty">No slides are published here yet.</p>');
-  if (tab === 'basics') {
-    const mine = B.filter(m => /-basics$/.test(m.slug || '') && (m.steps || []).some(st => S.some(s => s.id === st.slide_id))),
-      start = B.filter(m => /^new-/.test(m.slug || '')), rest = B.filter(m => !mine.includes(m) && !start.includes(m));
-    const row = m => `<a class="card" href="module.html?basics=${encodeURIComponent(m.slug)}"${ed('basics', m.id, m.visible)}><b>${E(m.title)}</b>
-      ${m.intro ? `<span class="meta">${E(String(m.intro).slice(0, 140))}</span>` : ''}<span class="meta">${m.steps.length} steps${finished(m) ? ' · done' : ''}</span></a>`;
-    view.innerHTML = (mine.length ? `<h3 class="grp">Walk-throughs for these slides</h3><div class="slides">${mine.map(row).join('')}</div>` : '')
-      + (start.length ? `<h3 class="grp">New to histology</h3><div class="slides">${start.map(row).join('')}</div>` : '')
-      + (rest.length ? `<h3 class="grp">More topics</h3><div class="slides">${rest.map(row).join('')}</div>` : '')
-      || '<p class="empty">No walk-throughs are published yet.</p>';
+(SUPA ? Atlas.getSystem(SYSTEM) : Atlas.listSystems().then(l => l.find(s => s.id === SYSTEM))).then(async sys => {
+  if (!sys) { view.innerHTML = '<h1>Not published yet</h1><p>This system is not open to students yet. <a href="home.html">Back to the home page</a></p>'; return; }
+  document.title = sys.title + ' (wireframe)';
+  const [found, basics, topics, pages] = await Promise.all([C.slides(SYSTEM), C.basics(), C.modules(SYSTEM), fetch('../content/site/system-pages.json').then(r => r.json()).catch(() => ({}))]);
+  const plan = (pages[SYSTEM] || {}).slides || [], at = s => { const i = plan.findIndex(p => p.slide === s.id); return i < 0 ? 99 : i; };
+  const S = found.slice().sort((a, b) => at(a) - at(b)), page = s => plan.find(p => p.slide === s.id) || {};
+  const walks = S.map(walkFor).filter(Boolean), fresh = basics.filter(isNew), more = basics.filter(m => !walks.includes(m) && !fresh.includes(m) && !isWalk(m) && S.some(s => has(m, s)));
+  const total = S.map(AtlasMarks.questions).reduce((a, b) => a + b, 0), walkHref = m => `module.html?basics=${encodeURIComponent(m.slug)}`, slideHref = s => `slide.html?slide=${encodeURIComponent(s.id)}`;
+  const links = l => l.map(m => `<a href="${walkHref(m)}"${ed('basics', m.id, m.visible)}>${E(m.title)}</a>`).join(', ');
+  const pick = (s, L) => (L || []).map(id => { const [rid, n] = id.split('#'), r = (s.regions || []).find(r => r.id === rid), A = r ? AtlasMarks.spots(r) : []; return A.length ? { id: r.id, label: r.label, ex: X.fitBox(A[(n || 1) - 1] || A[0]) } : null; }).filter(Boolean);
+  // a slide nobody has chosen close-ups for: its first four marked structures small enough to show whole
+  const close = s => { const p = page(s), c = pick(s, p.cells); if (c.length) return { cells: true, L: c }; const L = pick(s, p.parts);
+    return { L: L.length ? L : pick(s, (s.regions || []).filter(r => { const e = AtlasMarks.spots(r)[0]; return e && e.box[2] < .12 && e.box[3] < .12; }).slice(0, 4).map(r => r.id)) }; };
+  function row(s, i){
+    const { cells, L } = close(s), n = AtlasMarks.questions(s), was = C.score(s), m = walkFor(s), did = m ? new Set(doneSteps(m)) : new Set(), href = slideHref(s);
+    const next = !m || finished(m) ? 0 : Array.from({ length: m.steps.length + 1 }, (_, i) => i).find(i => !did.has(i)) || 0;
+    return `<section class="sp-row" id="${E(s.id)}" data-n="${i}"><div class="sp-about"><h3${ed('slide', s.id)}><a href="${href}">${E(nameOf(s.title))}</a></h3>${page(s).line ? `<p class="sp-line">${E(page(s).line)}</p>` : ''}
+        <p class="sp-acts">${m ? `<a class="btn sm primary" href="${walkHref(m)}${next ? '#step=' + (next + 1) : ''}">${did.size && !finished(m) ? 'Continue walk-through' : 'Walk-through'}</a>` : ''}${n ? `<a class="btn sm" href="quiz.html?slide=${encodeURIComponent(s.id)}">Quiz</a><span class="note">${was ? `Last time ${was.right} of ${was.total}` : many(n, 'question')}</span>` : ''}</p></div>
+      <a class="sp-frame" href="${href}" aria-label="Open the ${E(nameOf(s.title))} slide"></a>
+      <ul class="sp-close${cells ? ' cells' : ''}">${L.map(r => `<li><a href="${href}#s=${encodeURIComponent(r.id)}" data-k="${E(r.id)}"><span class="c"></span><b>${E(String(r.label).replace(/\s*\([^)]*\)/, ''))}</b></a></li>`).join('')}</ul></section>`;
   }
-  history.replaceState(null, '', `?system=${SYSTEM}${tab === 'basics' ? '&tab=basics' : ''}`);
-}
-document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { tab = b.dataset.t; render(); });
+  view.innerHTML = `<h1${ed('system', sys.id, sys.visible)}>${E(sys.title)}</h1>
+    ${fresh.length ? `<section id="learn"><h2${SUPA ? ' data-edit="basicslist"' : ''}>New to ${E(sys.title.toLowerCase())} histology</h2><div class="sp-new">${fresh.map(m => { const x = C.item.basic(m); return `<a href="${x.href}"${ed('basics', m.id, m.visible)}><img src="${E(x.img)}" alt="" loading="lazy"><div><b>${E(m.title)}</b><span>${E(x.sub)}</span></div></a>`; }).join('')}</div></section>` : ''}
+    <section class="sp-slides" id="slides"><h2${ed('slides', SYSTEM)}>Slides</h2>${S.map(row).join('') || '<p class="note">No slides are published here yet.</p>'}</section>
+    <section class="sp-rest">${total ? `<p>Quiz yourself on every slide at once: <a href="quiz.html?system=${encodeURIComponent(SYSTEM)}">all ${total} questions</a>, or <a href="quiz.html?quick=1">a quick ten</a>.</p>` : ''}
+      ${more.length ? `<p>Go further: ${links(more)}.</p>` : ''}<p${ed('modules', SYSTEM)}>${topics.length ? 'Modules across several slides: ' + topics.map(m => `<a href="${C.item.module(m, SYSTEM).href}"${ed('module', m.id, m.visible)}>${E(m.title)}</a>`).join(', ') + '.' : 'Longer modules across several slides are being written.'}</p></section>`;
+
+  view.querySelectorAll('.sp-row').forEach(el => { const s = S[+el.dataset.n]; if (!(s.image && s.image.file)) return;
+    const { cells, L } = close(s), box = el.querySelector('.sp-close'), at = k => box.querySelector(`[data-k="${CSS.escape(k)}"] .c`); el.style.setProperty('--high', HIGH + 'px');
+    box.querySelectorAll('[data-k]').forEach(a => { const lit = on => () => el.querySelectorAll('.sp-frame i').forEach(i => i.classList.toggle('on', on && i.dataset.at === a.dataset.k));   // point at a close-up: its box on the slide lights up
+      a.onmouseenter = a.onfocus = lit(true); a.onmouseleave = a.onblur = lit(false); });
+    X.later(el, async () => { await X.slide(el.querySelector('.sp-frame'), s, HIGH, L); if (!L.length) return;
+      const N = L.length, gap = cells && N > 6 ? 12 : 18, room = box.clientWidth - gap * (N - 1) - 2; box.style.setProperty('--gap', gap + 'px');
+      // all on one line; cells share one scale. A phone swipes along the line
+      if (!cells) { const w = small ? 112 : Math.min(150, Math.floor(room / N)); box.style.setProperty('--w', w + 'px'); box.style.setProperty('--h', w + 'px'); L.forEach(r => X.crop(at(r.id), s, r.ex, w)); return; }
+      const m = await X.meta(s.image.file), lab = small ? 88 : Math.min(96, Math.floor(room / N)), wide = k => L.map(r => Math.max(r.ex.box[2] * m.W * k + 9, lab)); let k = small ? 0.85 : 1.25;
+      while (!small && k > 0.5 && wide(k).reduce((a, b) => a + b, 0) > room) k -= 0.03;
+      box.style.setProperty('--w', lab + 'px'); box.style.setProperty('--h', Math.ceil(Math.max(...L.map(r => r.ex.box[3])) * m.H * k + 10) + 'px'); L.forEach(r => X.cell(at(r.id), s, r.ex, k)); }); });
+  const to = location.hash.slice(1), go = to && document.getElementById(to); if (go) go.scrollIntoView();
+}).catch(() => { view.innerHTML = '<p class="note">Could not load this system. Try again in a minute.</p>'; });
 </script>
 </body>
 </html>
