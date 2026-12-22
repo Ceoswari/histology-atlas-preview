@@ -442,7 +442,7 @@
     <div class="slidehead">
       <span class="crumbs"><a href="home.html">Home</a> / <a href="systems.html">Systems</a> / <a href="system.html?system=heme-onc">Heme/Onc</a> / <b id="crumbTitle"></b></span>
       <a class="btn" id="prevSlide" href="#" hidden>&larr; Prev slide</a><a class="btn" id="nextSlide" href="#" hidden>Next slide &rarr;</a>
-      <button class="btn" id="modeBtn" title="Switch between the student view and faculty edit mode">Faculty edit</button>
+      <button class="btn" id="modeBtn" title="Draw outlines, label and arrange structures on this slide">Edit outlines and labels</button>
       <button class="btn" id="qOpen" title="Open questions about this page"><i data-lucide="circle-help"></i></button>
       <button class="btn" id="chromeBtn" title="Hide the top bars for a bigger slide (show them again with the tab at the top)"><i data-lucide="chevrons-up"></i></button>
     </div>
@@ -622,7 +622,7 @@ function init(d){
   setupEditUI(); if (CHECK.on) CHECK.start();
   document.title = `${d.title} (wireframe)`;
   $('title').textContent = d.title; $('crumbTitle').textContent = d.title;
-  $('stain').textContent = d.stain || ''; if (STAFF_MARKS && !editMode) document.querySelector('.crumbs').setAttribute('data-edit', `slide:${SID} zoom:${SID}`);
+  $('stain').textContent = d.stain || ''; if (STAFF_MARKS && !editMode) document.querySelector('.crumbs').setAttribute('data-edit', `slide:${SID}`);   // Thirth, Dec 17, 2026: one Slide settings button; the editor is the Edit outlines and labels switch
   // views: whole image, then each structure that has a box
   buildViews();
   renderPage(); showDone();
@@ -1348,7 +1348,8 @@ function buildTags(){ const T = $('tags'); T.innerHTML = '';
 function refreshAll(){ buildViews(); buildTags(); renderPage(); if (ANNO()) aeSync(); }
 
 function setupEditUI(){
-  $('modeBtn').innerHTML = editMode ? '<i data-lucide="eye"></i>Student view' : '<i data-lucide="pencil"></i>Faculty edit'; icons();
+  $('modeBtn').innerHTML = editMode ? '<i data-lucide="eye"></i>Student view' : '<i data-lucide="pencil"></i>Edit outlines and labels'; icons();
+  $('modeBtn').title = editMode ? 'Back to the slide as students see it' : 'Draw outlines, label and arrange structures on this slide';
   $('editbar').hidden = !editMode;
   if (editMode) setSt(dirty ? 'Using your unsaved edits from this browser' : 'No changes yet');
   if (editMode) SDB.start();

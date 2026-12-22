@@ -8,7 +8,7 @@ window.AtlasEdit = (() => {
   const A = '../admin/', e = encodeURIComponent;
   // kind: [url from ref, words on the button (null: icon only), what it opens]
   const MAP = {
-    slide: [r => `${A}slide.html?id=${e(r)}`, 'Edit slide', 'this slide in the faculty workspace'],
+    slide: [r => `${A}slide.html?id=${e(r)}`, 'Slide settings', 'this slide\'s settings (title, stain, lectures, image, shown to students) in the faculty workspace'],
     zoom: [r => `slide.html?slide=${e(r)}&mode=edit&backend=supabase`, 'Zoom editor', 'this slide in the zoom editor'],
     structure: [r => { const [s, g] = r.split('/'); return `${A}slide.html?id=${e(s)}&tab=structures&region=${e(g)}`; }, null, 'this structure on the slide page'],
     module: [r => `${A}module-edit.html?id=${e(r)}`, 'Edit module', 'this module in the in-place editor'],   // #132
