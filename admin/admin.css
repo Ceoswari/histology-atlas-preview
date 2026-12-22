@@ -575,3 +575,10 @@ dialog.taskdlg{width:600px;max-width:94vw;background:var(--paper-raised)}
 .tprog.all{color:var(--ink);font-weight:600}
 .tcard .tprog .pbar{flex-basis:70px}
 .dwprog{margin:4px 0 10px}
+
+/* quiz editor: what students actually get (written + automatic questions), Dec 17, 2026 */
+.quizsum{margin:0 0 12px;padding:10px 12px;border:1px solid var(--rule);border-radius:var(--r-card);background:var(--paper-raised);font-size:14px}
+.autolist{margin:14px 0 0;border:1px solid var(--rule);border-radius:var(--r-card);background:var(--paper-raised);padding:8px 12px}
+.autolist summary{cursor:pointer;font-weight:600}
+.autolist ul{margin:6px 0 2px;padding-left:20px;columns:2;column-gap:24px}
+.autolist li{margin:2px 0}

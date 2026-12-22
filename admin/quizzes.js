@@ -5,6 +5,27 @@ Admin.quizzes = (() => {
   const { $, esc, icons, ok, say, inline } = Admin;
   const TYPES = [['identify', 'Identify (name the structure)'], ['mcq', 'Multiple choice'], ['function', 'Function']];
   let G = null, ED = false, kit = null, slideId = '', doc = null, sortItems = null;
+  // Thirth, Dec 17, 2026: students also get an automatic "Name the structure in the box" question for every structure
+  // drawn on a slide that has an image, unless a shown written Identify question already covers it (wireframe/quiz.html,
+  // build). The editor counts and lists those too, so its numbers match what students get.
+  const autoRegions = (d, quiz) => { if (!d || !d.image || !d.image.file) return [];
+    const covered = new Set((quiz || []).filter(q => q && q.visible !== false && q.type === 'identify' && q.region).map(q => q.region));
+    return (d.regions || []).filter(r => r && r.box && !covered.has(r.id)); };
+  const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+  function summary(){
+    if (!doc) return;
+    const quiz = readItems(), shown = quiz.filter(q => q.visible !== false).length, hid = quiz.length - shown, auto = autoRegions(doc, quiz);
+    if (!$('quizSum')) $('items').insertAdjacentHTML('beforebegin', '<div id="quizSum" class="quizsum"></div>');
+    if (!$('autoList')) $('addItem').insertAdjacentHTML('afterend', '<details id="autoList" class="autolist"></details>');
+    $('quizSum').innerHTML = `<b>Students get ${plural(shown + auto.length, 'question')}</b> on this slide: ${shown} written${hid ? ` (${hid} hidden, not counted)` : ''} + ${auto.length} automatic.`;
+    const img = !!(doc.image && doc.image.file), a = $('autoList'), keep = a.open;
+    a.hidden = !img;
+    a.innerHTML = `<summary>Automatic questions (${auto.length}): "Name the structure in the box"</summary>
+      <p class="note">The quiz makes one for every structure drawn on this slide that no shown Identify question above covers.
+      Write an Identify question for a structure to replace its automatic one; draw or remove a structure's outline in the slide editor to add or drop one.</p>
+      ${auto.length ? `<ul>${auto.map(r => `<li>${esc(r.label || r.id)}</li>`).join('')}</ul>` : '<p class="note">None: every drawn structure has a written Identify question.</p>'}`;
+    a.open = keep;
+  }
   const strip = d => { (d.regions || []).forEach(r => { if (r && typeof r === 'object') delete r.ai_drafts; }); return d; };
 
   const regionOpts = sel => {
@@ -33,14 +54,14 @@ Admin.quizzes = (() => {
     $('items').innerHTML = quiz.length ? quiz.map(itemCard).join('') : '<div class="empty-state" id="noItems"><b>No quiz items yet</b><p>Add the first question below. It is tied to this slide and its structures.</p></div>';
     $('focusBtn').disabled = !quiz.length;
     $('items').querySelectorAll('.qitem').forEach(card => {
-      card.querySelector('[data-act="rm"]').onclick = () => { card.remove(); kit.set(true); };
+      card.querySelector('[data-act="rm"]').onclick = () => { card.remove(); kit.set(true); summary(); };
       card.querySelector('[data-k="type"]').addEventListener('change', e => card.querySelector('[data-mcq]').classList.toggle('hidden', e.target.value !== 'mcq'));
       card.querySelector('[data-k="visible"]').addEventListener('change', e => card.classList.toggle('off', !e.target.checked));
     });
     if (sortItems) sortItems.destroy();
     sortItems = ED && window.Sortable ? new Sortable($('items'), { handle: '.handle', animation: 120, draggable: '.qitem', onEnd: () => kit.set(true) }) : null;
     if (!ED) Admin.readOnly($('fields'));
-    icons();
+    summary(); icons();
   }
   // the edited list, built on each item's original object so unknown keys and key order survive
   function readItems(){
@@ -117,25 +138,30 @@ Admin.quizzes = (() => {
     if (!ED) say(Admin.ROLE_NOTE.reviewer, 'warn');
     kit = Admin.editKit({ save, button: $('save'), editable: ED });
     $('items').addEventListener('input', () => kit.set(true));
-    $('items').addEventListener('change', () => kit.set(true));
+    $('items').addEventListener('change', () => { kit.set(true); summary(); });
     $('addItem').onclick = () => {
       const n = $('noItems'); if (n) n.remove();
       $('items').insertAdjacentHTML('beforeend', itemCard({ type: 'identify' }, $('items').querySelectorAll('.qitem').length).replace(/data-i="\d+"/, 'data-i="new"'));
       const card = $('items').lastElementChild;
       card.querySelector('[data-act="rm"]').onclick = () => { card.remove(); kit.set(true); };
       card.querySelector('[data-k="type"]').addEventListener('change', e => card.querySelector('[data-mcq]').classList.toggle('hidden', e.target.value !== 'mcq'));
-      $('focusBtn').disabled = false; icons(); kit.set(true);
+      $('focusBtn').disabled = false; icons(); kit.set(true); summary();
     };
     focusMode();
     if (!ED) Admin.readOnly($('fields'));
     try {
       const [systems, slides] = await Promise.all([G.c.from('atlas_systems').select('id, title, sort').order('sort').then(ok),
-        G.c.from('atlas_slides').select('id, system_id, title, visible, quiz:atlas_quiz_items(count)').order('id').then(ok)]);
+        G.c.from('atlas_slides').select('id, system_id, title, visible, image_id, quiz:atlas_quiz_items(type, region_key, visible), regions:atlas_regions(key, extra, shapes:atlas_shapes(sort, status))').order('id').then(ok)]);
+      // what students get on each slide: shown written items + automatic ones (a drawn structure no shown Identify item covers)
+      const counts = s => { const W = (s.quiz || []).filter(q => q.visible !== false), cov = new Set(W.filter(q => q.type === 'identify' && q.region_key).map(q => q.region_key));
+        const drawn = g => (g.shapes || []).some(x => x.sort === 0 && x.status === 'accepted') || !!(g.extra && g.extra.box);   // a box in the slide's own shape, or kept in extra
+        const A = s.image_id ? (s.regions || []).filter(g => drawn(g) && !cov.has(g.key)).length : 0;
+        return `${plural(W.length + A, 'question')}: ${W.length} written + ${A} automatic`; };
       const only = new URLSearchParams(location.search).get('system');   // quizzes.html?system=<id>: that system's slides (from the nav)
       if (only) Admin.showsOn([['Quiz page', `quiz.html?system=${only}`]], `quiz.html?system=${only}`);
       $('slide').innerHTML = '<option value="">Pick a slide</option>' + systems.filter(y => !only || y.id === only || !systems.some(z => z.id === only)).map(y => {
         const L = slides.filter(s => s.system_id === y.id);
-        return L.length ? `<optgroup label="${esc(y.title)}">${L.map(s => `<option value="${esc(s.id)}">${esc(s.title || s.id)} (${s.quiz && s.quiz[0] ? s.quiz[0].count : 0} items${s.visible ? '' : ', hidden'})</option>`).join('')}</optgroup>` : '';
+        return L.length ? `<optgroup label="${esc(y.title)}">${L.map(s => `<option value="${esc(s.id)}">${esc(s.title || s.id)} (${counts(s)}${s.visible ? '' : ', hidden'})</option>`).join('')}</optgroup>` : '';
       }).join('');
       $('slide').disabled = false;
       $('slide').onchange = () => open($('slide').value);
