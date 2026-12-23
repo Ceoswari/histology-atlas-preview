@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Heme/Onc (wireframe)</title>
+<title>Heme/Onc, Histology Atlas</title>
 <link rel="stylesheet" href="shell.css">
 <script src="site-nav.js?v=240"></script>
 <script src="atlas-config.js"></script><script src="atlas-data.js"></script>
@@ -54,7 +54,7 @@ const small = matchMedia('(max-width: 640px)').matches, HIGH = small ? 150 : 172
 
 (SUPA ? Atlas.getSystem(SYSTEM) : Atlas.listSystems().then(l => l.find(s => s.id === SYSTEM))).then(async sys => {
   if (!sys) { view.innerHTML = '<h1>Not published yet</h1><p>This system is not open to students yet. <a href="home.html">Back to the home page</a></p>'; return; }
-  document.title = sys.title + ' (wireframe)';
+  document.title = sys.title + ', Histology Atlas';
   const [found, basics, topics, pages] = await Promise.all([C.slides(SYSTEM), C.basics(), C.modules(SYSTEM), fetch('../content/site/system-pages.json').then(r => r.json()).catch(() => ({}))]);
   const plan = (pages[SYSTEM] || {}).slides || [], at = s => { const i = plan.findIndex(p => p.slide === s.id); return i < 0 ? 99 : i; };
   const S = found.slice().sort((a, b) => at(a) - at(b)), page = s => plan.find(p => p.slide === s.id) || {};

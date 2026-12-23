@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Search (wireframe)</title>
+<title>Search, Histology Atlas</title>
 <link rel="stylesheet" href="shell.css">
 <script src="site-nav.js?v=240"></script>
 <script src="atlas-config.js"></script><script src="atlas-data.js"></script><script src="atlas-search.js"></script>
@@ -67,7 +67,7 @@ document.addEventListener('DOMContentLoaded', () => { const box = document.query
 if (!Q) {
   sum.textContent = 'Type in the search box at the top of any page (or press /) to find a structure, slide, disease or module.';
 } else {
-  document.title = `Search: ${Q} (wireframe)`;
+  document.title = `Search: ${Q}, Histology Atlas`;
   document.getElementById('title').textContent = `Results for "${Q}"`;
   S.load().then(idx => {
     ALL = S.search(idx, Q);

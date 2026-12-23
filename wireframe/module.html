@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Module (wireframe)</title>
+<title>Module, Histology Atlas</title>
 <link rel="stylesheet" href="shell.css">
 <script src="site-nav.js?v=240"></script>
 <script src="atlas-config.js"></script><script src="atlas-data.js"></script>
@@ -78,7 +78,7 @@ const kindOf = st => st.kind || 'slide', needsSlide = st => kindOf(st) === 'slid
       <a class="btn" href="${BACK}">Back</a></div>`;
     return;
   }
-  if (isBasics()) document.title = `${M.title}, Basics (wireframe)`;
+  if (isBasics()) document.title = `${M.title}, Histology Atlas`;
   const want = M ? [...new Set(M.steps.filter(needsSlide).map(st => st.slide_id).filter(Boolean))] : [];
   const byId = Object.fromEntries((want.length || !isBasics() ? await loadHemeSlides(want) : []).map(s => [s.id, s]));
   ModuleRender.create(mod, { back: BACK, M, byId, L, LEC, SUPA, pkey: PKEY, persist: true });

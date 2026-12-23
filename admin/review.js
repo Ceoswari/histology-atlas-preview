@@ -260,9 +260,9 @@ Admin.review = (() => {
     const rid = lastWrong || x.r.id;
     try { st('Saving the note...');
       const d = await Atlas.getSlide(SID), r = (d.regions || []).find(q => q && q.id === rid); if (!r) throw new Error('structure not found');
-      const p = G.profile || {};
-      (r.review_notes = r.review_notes || []).push(Object.assign({ note: v, by: p.display_name || p.username || p.email || 'editor', at: new Date().toISOString() }, !lastWrong && x && x.kind === 'draft' ? { draft: x.d.id } : {}));
-      await Atlas.saveSlide(d, 'Note for Claude from the outline check'); lastWrong = ''; $('noteTxt').value = ''; $('noteBox').open = false; st('Note saved.', 'ok');
+      // staff-only list, never the slide itself: anyone who can open a slide can read what is saved on it (Dec 23, 2026)
+      await Atlas.noteForClaude({ title: `${d.title}, ${r.label}`, url: `wireframe/slide.html?slide=${encodeURIComponent(SID)}#s=${encodeURIComponent(rid)}`,
+        text: v + (!lastWrong && x && x.kind === 'draft' ? `\n(About AI draft ${x.d.id})` : '') }); lastWrong = ''; $('noteTxt').value = ''; $('noteBox').open = false; st('Note saved.', 'ok');
     } catch (e) { st('The note did not save: ' + e.message, 'err'); }
   }
 

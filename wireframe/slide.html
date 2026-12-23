@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Slide viewer (wireframe)</title>
+<title>Slide viewer, Histology Atlas</title>
 <link rel="stylesheet" href="shell.css">
 <script src="site-nav.js?v=240"></script>
 <script src="atlas-config.js"></script><script src="atlas-data.js"></script><script src="slide-db.js"></script><script src="slide-check.js?v=177"></script>
@@ -625,7 +625,7 @@ function init(d){
   else if (editMode) { const dr = loadDraft(); if (dr) { d = dr; dirty = true; } }
   d.regions = d.regions || []; D = d; R = d.regions;
   setupEditUI(); if (CHECK.on) CHECK.start();
-  document.title = `${d.title} (wireframe)`;
+  document.title = `${d.title}, Histology Atlas`;
   $('title').textContent = d.title; $('crumbTitle').textContent = $('crumbTitle').title = d.title;
   $('stain').textContent = d.stain || ''; if (STAFF_MARKS && !editMode) document.querySelector('.crumbs').setAttribute('data-edit', `slide:${SID}`);   // Thirth, Dec 17, 2026: one Slide settings button; the editor is the Edit outlines and labels switch
   // views: whole image, then each structure that has a box
@@ -797,8 +797,10 @@ function pathHTML(r){ return isPath(r) ? `<div class="pathbox"><b class="pt">PAT
 function moreHTML(r){ return r.description ? `<details class="more"><summary>More about ${esc(r.label.toLowerCase())}: what it is and what cells are in it</summary><p>${esc(r.description)}</p></details>` : ''; }
 // Caleb, Dec 15, 2026: while reviewing AI drafts or editing, leave a note about a structure that may be called wrong
 // (e.g. "a myeloblast can't be told from a lymphoblast without an Auer rod"). Kept on the region as review_notes
-// [{note, by, at, draft?}], never shown to students; Claude reads them and answers by fixing the slide.
+// [{note, by, at, draft?}] only without the database. With it (Dec 23, 2026) the note goes to the staff-only Notes for Claude
+// list (Atlas.noteForClaude), because everything saved on a slide is readable by anyone who can open the slide.
 function noteBy(){ const p = window.SDB && SDB.state && SDB.state.profile; return p ? (p.display_name || p.username || p.email || 'editor') : 'this browser'; }
+const noteFor = (r, text, draft) => ({ title: `${D.title}, ${r.label}`, url: `wireframe/slide.html?slide=${encodeURIComponent(SID)}#s=${encodeURIComponent(r.id)}`, text: text + (draft ? `\n(About AI draft ${draft})` : '') });
 function notesHTML(r, draftId){
   const N = r.review_notes || [];
   return `<div class="rnotes"><b>Note for Claude</b>${N.length ? `<ul>${N.map(n => `<li>${esc(n.note)}<span class="note"> (${esc(n.by || '')}${n.at ? ', ' + esc(n.at.slice(0, 10)) : ''}${n.draft ? ', on an AI draft' : ''})</span></li>`).join('')}</ul>` : ''}
@@ -809,6 +811,11 @@ function wireNotes(box, i, draftId){
   const t = box.querySelector('[data-rnote]'), b = box.querySelector('[data-rnote-save]'), st = box.querySelector('[data-rnote-st]'); if (!t || !b) return;
   t.addEventListener('keydown', e => e.stopPropagation());   // typing here never reaches the slide's shortcuts
   b.onclick = async e => { e.preventDefault(); e.stopPropagation(); const v = t.value.trim().replace(/\u2014/g, ', '); if (!v) { t.focus(); return; }
+    if (window.SDB && SDB.active()) {
+      st.textContent = ' Saving...';
+      try { await Atlas.noteForClaude(noteFor(R[i], v, draftId)); if (t.value.trim().replace(/\u2014/g, ', ') === v) t.value = ''; st.textContent = ' Saved. It is in Notes for Claude, where only staff can read it.'; }
+      catch (x) { st.textContent = ' Not saved: ' + (x.message || x) + ' Your note is still here.'; }
+      return; }
     const r = R[i]; (r.review_notes = r.review_notes || []).push(Object.assign({ note: v, by: noteBy(), at: new Date().toISOString() }, draftId ? { draft: draftId } : {}));
     const keep = sel; sel = i; markDirty(); sel = keep; t.value = '';
     const db = window.SDB && SDB.active(), ok = db ? await SDB.saveNow(`note on ${r.id}`) : false;
@@ -1305,7 +1312,9 @@ function commitForm(){
     if (k === 'color' || v === old) return; ch = true;
     if (k === 'parent') { if (v) r.parent = v; else delete r.parent; } else if (OPT_KEYS.has(k) && !v) delete r[k]; else r[k] = v; });
   const t = form.querySelector('[data-rnote]'), nv = t ? t.value.trim().replace(/\u2014/g, ', ') : '';
-  if (nv) { (r.review_notes = r.review_notes || []).push({ note: nv, by: noteBy(), at: new Date().toISOString() }); t.value = ''; ch = true; }
+  if (nv) { t.value = '';
+    if (SDB.active()) Atlas.noteForClaude(noteFor(r, nv)).catch(x => alert(`Your note on ${r.label} did not save (${x.message || x}). Copy it and try again:\n\n${nv}`));
+    else { (r.review_notes = r.review_notes || []).push({ note: nv, by: noteBy(), at: new Date().toISOString() }); ch = true; } }
   if (ch) markDirty(); return ch;
 }
 // Caleb, Dec 15, 2026: a structure counts as checked only when someone presses I agree or I disagree (editing alone does not)

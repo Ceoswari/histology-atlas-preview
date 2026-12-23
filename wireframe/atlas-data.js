@@ -242,5 +242,14 @@
       const s = document.createElement('script'); s.src = 'staff-edit.js'; document.head.appendChild(s);
       const n = document.createElement('script'); n.src = 'claude-notes.js?v=206'; document.head.appendChild(n); });   // Notes for Claude tab (staff only)
   }
-  window.Atlas = { backend, asStudent: backend === 'supabase' && AS_STUDENT, ...B, listQuiz, paragraphs, richText, esc, shownName, getBasics, staff };
+  // One note into the staff-only 'Notes for Claude' list (atlas_task_comments), in the form claude-notes.js reads.
+  const noteForClaude = async ({ title, url, text }) => {
+    if (backend !== 'supabase') throw new Error('Notes live in the database.');
+    const p = await supa.profile(); if (!p) throw new Error('Sign in first.');
+    const c = await client(), t = ok(await c.from('atlas_tasks').select('id').eq('title', 'Notes for Claude').order('created_at').limit(1))[0];
+    if (!t) throw new Error('The Notes for Claude list is missing.');
+    const body = `[page] ${String(title || '').replace(/[|\n]/g, ' ').slice(0, 160)} | ${url}\n${String(text).split(String.fromCharCode(8212)).join(', ')}`.slice(0, 4000);
+    return ok(await c.from('atlas_task_comments').insert({ task_id: t.id, author: p.user_id || p.id, body }).select('id'))[0];
+  };
+  window.Atlas = { backend, noteForClaude, asStudent: backend === 'supabase' && AS_STUDENT, ...B, listQuiz, paragraphs, richText, esc, shownName, getBasics, staff };
 })();

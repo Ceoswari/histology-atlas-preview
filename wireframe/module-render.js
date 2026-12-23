@@ -157,7 +157,8 @@ window.ModuleRender = (() => {
       if (st.kind === 'slide') {
         // Caleb, Dec 21, 2026: the slide step is the walk-through's quiz: find each structure on the real slide; free exploring is on the slide's page
         const s = st.s, c = st.check;
-        body = `<div class="box"><span class="kindtag">Find it</span><h2 style="margin-top:0"${pencil(st)}>Find it on the slide: ${E(shortTitle(s.title))}</h2>${focus(st)}
+        body = `<div class="box"><span class="kindtag">Find it</span><h2 style="margin-top:0"${pencil(st)}>Find it on the slide: ${E(shortTitle(s.title))}</h2>
+        ${s.image && s.image.file ? '<p>Each question names one structure. Find it on the slide and click it. If you miss, you will see what you clicked and what to look for, and you can try again.</p>' : ''}${focus(/^Now (explore the whole slide|look for these shapes)/.test((st.st || {}).note || '') ? { ...st, st: { ...st.st, note: null } } : st)}
         ${s.image && s.image.file ? '<div id="findq"></div>' : `<div class="ph">${s.stain || ''} image of ${s.title} (placeholder)</div>`}
         ${c && !(s.image && s.image.file) ? `<div class="check"><p class="qprompt">${E(c.prompt)}</p><div id="checkHost"></div></div>` : ''}
         <p class="note">Want to look around on your own? <a href="slide.html?slide=${s.id}">Explore the whole slide</a>.</p></div>`;
