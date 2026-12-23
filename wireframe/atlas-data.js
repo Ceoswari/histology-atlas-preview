@@ -240,7 +240,7 @@
   if (backend === 'supabase' && !window.ATLAS_FORCE_BACKEND && /\/wireframe\//.test(location.pathname) && signInHint()) {
     staff().then(p => { if (!p || window.AtlasEdit) return;
       const s = document.createElement('script'); s.src = 'staff-edit.js'; document.head.appendChild(s);
-      const n = document.createElement('script'); n.src = 'claude-notes.js?v=196'; document.head.appendChild(n); });   // Notes for Claude tab (staff only)
+      const n = document.createElement('script'); n.src = 'claude-notes.js?v=206'; document.head.appendChild(n); });   // Notes for Claude tab (staff only)
   }
   window.Atlas = { backend, asStudent: backend === 'supabase' && AS_STUDENT, ...B, listQuiz, paragraphs, richText, esc, shownName, getBasics, staff };
 })();

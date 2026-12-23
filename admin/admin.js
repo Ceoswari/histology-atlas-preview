@@ -411,7 +411,7 @@ window.Admin = (() => {
     defaultShows();
     await navSystems(c);
     draftBadge(c); taskBadge(c);
-    if (!window.ClaudeNotes) { const sc = document.createElement('script'); sc.src = '../wireframe/claude-notes.js?v=196'; document.head.appendChild(sc); }   // Notes for Claude tab
+    if (!window.ClaudeNotes) { const sc = document.createElement('script'); sc.src = '../wireframe/claude-notes.js?v=206'; document.head.appendChild(sc); }   // Notes for Claude tab
     return { session, profile, c };
   }
 

@@ -19,6 +19,8 @@
   const css = `
   #cnTab{position:fixed;right:0;top:46%;z-index:2147483000;writing-mode:vertical-rl;transform:rotate(180deg);background:#1f3a5f;color:#fff;
     border:none;border-radius:0 8px 8px 0;padding:12px 7px;font:600 13px/1 system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+  /* the slide viewer's side panel has its own handle halfway up the right edge: sit just under it (team note, Dec 22, 2026) */
+  body:has(#panelTab) #cnTab{top:calc(50% + 64px)}
   #cnTab b{display:inline-block;margin-top:6px;background:#d99a00;color:#111;border-radius:9px;padding:2px 5px;font-size:11px}
   #cnBox{position:fixed;right:14px;bottom:14px;z-index:2147483001;width:min(380px,calc(100vw - 28px));max-height:min(560px,calc(100vh - 28px));
     display:flex;flex-direction:column;background:#fff;color:#111;border:1px solid #cfd6df;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.25);
