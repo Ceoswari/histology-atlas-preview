@@ -167,37 +167,21 @@ window.GuidedSlide = (() => {
       return best;
     }
     const spread = (ex, v) => { const b = vpRect(ex.box); return b.width > v.width * 0.6 || b.height > v.height * 0.6; };   // most of the view or more
-    // glide so the term is on screen: stays put when it already is, keeps the zoom when it fits, zooms in on a tiny cell
+    // glide so the term is on screen: stays put when it already is, otherwise goes to the close framing a click uses. It never
+    // falls back to the whole slide (Dr. Maykovich, Dec 24, 2026: on a whole-slide step it zoomed out really far)
     function glide(t){
       if (!ready() || !t || !t.ok || t.slide !== slide) return;
-      const vp = osd.viewport, vb = vp.getBounds(true), cs = vp.getContainerSize(), px = vb.width / cs.x, ar = cs.x / cs.y;
-      const r = vpRect(bounds(t)), arrow = t.show !== 'outline', pad = (arrow ? LEN + 24 : 28) * px;
-      const big = t.ex ? vpRect(t.ex.box) : r, home = homeRect(), most = Math.max(vb.width, home.width);
+      const vp = osd.viewport, vb = vp.getBounds(true), cs = vp.getContainerSize(), px = vb.width / cs.x;
+      const r = vpRect(bounds(t)), big = t.ex ? vpRect(t.ex.box) : r;
       const holds = (v, b, m) => b.x >= v.x + m && b.y >= v.y + m && b.x + b.width <= v.x + v.width - m && b.y + b.height <= v.y + v.height - m;
-      const at = (c, w) => AtlasMarks.fit(osd, new OpenSeadragon.Rect(c.x - w / 2, c.y - w / ar / 2, w, w / ar));
-      let dest = null;
-      if (t.ex && spread(t.ex, vb)) {   // large on this screen: enough of its edge showing is enough
-        if (holds(vb, big, 0) || edgeIn(t.ex, vb)) return point(t, vb);
-        if (holds(home, big, 0) || edgeIn(t.ex, home)) dest = home;
-        else { const c = vb.getCenter(), n = edge(t.ex).map(([fx, fy]) => vp.imageToViewportCoordinates(fx * W, fy * H)).reduce((a, p) => (!a || p.distanceTo(c) < a.distanceTo(c) ? p : a), null); dest = at(n, vb.width); }
-      } else if (big.width / px < 12 && big.height / px < 12) {   // a cell that is a dot at this zoom: bring it up to about 60 px
-        // about 90 px, but never past 2.5 times the scan (Caleb, Dec 21, 2026: a Barr body zoomed in far too close)
-        dest = at(big.getCenter(), Math.min(most, Math.max(Math.max(big.width, big.height, 1e-6) * cs.x / 90, cs.x / (2.5 * W))));
-      } else {
-        // Caleb, Dec 21, 2026: zoom out one more step, so a cell sits in its surroundings instead of filling the screen
-        const need = Math.max(r.width + 2 * pad, (r.height + 2 * pad) * ar), want = Math.max(need, big.width * 3, big.height * 3 * ar, cs.x / (2.5 * W));
-        const w = Math.min(want, most), R = at(big.getCenter(), w);
-        if (holds(vb, R, -1e-6 - vb.width * 0.001) || (w >= vb.width * 0.99 && holds(vb, big, Math.min(pad, vb.width * 0.02)))) return point(t, vb);
-        dest = w <= vb.width ? at(big.getCenter(), vb.width) : at(big.getCenter(), Math.min(w * 1.2, most));
-      }
-      point(t, dest);
-      el.classList.add('gs-gliding'); vp.fitBounds(dest);
+      const dot = big.width / px < 12 && big.height / px < 12;   // a cell that is a dot at this zoom is brought up close
+      if (t.ex && spread(t.ex, vb) ? holds(vb, big, 0) || edgeIn(t.ex, vb) : !dot && holds(vb, big, Math.min(28 * px, vb.width * 0.02))) return point(t, vb);
+      const dest = frame(t); point(t, dest); el.classList.add('gs-gliding'); vp.fitBounds(dest);
     }
     // Caleb, Dec 23, 2026: picking a structure (a term, the Structures list) zooms to it, even when it already fits on screen;
     // picking it again goes back to the section's view. A cell keeps its surroundings, a bigger structure fills more of the
     // view, and one that runs through the whole slide (marrow, a capsule) is shown close up at its edge nearest the middle.
-    function zoomTo(t){
-      if (!ready() || !t || !t.ok || t.slide !== slide) return;
+    function frame(t){
       const vp = osd.viewport, cs = vp.getContainerSize(), ar = cs.x / cs.y, home = homeRect(), sharp = cs.x / (2.5 * W);   // never past 2.5 times the scan
       const wide = r => Math.max(r.width, r.height * ar);
       let ex = t.ex || { box: [t.point[0], t.point[1], 0, 0] }, b = vpRect(ex.box);
@@ -210,11 +194,15 @@ window.GuidedSlide = (() => {
           ex = { box: [x, y, Math.max(...near.map(o => o.x1)) - x, Math.max(...near.map(o => o.y1)) - y], outline: near.map(o => o.Q) }; b = vpRect(ex.box); }
       }
       let c = b.getCenter(), w;
-      if (wide(b) > home.width * 0.6) { const e = edgeIn(ex, home) || { p: c }; c = e.p; w = home.width * 0.25; }
+      const lace = t.ex && t.ex.outline && t.ex.outline.length > 60;   // hundreds of pieces (medullary sinuses): a close look at some of them
+      if (wide(b) > home.width * (lace ? 0.3 : 0.6)) { const e = edgeIn(ex, home) || { p: c }; c = e.p; w = home.width * 0.25; }
       else { const f = wide(b) / home.width; w = Math.max(wide(b) * (f < 0.1 ? 3 : f < 0.3 ? 2 : 1.35), 1e-6); }
       w = Math.min(home.width, Math.max(w, sharp));
-      const dest = AtlasMarks.fit(osd, new OpenSeadragon.Rect(c.x - w / 2, c.y - w / ar / 2, w, w / ar));
-      point(t, dest); el.classList.add('gs-gliding'); vp.fitBounds(dest);
+      return AtlasMarks.fit(osd, new OpenSeadragon.Rect(c.x - w / 2, c.y - w / ar / 2, w, w / ar));
+    }
+    function zoomTo(t){
+      if (!ready() || !t || !t.ok || t.slide !== slide) return;
+      const dest = frame(t); point(t, dest); el.classList.add('gs-gliding'); osd.viewport.fitBounds(dest);
     }
     // where a term's arrow touches and which way it leans, worked out for the view it will be seen in, so it does not swing while gliding
     const tips = new Map();
