@@ -195,7 +195,7 @@ window.ModuleRender = (() => {
       return `<div class="box gs-box"><header class="gs-title"><span class="kindtag">${g ? 'Guided slide' : 'Review'}</span><h2${pencil(st)}>${E(title)}</h2></header>
         <div class="gs-main"><div class="gs-slot"></div><aside class="gs-col" aria-label="${g ? 'Section text' : 'Review'}">
           ${g ? `<div class="gs-text">${text || '<p class="empty">The text for this section is on the way.</p>'}</div>
-          <p class="gs-hint">Hover over (or tab to) a highlighted term to see it on the slide; click it to keep it there. Drag and zoom the slide as you like.</p>` : `<div class="mr-rintro">${text}</div>`}</aside></div></div>`;
+          <p class="gs-hint">Point at a highlighted term to see it on the slide. Click it to zoom in, and click it again to zoom back out. The Structures button lists more to pick from.</p>` : `<div class="mr-rintro">${text}</div>`}</aside></div></div>`;
     }
     // every step fills the window below the page header, so the step list and Back / Next stay in the same place;
     // a slide step is exactly that tall, a text step grows with its text

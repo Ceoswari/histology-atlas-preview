@@ -193,6 +193,29 @@ window.GuidedSlide = (() => {
       point(t, dest);
       el.classList.add('gs-gliding'); vp.fitBounds(dest);
     }
+    // Caleb, Dec 23, 2026: picking a structure (a term, the Structures list) zooms to it, even when it already fits on screen;
+    // picking it again goes back to the section's view. A cell keeps its surroundings, a bigger structure fills more of the
+    // view, and one that runs through the whole slide (marrow, a capsule) is shown close up at its edge nearest the middle.
+    function zoomTo(t){
+      if (!ready() || !t || !t.ok || t.slide !== slide) return;
+      const vp = osd.viewport, cs = vp.getContainerSize(), ar = cs.x / cs.y, home = homeRect(), sharp = cs.x / (2.5 * W);   // never past 2.5 times the scan
+      const wide = r => Math.max(r.width, r.height * ar);
+      let ex = t.ex || { box: [t.point[0], t.point[1], 0, 0] }, b = vpRect(ex.box);
+      if (wide(b) > home.width * 0.25 && ex.outline && ex.outline.length > 1) {   // many pieces: the biggest one and the pieces beside it stand for them
+        const box = Q => { let [x0, y0] = Q[0], [x1, y1] = Q[0]; Q.forEach(([x, y]) => { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }); return { Q, x0, y0, x1, y1 }; };
+        const all = ex.outline.filter(Q => Q && Q.length > 2).map(box).sort((m, n) => (n.x1 - n.x0) * (n.y1 - n.y0) - (m.x1 - m.x0) * (m.y1 - m.y0)), top = all[0];
+        if (top) { const gx = (top.x1 - top.x0) / 2, gy = (top.y1 - top.y0) / 2;
+          const near = all.filter(o => o.x0 < top.x1 + gx && o.x1 > top.x0 - gx && o.y0 < top.y1 + gy && o.y1 > top.y0 - gy);
+          const x = Math.min(...near.map(o => o.x0)), y = Math.min(...near.map(o => o.y0));
+          ex = { box: [x, y, Math.max(...near.map(o => o.x1)) - x, Math.max(...near.map(o => o.y1)) - y], outline: near.map(o => o.Q) }; b = vpRect(ex.box); }
+      }
+      let c = b.getCenter(), w;
+      if (wide(b) > home.width * 0.6) { const e = edgeIn(ex, home) || { p: c }; c = e.p; w = home.width * 0.25; }
+      else { const f = wide(b) / home.width; w = Math.max(wide(b) * (f < 0.1 ? 3 : f < 0.3 ? 2 : 1.35), 1e-6); }
+      w = Math.min(home.width, Math.max(w, sharp));
+      const dest = AtlasMarks.fit(osd, new OpenSeadragon.Rect(c.x - w / 2, c.y - w / ar / 2, w, w / ar));
+      point(t, dest); el.classList.add('gs-gliding'); vp.fitBounds(dest);
+    }
     // where a term's arrow touches and which way it leans, worked out for the view it will be seen in, so it does not swing while gliding
     const tips = new Map();
     function point(t, v){
@@ -202,10 +225,12 @@ window.GuidedSlide = (() => {
         auto.set(t.key, autoAngle({ x: tip.x * k, y: tip.y * k }, { x: mid.x * k, y: mid.y * k })); }
       draw();
     }
+    const inSight = t => { const v = osd.viewport.getBounds(true), b = vpRect(bounds(t)); return b.x < v.x + v.width && b.x + b.width > v.x && b.y < v.y + v.height && b.y + b.height > v.y; };
     // use a term: another slide (review) swaps first; then draw and glide
-    function use(t, now){
+    function use(t, now, zoom){
       if (!t || !t.ok) return Promise.resolve();
-      const go = () => { draw(); clearTimeout(hoverT); hoverT = setTimeout(() => { if (hover === t.key || pinned.has(t.key)) glide(t); }, now ? 0 : 140); };
+      const go = () => { draw(); clearTimeout(hoverT); hoverT = setTimeout(() => { if (hover !== t.key && !pinned.has(t.key)) return;
+        if (zoom) zoomTo(t); else if (now || !pinned.has(t.key) || !inSight(t)) glide(t); }, now ? 0 : 140); };   // pointing at a kept term again never moves the view
       if (t.slide !== slide) return show(t.slide, t.view).then(go);
       return opening.then(go);
     }
@@ -274,8 +299,8 @@ window.GuidedSlide = (() => {
     function enter(k){ const t = T(k); if (!t || !t.ok) return; hover = k; paintText(); use(t); }
     function leave(k){ if (hover !== k) return; hover = null; if (!pinned.has(k)) auto.delete(k); paintText(); draw(); }
     function pin(k, on){ const t = T(k); if (!t || !t.ok) return;
-      if (on == null) on = !pinned.has(k); if (on) pinned.add(k); else { pinned.delete(k); auto.delete(k); }
-      paintText(); if (on) use(t, true); else draw(); if (opts.onPin) opts.onPin(k, on); }
+      const user = on == null; if (user) on = !pinned.has(k); if (on) pinned.add(k); else { pinned.delete(k); auto.delete(k); }
+      paintText(); if (on) use(t, true, user); else { draw(); if (user) { clearTimeout(hoverT); if (t.slide === slide) home(); } } if (opts.onPin) opts.onPin(k, on); }
     // container: an element holding span.rt-term[data-term] (keyed by its id, or by keyOf(span)) or [data-gkey] chips
     function bind(container, keyOf){
       texts.forEach(c => { if (!document.contains(c)) texts.delete(c); }); texts.add(container);
@@ -287,7 +312,7 @@ window.GuidedSlide = (() => {
           s.dataset.gsWhy = t ? t.status : 'missing'; return; }
         if (s.classList.contains('gs-staffnote')) { s.classList.remove('gs-staffnote'); s.removeAttribute('title'); }
         delete s.dataset.gsWhy; s.classList.remove('gs-off'); s.tabIndex = 0; s.setAttribute('role', 'button'); s.setAttribute('aria-pressed', String(pinned.has(k)));
-        if (!s.title) s.title = 'Show it on the slide (click to keep it there)';
+        if (!s.title) s.title = 'Click to zoom to it, click again to zoom back out';
         s.onmouseenter = () => enter(k); s.onmouseleave = () => leave(k);
         s.onfocus = () => enter(k); s.onblur = () => leave(k);
         s.onclick = e => { e.preventDefault(); pin(k); };
@@ -327,7 +352,8 @@ window.GuidedSlide = (() => {
       drawer.querySelector('.gs-tree').outerHTML = tree(null) || '<div class="gs-tree"><p class="gs-empty">No structures marked on this slide yet.</p></div>';
       drawer.querySelectorAll('[data-region]').forEach(b => b.onclick = () => {
         const r = R.find(x => x.id === b.dataset.region); if (!r) return;
-        if (picked.has(r.id)) picked.delete(r.id); else { picked.add(r.id); glide({ ok: true, slide, ex: exs(r)[0], show: 'outline', key: 'pick:' + r.id, angle: 0 }); }
+        if (picked.has(r.id)) { picked.delete(r.id); home(); } else { picked.add(r.id); if (el.clientWidth < 640) openDrawer(false);   // on a small slide the list would cover what was picked
+          zoomTo({ ok: true, slide, ex: exs(r)[0], show: 'outline', key: 'pick:' + r.id, angle: 0 }); }
         b.setAttribute('aria-pressed', String(picked.has(r.id))); draw(); });
     }
     const openDrawer = on => { drawer.hidden = !on; q('.gs-structs').setAttribute('aria-expanded', String(on)); el.classList.toggle('gs-drawer-on', on);
