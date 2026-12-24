@@ -57,6 +57,7 @@
     const back = encodeURIComponent('../wireframe/' + (location.pathname.split('/').pop() || 'home.html') + location.search + location.hash);
     b.insertAdjacentHTML('beforeend', `<a class="quiet" id="facultyLink" href="../admin/login.html?next=${back}">Faculty</a>`);
     b.classList.add('built');
+    if (window.Atlas && Atlas.backend === 'supabase' && !window.ATLAS_EMBED) { const s = document.createElement('script'); s.src = 'feedback.js?v=250'; document.head.append(s); }   // student feedback link (Dec 24, 2026)
     Promise.resolve(window.Atlas && Atlas.backend === 'supabase' && Atlas.staff && Atlas.staff()).then(p => { const a = document.getElementById('facultyLink');
       if (p && a) { a.href = '../admin/index.html'; a.textContent = 'Dashboard'; } }).catch(() => {});
   }

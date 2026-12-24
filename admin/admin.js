@@ -143,7 +143,7 @@ window.Admin = (() => {
   // Caleb, Dec 20, 2026: Basics and Body map sat under the 15 systems, off screen; they come first now
   const SITE = [['home-page.html', 'Home page', 'house', 'content'], ['modules.html?collection=basics', 'Basics', 'book-open', 'content'],
     ['body-map.html', 'Body map', 'person-standing', 'content'], 'systems'];
-  const TOOLS = [['index.html', 'Dashboard', 'layout-dashboard', 'home'], ['tasks.html', 'Tasks', 'list-todo', 'tasks'], ['drafts.html', 'AI drafts', 'sparkles', 'drafts'],
+  const TOOLS = [['index.html', 'Dashboard', 'layout-dashboard', 'home'], ['tasks.html', 'Tasks', 'list-todo', 'tasks'], ['feedback.html', 'Student feedback', 'message-square', 'tasks'], ['drafts.html', 'AI drafts', 'sparkles', 'drafts'],
     ['slides.html', 'Slide library', 'layers', 'slides'], ['people.html', 'People', 'users', 'people', 'admin'], ['settings.html', 'Site settings', 'settings', 'people']];
   // A system's own page (title, intro, shown) is edited in Home page (home-page.html?system=<id>), so the group has no item for it (#105)
   const SYS_ITEMS = [['modules.html?system=', 'Lectures and modules', 'list-ordered', 'modules'],
@@ -152,7 +152,8 @@ window.Admin = (() => {
   const SEC = { 'index.html': ['home', 'layout-dashboard'], 'slides.html': ['slides', 'layers'], 'slide.html': ['slides', 'microscope'],
     'modules.html': ['modules', 'list-ordered'], 'module-edit.html': ['modules', 'pencil-line'], 'quizzes.html': ['quizzes', 'list-checks'], 'lectures.html': ['lectures', 'calendar-days'],
     'home-page.html': ['content', 'house'], 'body-map.html': ['content', 'person-standing'], 'settings.html': ['people', 'settings'],
-    'drafts.html': ['drafts', 'sparkles'], 'people.html': ['people', 'users'], 'tasks.html': ['tasks', 'list-todo'] };
+    'drafts.html': ['drafts', 'sparkles'], 'people.html': ['people', 'users'], 'tasks.html': ['tasks', 'list-todo'],
+    'feedback.html': ['tasks', 'message-square'] };
   let pageBasics = null;   // modules.js says so once it knows (a module opened by ?id= may be a Basics topic)
   const basicsPage = () => (FILE === 'modules.html' || FILE === 'module-edit.html') && (pageBasics !== null ? pageBasics : Q.get('collection') === 'basics');
   function section(){
@@ -240,6 +241,7 @@ window.Admin = (() => {
     'settings.html': [[['Every page', 'home.html']], 'home.html'],
     'drafts.html': [[], null, 'AI drafts never reach students. An accepted one shows on its slide page.'],
     'people.html': [[], null, 'Not on the student site. Students do not sign in.'],
+    'feedback.html': [[], null, 'Not on the student site. Students send comments from Give feedback in the top bar and cannot read them.'],
     'tasks.html': [[], null, 'Not on the student site. Tasks are for the people building the atlas.'],
     'slides.html': [[['System page, All slides tab', 'system.html'], ['each slide page', 'slide.html']], 'system.html'],
     'lectures.html': [[['System page, By lecture tab', 'system.html']], 'system.html'],

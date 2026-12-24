@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en" class="ui">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Student feedback, Histology Atlas admin</title>
+<link rel="stylesheet" href="../wireframe/atlas-ui.css"><link rel="stylesheet" href="admin.css?v=202">
+<script>window.ATLAS_FORCE_BACKEND = 'supabase';</script>
+<script src="../wireframe/atlas-config.js"></script><script src="../wireframe/atlas-data.js"></script>
+<!-- Lucide icons (ISC) -->
+<script src="https://cdn.jsdelivr.net/npm/lucide@1.87.0/dist/umd/lucide.min.js"></script>
+<script src="admin.js?v=250"></script><script src="feedback.js"></script>
+<style>
+.fb{display:grid;gap:12px;max-width:820px;margin-top:16px}
+.fb article{border:1px solid var(--line,#d9dee5);border-radius:10px;background:var(--paper,#fff);padding:14px 16px}
+.fb article.done{opacity:.65}
+.fb .m{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;font-size:13px;color:var(--ink-muted,#555)}
+.fb .m b{color:var(--ink,#111)}
+.fb .t{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 12px}
+.fb dl{margin:8px 0 12px;display:grid;grid-template-columns:max-content 1fr;gap:4px 14px}.fb dt{font-weight:600}.fb dd{margin:0;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="frame">
+<header class="top" id="top"></header>
+<aside class="side" id="side"></aside>
+<main id="main">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Dashboard</a><span class="sep">/</span><span aria-current="page">Student feedback</span></nav>
+  <div class="titlerow"><div><h1>Student feedback</h1><p class="lede">What students sent from the Give feedback link. It is anonymous. Mark each one done once it is handled.</p></div>
+    <div class="acts"><button class="btn hidden" id="fbAll" type="button"></button></div></div>
+  <div class="msg" id="msg"></div>
+  <div class="fb" id="fbList"></div>
+</main>
+</div>
+<script>Admin.feedback.start();</script>
+</body>
+</html>
