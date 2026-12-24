@@ -595,10 +595,21 @@ const placed = () => R.filter(r => exs(r).length).map(r => r.id);
 function allToggle(w){ const ids = placed(), on = ids.every(id => (w !== 'markers' ? labelsOn.has(id) : true) && (w !== 'labels' ? markersOn.has(id) : true)); setVis(w, ids, !on); }
 // size of a spot on this slide, in microns (ImageScope shows length and area per annotation)
 const fmtL = u => u >= 1000 ? (u/1000).toFixed(2) + ' mm' : Math.round(u) + ' µm';
+// share of the slide inside an outline: every piece counted, holes left out (one piece by formula, many by painting them small)
+const areaSeen = new WeakMap();
+function outlineArea(ex){ if (areaSeen.has(ex)) return areaSeen.get(ex);
+  const O = ex.outline.filter(P => P && P.length > 2); let a = 0;
+  if (O.length === 1) a = Math.abs(O[0].reduce((s, p, k) => { const q = O[0][(k+1) % O[0].length]; return s + p[0]*q[1] - q[0]*p[1]; }, 0)) / 2;
+  else if (O.length) { let x0 = 1, y0 = 1, x1 = 0, y1 = 0; O.forEach(P => P.forEach(([x,y]) => { x0 = Math.min(x0,x); y0 = Math.min(y0,y); x1 = Math.max(x1,x); y1 = Math.max(y1,y); }));
+    const n = 1200, cv = document.createElement('canvas'); cv.width = cv.height = n; const g = cv.getContext('2d', { willReadFrequently: true }), fx = n/(x1-x0), fy = n/(y1-y0);
+    g.beginPath(); O.forEach(P => { P.forEach(([x,y], k) => g[k ? 'lineTo' : 'moveTo']((x-x0)*fx, (y-y0)*fy)); g.closePath(); }); g.fill('evenodd');
+    const D = g.getImageData(0, 0, n, n).data; let sum = 0; for (let k = 3; k < D.length; k += 4) sum += D[k];
+    a = sum/255/n/n*(x1-x0)*(y1-y0); }
+  areaSeen.set(ex, a); return a; }
 function spotSize(ex){ if (!ex || !ex.box) return ''; const m = ex.marker || (ex.outline ? 'outline' : 'circle'); if (m === 'arrow') return '';
   if (m === 'line' && ex.outline && ex.outline[0]) { const P = ex.outline[0]; let L = 0; for (let k = 1; k < P.length; k++) L += Math.hypot((P[k][0]-P[k-1][0])*W*mpp, (P[k][1]-P[k-1][1])*H*mpp); return `a line about ${fmtL(L)} long`; }
   const wu = ex.box[2]*W*mpp, hu = ex.box[3]*H*mpp; let a = m === 'rect' ? wu*hu : Math.PI/4*wu*hu;
-  if (m === 'outline' && ex.outline && ex.outline[0]) { const P = ex.outline[0].map(([x,y]) => [x*W*mpp, y*H*mpp]); a = Math.abs(P.reduce((s, p, k) => { const q = P[(k+1) % P.length]; return s + p[0]*q[1] - q[0]*p[1]; }, 0)) / 2; }
+  if (m === 'outline' && ex.outline && ex.outline[0]) a = outlineArea(ex)*W*mpp*H*mpp;
   return `about ${fmtL(wu)} × ${fmtL(hu)}, area ${a >= 1e6 ? (a/1e6).toFixed(2) + ' mm²' : Math.round(a).toLocaleString() + ' µm²'}`; }
 const text = (v, ph) => v ? v : `<span class="empty">${ph}</span>`;
 
